@@ -39,6 +39,8 @@ export interface Notificacao {
 export interface Cliente {
   id: string
   nome: string
+  /** E-mail da conta (só no modo conectado). */
+  email?: string
   telefone: string
   aniversario?: string // mm-dd
   cidade?: string

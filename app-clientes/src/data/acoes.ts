@@ -1,5 +1,5 @@
 import { mutar, clienteNo, getBanco, sincronizar } from './store'
-import { modoNuvem, nuvem, sairNuvem, mensagemErro } from './nuvem'
+import { cadastrarNuvem, entrarNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro } from './nuvem'
 import { lerImagem, apagarImagem } from '../lib/imagem'
 import { toast } from '../ds/extras'
 import type { Cliente, Diagnostico, Notificacao, RespostasOnboarding } from '../types'
@@ -91,14 +91,28 @@ export function sair() {
   mutar((b) => (b.sessao.clienteId = undefined))
 }
 
-export async function cadastrar(d: { nome: string; telefone: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding }) {
+/** Entra com e-mail e senha (modo conectado). Devolve true se entrou; o erro aparece num aviso. */
+export async function entrarComEmail(email: string, senha: string): Promise<boolean> {
+  try {
+    await entrarNuvem(email, senha)
+    await sincronizar()
+    return true
+  } catch (e) {
+    toast(mensagemErro(e))
+    return false
+  }
+}
+
+export async function cadastrar(d: { nome: string; telefone: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding; email?: string; senha?: string }) {
   if (modoNuvem()) {
-    // telefone: o servidor só usa quando o login não confirmou um (Google/Apple) e valida lá
     await noServidor(async () => {
-      const id = await nuvem.completarCadastro({ nome: d.nome, aniversario: d.aniversario ? `2000-${d.aniversario}` : undefined, marketing: !!d.marketing, telefone: d.telefone || undefined, onboarding: d.onboarding })
+      const { id } = await cadastrarNuvem({
+        email: d.email ?? '', senha: d.senha ?? '', nome: d.nome, aniversario: d.aniversario, telefone: d.telefone || undefined,
+        marketing: !!d.marketing, onboarding: d.onboarding,
+      })
       // diagnóstico feito antes de criar a conta: sobe na sincronização logo abaixo
       const visitante = getBanco().diagnosticoVisitante
-      if (visitante && id) {
+      if (visitante) {
         guardarDiagnosticoPendente(id, visitante)
         mutar((b) => { b.diagnosticoVisitante = undefined })
       }

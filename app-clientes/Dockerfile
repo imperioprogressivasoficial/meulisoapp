@@ -1,17 +1,18 @@
-# Meu Liso: compila o app e serve com nginx.
-# Build-args opcionais para o modo conectado (valores públicos do Supabase):
-#   --build-arg VITE_SUPABASE_URL=...  --build-arg VITE_SUPABASE_ANON_KEY=...
+# Meu Liso: compila o app e roda o servidor próprio (API + site) em Node 22.
+# Dados (banco SQLite, fotos, cópias) ficam em /data: monte um volume ali.
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ARG VITE_SUPABASE_URL=""
-ARG VITE_SUPABASE_ANON_KEY=""
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+ENV VITE_API_URL=/api
 RUN npm run build
 
-FROM nginx:1.27-alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY server ./server
+ENV PORT=80 DATA_DIR=/data DIST=/app/dist
+VOLUME /data
 EXPOSE 80
+CMD ["node", "server/index.mjs"]

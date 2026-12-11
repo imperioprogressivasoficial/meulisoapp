@@ -1,13 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronLeft, KeyRound, MessageCircle, Phone, User } from 'lucide-react'
+import { ChevronLeft, Eye, EyeOff, KeyRound, Lock, Mail, MessageCircle, Phone, User } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, MarcaMeuLiso, TituloDestaque } from '../../ds/componentes'
 import { Alerta, Foto, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, type Icone } from '../../ds/ilustras'
-import { cadastrar, clientePorTelefone, enviarCodigo, entrar, verificarCodigo } from '../../data/acoes'
+import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, verificarCodigo } from '../../data/acoes'
 import { navegar } from '../../lib/rotas'
-import { enviarCodigoNuvem, entrarComProvedor, loginSemCadastro, mensagemErro, modoNuvem, verificarCodigoNuvem } from '../../data/nuvem'
-import { sincronizar } from '../../data/store'
+import { modoNuvem } from '../../data/nuvem'
 import { montarPlanoInicial, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
 import type { RespostasOnboarding } from '../../types'
@@ -15,10 +14,8 @@ import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, p
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Etapa = 'boas-vindas' | IdPergunta | 'plano' | 'conta' | 'telefone' | 'codigo' | 'cadastro'
+type Etapa = 'boas-vindas' | IdPergunta | 'plano' | 'conta' | 'entrar' | 'telefone' | 'codigo' | 'cadastro'
 const QUIZ: Etapa[] = [...ORDEM_ONBOARDING, 'plano']
-/** Guarda as respostas enquanto a cliente vai ao Google/Apple e volta (a página recarrega). */
-const CHAVE_RESPOSTAS = 'imperio:onboarding'
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
 const ILUSTRA: Record<IlustraPlano, Icone> = {
@@ -26,6 +23,7 @@ const ILUSTRA: Record<IlustraPlano, Icone> = {
   prancha: IlPrancha, cabelo: IlCabelo, diario: IlEstrela, diagnostico: IlDiagnostico,
 }
 
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const mascara = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 11)
   if (d.length <= 2) return d
@@ -74,6 +72,10 @@ export function Entrada() {
   const [aceite, setAceite] = useState(false)
   const [marketing, setMarketing] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  // conta com e-mail e senha (modo conectado)
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [verSenha, setVerSenha] = useState(false)
   const digitos = tel.replace(/\D/g, '')
   const digitosWhats = whats.replace(/\D/g, '')
 
@@ -99,47 +101,11 @@ export function Entrada() {
   const limpas = limparRespostas(r)
   const respostas: RespostasOnboarding | undefined = limpas && { ...limpas, atualizadoEm: hojeISO() }
 
-  /* Modo conectado: voltou do Google/Apple com sessão e sem cadastro → vai direto ao formulário. */
-  useEffect(() => {
-    if (!modoNuvem()) return
-    const q = new URLSearchParams(location.search)
-    if (q.has('error') || q.has('error_description')) {
-      toast('Não foi possível entrar agora. Tente de novo ou use o WhatsApp.')
-      q.delete('error'); q.delete('error_code'); q.delete('error_description')
-      history.replaceState(history.state, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash)
-    }
-    let vivo = true
-    loginSemCadastro().then((sessao) => {
-      if (!vivo || !sessao) return
-      try {
-        const salvas = JSON.parse(sessionStorage.getItem(CHAVE_RESPOSTAS) ?? 'null') as RespostasOnboarding | null
-        if (salvas) { const resp = { ...vazio(), ...salvas }; setR(resp); preencherCadastro(resp) }
-      } catch { /* sem respostas guardadas */ }
-      if (sessao.nome) setNome(sessao.nome)
-      setPedirWhats(!sessao.temTelefone)
-      setDirecao(1)
-      setHistorico(['boas-vindas', 'conta', 'cadastro'])
-    }).catch(() => { /* sem sessão: segue o fluxo normal */ })
-    return () => { vivo = false }
-  }, [])
-
-  async function comProvedor(provedor: 'google' | 'apple') {
-    const nomeProvedor = provedor === 'google' ? 'Google' : 'Apple'
-    if (!modoNuvem()) {
-      // Demonstração: não há login de verdade; segue para o cadastro pedindo o WhatsApp.
-      toast(`Demonstração: no app publicado, aqui abre a sua conta ${nomeProvedor}`)
-      setPedirWhats(true)
-      irPara('cadastro')
-      return
-    }
-    setEnviando(true)
-    try {
-      try { if (respostas) sessionStorage.setItem(CHAVE_RESPOSTAS, JSON.stringify(respostas)) } catch { /* segue sem guardar */ }
-      await entrarComProvedor(provedor) // a página sai para o Google/Apple
-    } catch (er) {
-      toast(mensagemErro(er))
-      setEnviando(false)
-    }
+  /** Demonstração: não há login de verdade com Google/Apple; segue para o cadastro pedindo o WhatsApp. */
+  function comProvedor(provedor: 'google' | 'apple') {
+    toast(`Demonstração: no app publicado, aqui abre a sua conta ${provedor === 'google' ? 'Google' : 'Apple'}`)
+    setPedirWhats(true)
+    irPara('cadastro')
   }
 
   let tela: ReactNode
@@ -154,7 +120,7 @@ export function Entrada() {
         <p className="ob-texto">Cronograma capilar, diário e evolução para cabelo liso, ondulado, cacheado ou crespo.</p>
         <div className="pilha-sm">
           <Botao onClick={() => irPara(ORDEM_ONBOARDING[0])}>Começar</Botao>
-          <Botao variante="texto" onClick={() => irPara('conta')}>Já tenho conta</Botao>
+          <Botao variante="texto" onClick={() => irPara(modoNuvem() ? 'entrar' : 'conta')}>Já tenho conta</Botao>
         </div>
         <div className="ob-links">
           <button onClick={() => navegar('/diagnostico')}>Diagnóstico capilar</button>
@@ -188,7 +154,7 @@ export function Entrada() {
           })}
         </div>
         {plano.aviso && <Alerta tom="aviso">{plano.aviso}</Alerta>}
-        <div className="ob-rodape"><Botao onClick={() => irPara('conta')}>Criar minha conta</Botao></div>
+        <div className="ob-rodape"><Botao onClick={() => irPara(modoNuvem() ? 'cadastro' : 'conta')}>Criar minha conta</Botao></div>
       </>
     )
   }
@@ -208,49 +174,49 @@ export function Entrada() {
         <p className="ob-letras">Ao continuar, você concorda com os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal> do Meu Liso. Não postamos nada nas suas redes.</p>
       </>
     )
-  else if (etapa === 'telefone')
+  else if (etapa === 'entrar')
     tela = (
       <form
         className="pilha"
         onSubmit={async (e) => {
           e.preventDefault()
           setEnviando(true)
-          try {
-            if (modoNuvem()) {
-              await enviarCodigoNuvem(digitos)
-              toast('Enviamos o código para o seu WhatsApp.')
-            } else {
-              // Modo demonstração: o código aparece na tela.
-              toast(`Demonstração: seu código é ${enviarCodigo(digitos)}`)
-            }
-            irPara('codigo')
-          } catch (er) {
-            toast(mensagemErro(er))
-          } finally {
-            setEnviando(false)
-          }
+          const ok = await entrarComEmail(email.trim(), senha)
+          setEnviando(false)
+          if (ok) navegar('/inicio')
+        }}
+      >
+        <Pergunta titulo="Que bom te ver" texto="Entre na sua conta do Meu Liso." />
+        <Campo icone={Mail} placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
+        <Campo icone={Lock} placeholder="Sua senha" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" aria-label="Senha" />
+        <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
+        <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || senha.length < 1 || enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Botao>
+        <Botao type="button" variante="texto" onClick={() => irPara(ORDEM_ONBOARDING[0])}>Ainda não tenho conta</Botao>
+        <p className="ob-letras">Esqueceu a senha? A redefinição por e-mail chega em breve.</p>
+      </form>
+    )
+  else if (etapa === 'telefone')
+    tela = (
+      <form
+        className="pilha"
+        onSubmit={(e) => {
+          e.preventDefault()
+          // Demonstração: o código aparece na tela.
+          toast(`Demonstração: seu código é ${enviarCodigo(digitos)}`)
+          irPara('codigo')
         }}
       >
         <Pergunta titulo="Entre com seu WhatsApp" texto="Vamos enviar um código de 6 dígitos para confirmar que é você." />
         <Campo icone={Phone} placeholder="(11) 99999-9999" value={tel} onChange={(e) => setTel(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="WhatsApp" autoFocus />
-        <Botao type="submit" disabled={digitos.length < 10 || enviando}>{enviando ? 'Enviando…' : 'Receber código'}</Botao>
+        <Botao type="submit" disabled={digitos.length < 10}>Receber código</Botao>
       </form>
     )
   else if (etapa === 'codigo')
     tela = (
       <form
         className="pilha"
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault()
-          if (modoNuvem()) {
-            try {
-              const temCadastro = await verificarCodigoNuvem(digitos, codigo)
-              if (temCadastro) { await sincronizar(); navegar('/inicio') } else { setPedirWhats(false); irPara('cadastro') }
-            } catch (er) {
-              toast(mensagemErro(er))
-            }
-            return
-          }
           if (!verificarCodigo(digitos, codigo)) return toast('Código incorreto. Confira e tente de novo.')
           const existente = clientePorTelefone(digitos)
           if (existente) {
@@ -262,32 +228,44 @@ export function Entrada() {
         <Pergunta titulo="Digite o código" texto={`Enviado para ${tel}`} />
         <Campo icone={KeyRound} placeholder="000000" value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label="Código" autoFocus style={{ letterSpacing: '.4em', fontWeight: 700 }} />
         <Botao type="submit" disabled={codigo.length !== 6}>Confirmar</Botao>
-        <Botao type="button" variante="texto" onClick={async () => { if (modoNuvem()) { await enviarCodigoNuvem(digitos).catch((er) => toast(mensagemErro(er))); toast('Código reenviado.') } else toast(`Demonstração: seu código é ${enviarCodigo(digitos)}`) }}>Reenviar código</Botao>
+        <Botao type="button" variante="texto" onClick={() => toast(`Demonstração: seu código é ${enviarCodigo(digitos)}`)}>Reenviar código</Botao>
       </form>
     )
-  else
+  else {
+    const online = modoNuvem()
+    const senhaOk = senha.length >= 8
+    const emailOk = EMAIL_OK.test(email.trim())
+    const whatsOk = online ? digitosWhats.length === 0 || digitosWhats.length >= 10 : !pedirWhats || digitosWhats.length >= 10
     tela = (
       <form
         className="pilha"
         onSubmit={async (e) => {
           e.preventDefault()
-          if (pedirWhats && !modoNuvem() && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
+          if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
           setEnviando(true)
           const id = await cadastrar({
-            marketing, nome: nome.trim(), telefone: pedirWhats ? digitosWhats : digitos, aniversario: aniversario || undefined,
-            onboarding: respostas,
+            marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
+            telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
+            ...(online ? { email: email.trim(), senha } : {}),
           })
           setEnviando(false)
           if (!id) return // o erro já apareceu num aviso
-          try { sessionStorage.removeItem(CHAVE_RESPOSTAS) } catch { /* nada */ }
           navegar('/inicio')
         }}
       >
         <Pergunta titulo="Faça seu cadastro" texto="Só o essencial para guardar o seu plano." />
         <Campo icone={User} placeholder="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
-        {pedirWhats && (
+        {online && (
           <>
-            <Campo rotulo="Seu WhatsApp (para entrar na conta)" icone={Phone} placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required />
+            <Campo icone={Mail} placeholder="Seu melhor e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" required />
+            <Campo icone={Lock} placeholder="Crie uma senha (mínimo 8 caracteres)" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Senha" required />
+            <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
+            {senha.length > 0 && !senhaOk && <Alerta tom="aviso">A senha precisa ter pelo menos 8 caracteres.</Alerta>}
+          </>
+        )}
+        {(online || pedirWhats) && (
+          <>
+            <Campo rotulo={online ? 'Seu WhatsApp (opcional)' : 'Seu WhatsApp (para entrar na conta)'} icone={Phone} placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required={!online} />
             {whats && digitosWhats.length < 10 && <Alerta tom="aviso">Digite o DDD e o número, por exemplo (11) 99999-9999.</Alerta>}
           </>
         )}
@@ -300,11 +278,13 @@ export function Entrada() {
           <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
           <span>Quero receber dicas e novidades do Meu Liso pelo WhatsApp (opcional).</span>
         </label>
-        <Botao type="submit" disabled={nome.trim().length < 2 || !aceite || (pedirWhats && digitosWhats.length < 10) || enviando}>
+        <Botao type="submit" disabled={nome.trim().length < 2 || !aceite || !whatsOk || (online && (!emailOk || !senhaOk)) || enviando}>
           {enviando ? 'Criando…' : 'Criar minha conta'}
         </Botao>
+        {online && <Botao type="button" variante="texto" onClick={() => irPara('entrar')}>Já tenho conta</Botao>}
       </form>
     )
+  }
 
   const passo = QUIZ.indexOf(etapa)
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]

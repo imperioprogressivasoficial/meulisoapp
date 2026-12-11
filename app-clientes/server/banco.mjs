@@ -1,0 +1,94 @@
+/**
+ * Banco do Meu Liso: SQLite (módulo nativo node:sqlite, sem dependências).
+ * Um arquivo só (DATA_DIR/meuliso.db) + as fotos em DATA_DIR/fotos. Copia diária em DATA_DIR/copias.
+ */
+import { DatabaseSync } from 'node:sqlite'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const ESQUEMA = `
+CREATE TABLE IF NOT EXISTS usuarios (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  senha_hash TEXT NOT NULL,
+  nome TEXT NOT NULL,
+  telefone TEXT,
+  aniversario TEXT,
+  cidade TEXT,
+  consentimento_marketing INTEGER NOT NULL DEFAULT 0,
+  consentimento_lgpd_em TEXT NOT NULL,
+  onboarding TEXT,
+  criado_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessoes (
+  token_hash TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  criada_em TEXT NOT NULL,
+  expira_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessoes_usuario ON sessoes(usuario_id);
+CREATE TABLE IF NOT EXISTS cronogramas (
+  usuario_id TEXT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  perfil TEXT,
+  feitos TEXT NOT NULL DEFAULT '[]',
+  inicio TEXT,
+  atualizado_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS diario (
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  dia TEXT NOT NULL,
+  frizz INTEGER NOT NULL,
+  brilho INTEGER NOT NULL,
+  maciez INTEGER NOT NULL,
+  atualizado_em TEXT NOT NULL,
+  PRIMARY KEY (usuario_id, dia)
+);
+CREATE TABLE IF NOT EXISTS fotos (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL CHECK (tipo IN ('evolucao','diagnostico')),
+  arquivo TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS fotos_usuario ON fotos(usuario_id);
+CREATE TABLE IF NOT EXISTS diagnosticos (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  respostas TEXT,
+  resultado TEXT NOT NULL,
+  foto_id TEXT REFERENCES fotos(id) ON DELETE SET NULL,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS diagnosticos_usuario ON diagnosticos(usuario_id);
+CREATE TABLE IF NOT EXISTS notificacoes (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  titulo TEXT NOT NULL,
+  texto TEXT NOT NULL,
+  lida INTEGER NOT NULL DEFAULT 0,
+  rota TEXT,
+  chave TEXT,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notificacoes_usuario ON notificacoes(usuario_id);
+`
+
+export function abrirBanco(dataDir) {
+  fs.mkdirSync(path.join(dataDir, 'fotos'), { recursive: true })
+  const db = new DatabaseSync(path.join(dataDir, 'meuliso.db'))
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;')
+  db.exec(ESQUEMA)
+  return db
+}
+
+/** Copia consistente do banco (VACUUM INTO), mantendo as 7 mais recentes. */
+export function copiaDoBanco(db, dataDir) {
+  const pasta = path.join(dataDir, 'copias')
+  fs.mkdirSync(pasta, { recursive: true })
+  const dia = new Date().toISOString().slice(0, 10)
+  const destino = path.join(pasta, `meuliso-${dia}.db`)
+  if (!fs.existsSync(destino)) db.exec(`VACUUM INTO '${destino.replace(/'/g, "''")}'`)
+  const antigas = fs.readdirSync(pasta).filter((f) => /^meuliso-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort().slice(0, -7)
+  for (const f of antigas) fs.rmSync(path.join(pasta, f), { force: true })
+}

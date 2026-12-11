@@ -1,0 +1,399 @@
+/**
+ * Servidor do Meu Liso: API (/api) + o app compilado (dist), num processo só, sem dependências.
+ * Conta com e-mail e senha (scrypt), sessão em cookie HttpOnly e dados da cliente em SQLite.
+ * Cada rota só enxerga os dados da própria cliente (o id vem sempre da sessão, nunca do pedido).
+ */
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import zlib from 'node:zlib'
+import crypto from 'node:crypto'
+import { promisify } from 'node:util'
+import { abrirBanco, copiaDoBanco } from './banco.mjs'
+
+const scrypt = promisify(crypto.scrypt)
+const COOKIE = 'ml_sessao'
+const DIAS_SESSAO = 60
+const LIMITE_JSON = 256 * 1024
+const LIMITE_FOTO = 8 * 1024 * 1024 // corpo (base64) de uma foto
+const agora = () => new Date().toISOString()
+const hash = (t) => crypto.createHash('sha256').update(t).digest('hex')
+
+class Erro extends Error {
+  constructor(status, mensagem) { super(mensagem); this.status = status }
+}
+const ruim = (m) => new Erro(400, m)
+
+/* ---------- senha ---------- */
+async function gerarHash(senha) {
+  const sal = crypto.randomBytes(16)
+  const h = await scrypt(senha, sal, 64)
+  return `scrypt$${sal.toString('hex')}$${h.toString('hex')}`
+}
+async function conferirSenha(senha, guardado) {
+  const [tipo, sal, h] = String(guardado).split('$')
+  if (tipo !== 'scrypt' || !sal || !h) return false
+  const calc = await scrypt(senha, Buffer.from(sal, 'hex'), 64)
+  const esperado = Buffer.from(h, 'hex')
+  return calc.length === esperado.length && crypto.timingSafeEqual(calc, esperado)
+}
+const HASH_FALSO = await gerarHash('senha-que-nunca-existe') // iguala o tempo quando o e-mail não existe
+
+/* ---------- limite de tentativas ---------- */
+class Limite {
+  constructor(max, janelaMs) { this.max = max; this.janela = janelaMs; this.m = new Map() }
+  /** Registra uma tentativa; lança 429 se passou do limite. */
+  bate(chave) {
+    const t = Date.now()
+    const l = (this.m.get(chave) ?? []).filter((x) => t - x < this.janela)
+    if (l.length >= this.max) throw new Erro(429, 'Muitas tentativas. Espere alguns minutos e tente de novo.')
+    l.push(t); this.m.set(chave, l)
+  }
+  limpa() { const t = Date.now(); for (const [k, l] of this.m) if (!l.some((x) => t - x < this.janela)) this.m.delete(k) }
+}
+
+/* ---------- validação ---------- */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const DATA = /^\d{4}-\d{2}-\d{2}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+function email(v) {
+  const e = String(v ?? '').trim().toLowerCase()
+  if (!EMAIL.test(e) || e.length > 254) throw ruim('Digite um e-mail válido.')
+  return e
+}
+function senha(v) {
+  const s = String(v ?? '')
+  if (s.length < 8) throw ruim('A senha precisa ter pelo menos 8 caracteres.')
+  if (s.length > 128) throw ruim('A senha é longa demais (máximo 128 caracteres).')
+  return s
+}
+function nome(v) {
+  const n = String(v ?? '').trim().replace(/\s+/g, ' ')
+  if (n.length < 2 || n.length > 100) throw ruim('Digite o seu nome.')
+  return n
+}
+function aniversario(v) {
+  if (v === undefined || v === null || v === '') return null
+  const m = /^(\d{2})-(\d{2})$/.exec(String(v))
+  const mes = m && +m[1], dia = m && +m[2]
+  if (!m || mes < 1 || mes > 12 || dia < 1 || dia > 31) throw ruim('Aniversário inválido.')
+  return String(v)
+}
+function telefone(v) {
+  const d = String(v ?? '').replace(/\D/g, '')
+  if (!d) return null
+  if (d.length < 10 || d.length > 11) throw ruim('WhatsApp inválido. Digite o DDD e o número.')
+  return d
+}
+const objeto = (v, nomeCampo, maxBytes = 50_000) => {
+  if (v === null || v === undefined) return null
+  if (typeof v !== 'object' || Array.isArray(v)) throw ruim(`${nomeCampo} inválido.`)
+  if (JSON.stringify(v).length > maxBytes) throw ruim(`${nomeCampo} grande demais.`)
+  return v
+}
+
+/* ---------- HTTP ---------- */
+function resposta(res, status, corpo, extra = {}) {
+  const dados = corpo === undefined ? '' : JSON.stringify(corpo)
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra })
+  res.end(dados)
+}
+async function lerCorpo(req, limite = LIMITE_JSON) {
+  const partes = []
+  let total = 0
+  for await (const p of req) {
+    total += p.length
+    if (total > limite) throw new Erro(413, 'Arquivo grande demais.')
+    partes.push(p)
+  }
+  if (!total) return {}
+  if (!/application\/json/i.test(req.headers['content-type'] ?? '')) throw new Erro(415, 'Formato não aceito.')
+  try { return JSON.parse(Buffer.concat(partes).toString('utf8')) } catch { throw ruim('Pedido inválido.') }
+}
+const cookies = (req) => Object.fromEntries((req.headers.cookie ?? '').split(';').map((c) => c.trim().split(/=(.*)/s).slice(0, 2)).filter(([k]) => k))
+const ip = (req) => String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?'
+const https = (req) => req.headers['x-forwarded-proto'] === 'https'
+
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' }
+const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
+const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
+
+export function criarServidor({ dataDir, dist }) {
+  const db = abrirBanco(dataDir)
+  const limiteLogin = new Limite(10, 15 * 60_000)
+  const limiteCadastro = new Limite(10, 60 * 60_000)
+  const q = (sql) => db.prepare(sql)
+
+  const limpar = () => { q('DELETE FROM sessoes WHERE expira_em < ?').run(agora()); limiteLogin.limpa(); limiteCadastro.limpa() }
+  const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
+  limpar(); copiar()
+  const timers = [setInterval(limpar, 3_600_000), setInterval(copiar, 6 * 3_600_000)]
+  timers.forEach((t) => t.unref())
+
+  /* ---------- sessão ---------- */
+  function abrirSessao(res, req, usuarioId) {
+    const token = crypto.randomBytes(32).toString('base64url')
+    const expira = new Date(Date.now() + DIAS_SESSAO * 86_400_000).toISOString()
+    q('INSERT INTO sessoes (token_hash, usuario_id, criada_em, expira_em) VALUES (?,?,?,?)').run(hash(token), usuarioId, agora(), expira)
+    res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DIAS_SESSAO * 86400}${https(req) ? '; Secure' : ''}`)
+  }
+  const fecharCookie = (res, req) => res.setHeader('Set-Cookie', `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${https(req) ? '; Secure' : ''}`)
+  function usuario(req) {
+    const token = cookies(req)[COOKIE]
+    if (!token) return null
+    return q('SELECT u.* FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id WHERE s.token_hash = ? AND s.expira_em > ?').get(hash(token), agora()) ?? null
+  }
+  function logada(req) {
+    const u = usuario(req)
+    if (!u) throw new Erro(401, 'Entre na sua conta para continuar.')
+    return u
+  }
+
+  /* ---------- dados da cliente no formato do app ---------- */
+  function clienteDoApp(u) {
+    const fotos = q('SELECT * FROM fotos WHERE usuario_id = ? ORDER BY criado_em DESC').all(u.id)
+    const diags = q('SELECT * FROM diagnosticos WHERE usuario_id = ? ORDER BY criado_em DESC').all(u.id)
+    const notifs = q('SELECT * FROM notificacoes WHERE usuario_id = ? ORDER BY criado_em DESC LIMIT 60').all(u.id)
+    return {
+      id: u.id, nome: u.nome, email: u.email, telefone: u.telefone ?? '', aniversario: u.aniversario ?? undefined, cidade: u.cidade ?? undefined,
+      criadoEm: u.criado_em.slice(0, 10), consentimentoMarketing: !!u.consentimento_marketing, consentimentoLgpdEm: u.consentimento_lgpd_em,
+      onboarding: u.onboarding ? JSON.parse(u.onboarding) : undefined,
+      fotos: fotos.filter((f) => f.tipo === 'evolucao').map((f) => ({ id: `nuvem:${f.id}`, data: f.criado_em.slice(0, 10), tipo: 'evolucao' })),
+      diagnosticos: diags.map((d) => {
+        const r = JSON.parse(d.resultado)
+        return { ...r, id: d.id, data: r.data ?? d.criado_em.slice(0, 10), respostas: d.respostas ? JSON.parse(d.respostas) : undefined, fotoId: d.foto_id ? `nuvem:${d.foto_id}` : undefined }
+      }),
+      notificacoes: notifs.map((n) => ({ id: n.id, data: n.criado_em, titulo: n.titulo, texto: n.texto, lida: !!n.lida, rota: n.rota ?? undefined, chave: n.chave ?? undefined })),
+    }
+  }
+
+  /* ---------- fotos ---------- */
+  const MAGIA = { 'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8, 'image/png': (b) => b.subarray(0, 4).toString('hex') === '89504e47', 'image/webp': (b) => b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' }
+  const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+  function guardarFoto(usuarioId, tipo, dataUrl) {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl ?? ''))
+    if (!m) throw ruim('Imagem inválida.')
+    const bytes = Buffer.from(m[2], 'base64')
+    if (bytes.length < 100 || !MAGIA[m[1]](bytes)) throw ruim('Imagem inválida.')
+    const id = crypto.randomUUID()
+    const arquivo = `${id}.${EXT[m[1]]}`
+    const pasta = path.join(dataDir, 'fotos', usuarioId)
+    fs.mkdirSync(pasta, { recursive: true })
+    fs.writeFileSync(path.join(pasta, arquivo), bytes)
+    q('INSERT INTO fotos (id, usuario_id, tipo, arquivo, mime, criado_em) VALUES (?,?,?,?,?,?)').run(id, usuarioId, tipo, arquivo, m[1], agora())
+    return id
+  }
+  function apagarFoto(usuarioId, id) {
+    const f = q('SELECT * FROM fotos WHERE id = ? AND usuario_id = ?').get(id, usuarioId)
+    if (!f) return
+    q('DELETE FROM fotos WHERE id = ?').run(id)
+    fs.rmSync(path.join(dataDir, 'fotos', usuarioId, f.arquivo), { force: true })
+  }
+
+  /* ---------- rotas da API ---------- */
+  async function api(req, res, rota) {
+    const m = req.method
+    // pedidos que alteram dados só valem vindos do próprio site
+    if (m !== 'GET' && m !== 'HEAD') {
+      const origem = req.headers.origin
+      if (origem) { let host; try { host = new URL(origem).host } catch { /* inválido */ } if (host !== req.headers.host) throw new Erro(403, 'Pedido não permitido.') }
+    }
+
+    if (rota === '/saude' && m === 'GET') return resposta(res, 200, { ok: true })
+
+    if (rota === '/cadastro' && m === 'POST') {
+      limiteCadastro.bate(ip(req))
+      const b = await lerCorpo(req)
+      const e = email(b.email), s = senha(b.senha), n = nome(b.nome)
+      const niver = aniversario(b.aniversario), tel = telefone(b.telefone)
+      if (b.aceite !== true) throw ruim('É preciso aceitar os Termos de Uso e a Política de Privacidade.')
+      const onboarding = objeto(b.onboarding, 'Respostas', 20_000)
+      if (q('SELECT 1 FROM usuarios WHERE email = ?').get(e)) throw new Erro(409, 'Este e-mail já tem cadastro. Toque em "Já tenho conta" para entrar.')
+      const id = crypto.randomUUID()
+      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .run(id, e, await gerarHash(s), n, tel, niver, b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora())
+      q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
+        .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Seu cronograma, seu diário e sua evolução ficam todos aqui.', '/cuidados', 'boas-vindas', agora())
+      abrirSessao(res, req, id)
+      return resposta(res, 201, { id })
+    }
+
+    if (rota === '/entrar' && m === 'POST') {
+      const b = await lerCorpo(req)
+      const e = String(b.email ?? '').trim().toLowerCase()
+      limiteLogin.bate(`ip:${ip(req)}`); limiteLogin.bate(`email:${e}`)
+      const u = EMAIL.test(e) ? q('SELECT * FROM usuarios WHERE email = ?').get(e) : null
+      const ok = await conferirSenha(String(b.senha ?? ''), u?.senha_hash ?? HASH_FALSO)
+      if (!u || !ok) throw new Erro(401, 'E-mail ou senha incorretos.')
+      abrirSessao(res, req, u.id)
+      return resposta(res, 200, { id: u.id })
+    }
+
+    if (rota === '/sair' && m === 'POST') {
+      const token = cookies(req)[COOKIE]
+      if (token) q('DELETE FROM sessoes WHERE token_hash = ?').run(hash(token))
+      fecharCookie(res, req)
+      return resposta(res, 200, { ok: true })
+    }
+
+    // daqui para baixo, só com sessão
+    const u = logada(req)
+
+    if (rota === '/eu' && m === 'GET') return resposta(res, 200, clienteDoApp(u))
+
+    if (rota === '/perfil' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      q('UPDATE usuarios SET nome = ?, aniversario = ?, consentimento_marketing = ? WHERE id = ?').run(nome(b.nome), aniversario(b.aniversario), b.marketing === true ? 1 : 0, u.id)
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/onboarding' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      const o = objeto(b.onboarding, 'Respostas', 20_000)
+      if (!o) throw ruim('Respostas inválidas.')
+      q('UPDATE usuarios SET onboarding = ? WHERE id = ?').run(JSON.stringify(o), u.id)
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/senha' && m === 'PUT') {
+      limiteLogin.bate(`senha:${u.id}`)
+      const b = await lerCorpo(req)
+      if (!(await conferirSenha(String(b.atual ?? ''), u.senha_hash))) throw new Erro(401, 'A senha atual está incorreta.')
+      q('UPDATE usuarios SET senha_hash = ? WHERE id = ?').run(await gerarHash(senha(b.nova)), u.id)
+      // as outras sessões caem; esta continua
+      const token = cookies(req)[COOKIE]
+      q('DELETE FROM sessoes WHERE usuario_id = ? AND token_hash <> ?').run(u.id, hash(token))
+      return resposta(res, 200, { ok: true })
+    }
+
+    if (rota === '/exportar' && m === 'GET') {
+      const { id, email: em, ...resto } = clienteDoApp(u)
+      return resposta(res, 200, {
+        exportadoEm: agora(), conta: { id, email: em }, cliente: resto,
+        cronograma: q('SELECT perfil, feitos, inicio, atualizado_em FROM cronogramas WHERE usuario_id = ?').get(u.id) ?? null,
+        diario: q('SELECT dia, frizz, brilho, maciez, atualizado_em FROM diario WHERE usuario_id = ? ORDER BY dia').all(u.id),
+      })
+    }
+    if (rota === '/conta' && m === 'DELETE') {
+      q('DELETE FROM usuarios WHERE id = ?').run(u.id) // apaga em cascata sessões, cronograma, diário, fotos, diagnósticos e avisos
+      fs.rmSync(path.join(dataDir, 'fotos', u.id), { recursive: true, force: true })
+      fecharCookie(res, req)
+      return resposta(res, 200, { ok: true })
+    }
+
+    if (rota === '/notificacoes/lidas' && m === 'POST') {
+      q('UPDATE notificacoes SET lida = 1 WHERE usuario_id = ?').run(u.id)
+      return resposta(res, 200, { ok: true })
+    }
+    let r = /^\/notificacoes\/([\w-]{1,64})\/lida$/.exec(rota)
+    if (r && m === 'POST') {
+      q('UPDATE notificacoes SET lida = 1 WHERE id = ? AND usuario_id = ?').run(r[1], u.id)
+      return resposta(res, 200, { ok: true })
+    }
+
+    if (rota === '/cronograma' && m === 'GET') {
+      const c = q('SELECT perfil, feitos, inicio, atualizado_em FROM cronogramas WHERE usuario_id = ?').get(u.id)
+      return resposta(res, 200, c ? { perfil: c.perfil ? JSON.parse(c.perfil) : null, feitos: JSON.parse(c.feitos), inicio: c.inicio, atualizado_em: c.atualizado_em } : null)
+    }
+    if (rota === '/cronograma' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      const perfil = objeto(b.perfil, 'Cronograma')
+      if (!Array.isArray(b.feitos) || b.feitos.length > 2000 || b.feitos.some((x) => typeof x !== 'string' || !DATA.test(x))) throw ruim('Cronograma inválido.')
+      const t = agora()
+      q('INSERT INTO cronogramas (usuario_id, perfil, feitos, inicio, atualizado_em) VALUES (?,?,?,?,?) ON CONFLICT(usuario_id) DO UPDATE SET perfil = excluded.perfil, feitos = excluded.feitos, inicio = excluded.inicio, atualizado_em = excluded.atualizado_em')
+        .run(u.id, perfil ? JSON.stringify(perfil) : null, JSON.stringify(b.feitos), perfil && DATA.test(String(perfil.inicio)) ? perfil.inicio : null, t)
+      return resposta(res, 200, { atualizado_em: t })
+    }
+
+    if (rota === '/diario' && m === 'GET')
+      return resposta(res, 200, q('SELECT dia, frizz, brilho, maciez, atualizado_em FROM diario WHERE usuario_id = ? ORDER BY dia LIMIT 5000').all(u.id))
+    if (rota === '/diario' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      if (!Array.isArray(b.dias) || b.dias.length > 400) throw ruim('Diário inválido.')
+      const t = agora(), out = {}
+      const nota = (x) => { if (!Number.isInteger(x) || x < 1 || x > 5) throw ruim('As notas vão de 1 a 5.'); return x }
+      const ins = q('INSERT INTO diario (usuario_id, dia, frizz, brilho, maciez, atualizado_em) VALUES (?,?,?,?,?,?) ON CONFLICT(usuario_id, dia) DO UPDATE SET frizz = excluded.frizz, brilho = excluded.brilho, maciez = excluded.maciez, atualizado_em = excluded.atualizado_em')
+      for (const d of b.dias) {
+        if (!DATA.test(String(d?.data))) throw ruim('Data inválida no diário.')
+        ins.run(u.id, d.data, nota(d.frizz), nota(d.brilho), nota(d.maciez), t)
+        out[d.data] = t
+      }
+      return resposta(res, 200, out)
+    }
+
+    if (rota === '/fotos' && m === 'POST') {
+      const b = await lerCorpo(req, LIMITE_FOTO)
+      if (b.tipo !== 'evolucao' && b.tipo !== 'diagnostico') throw ruim('Tipo de foto inválido.')
+      if (q('SELECT COUNT(*) AS n FROM fotos WHERE usuario_id = ?').get(u.id).n >= 500) throw ruim('Limite de fotos atingido.')
+      return resposta(res, 201, { id: guardarFoto(u.id, b.tipo, b.imagem) })
+    }
+    r = /^\/fotos\/([0-9a-f-]{36})$/i.exec(rota)
+    if (r && m === 'GET') {
+      const f = q('SELECT * FROM fotos WHERE id = ? AND usuario_id = ?').get(r[1], u.id)
+      if (!f) throw new Erro(404, 'Foto não encontrada.')
+      const arq = path.join(dataDir, 'fotos', u.id, f.arquivo)
+      if (!fs.existsSync(arq)) throw new Erro(404, 'Foto não encontrada.')
+      res.writeHead(200, { 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=3600', 'Content-Length': fs.statSync(arq).size })
+      return void fs.createReadStream(arq).pipe(res)
+    }
+    if (r && m === 'DELETE') { apagarFoto(u.id, r[1]); return resposta(res, 200, { ok: true }) }
+
+    if (rota === '/diagnosticos' && m === 'POST') {
+      const b = await lerCorpo(req, LIMITE_FOTO)
+      const resultado = objeto(b.resultado, 'Diagnóstico')
+      if (!resultado) throw ruim('Diagnóstico inválido.')
+      const respostas = objeto(b.respostas, 'Respostas', 20_000)
+      const id = UUID.test(String(b.id ?? '')) ? String(b.id).toLowerCase() : crypto.randomUUID()
+      if (q('SELECT 1 FROM diagnosticos WHERE id = ? AND usuario_id = ?').get(id, u.id)) return resposta(res, 200, { id, duplicado: true })
+      if (q('SELECT 1 FROM diagnosticos WHERE id = ?').get(id)) throw ruim('Diagnóstico inválido.')
+      const fotoId = b.foto ? guardarFoto(u.id, 'diagnostico', b.foto) : null
+      q('INSERT INTO diagnosticos (id, usuario_id, respostas, resultado, foto_id, criado_em) VALUES (?,?,?,?,?,?)').run(id, u.id, respostas ? JSON.stringify(respostas) : null, JSON.stringify(resultado), fotoId, agora())
+      return resposta(res, 201, { id })
+    }
+
+    throw new Erro(404, 'Rota não encontrada.')
+  }
+
+  /* ---------- arquivos do app ---------- */
+  const gz = new Map()
+  function estatico(req, res, caminho) {
+    let rel
+    try { rel = decodeURIComponent(caminho) } catch { throw new Erro(400, 'Pedido inválido.') }
+    if (rel.includes('\0')) throw new Erro(400, 'Pedido inválido.')
+    let arq = path.join(dist, path.normalize('/' + rel))
+    if (arq !== dist && !arq.startsWith(dist + path.sep)) throw new Erro(403, 'Acesso negado.')
+    if (!fs.existsSync(arq) || fs.statSync(arq).isDirectory()) {
+      if (path.extname(rel)) throw new Erro(404, 'Não encontrado.')
+      arq = path.join(dist, 'index.html') // rotas do app (hash) e atalhos
+    }
+    const ext = path.extname(arq).toLowerCase()
+    const sem = arq.endsWith('index.html') || arq.endsWith('sw.js') || arq.endsWith('.webmanifest')
+    const cabecalho = { ...SEGURANCA, 'Content-Type': TIPOS[ext] ?? 'application/octet-stream', 'Cache-Control': sem ? 'no-cache' : rel.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' }
+    const aceitaGzip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '') && COMPRIMIVEL.has(ext)
+    if (aceitaGzip) {
+      const chave = arq + fs.statSync(arq).mtimeMs
+      if (!gz.has(chave)) gz.set(chave, zlib.gzipSync(fs.readFileSync(arq)))
+      const corpo = gz.get(chave)
+      res.writeHead(200, { ...cabecalho, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', 'Content-Length': corpo.length })
+      return void res.end(req.method === 'HEAD' ? undefined : corpo)
+    }
+    res.writeHead(200, { ...cabecalho, 'Content-Length': fs.statSync(arq).size })
+    if (req.method === 'HEAD') return void res.end()
+    fs.createReadStream(arq).pipe(res)
+  }
+
+  const servidor = http.createServer(async (req, res) => {
+    for (const [k, v] of Object.entries(SEGURANCA)) res.setHeader(k, v)
+    try {
+      const { pathname } = new URL(req.url, 'http://x')
+      if (pathname.startsWith('/api/')) return await api(req, res, pathname.slice(4).replace(/\/+$/, '') || '/')
+      if (req.method !== 'GET' && req.method !== 'HEAD') throw new Erro(405, 'Método não permitido.')
+      estatico(req, res, pathname)
+    } catch (e) {
+      if (res.headersSent) return void res.destroy()
+      if (e instanceof Erro) return resposta(res, e.status, { erro: e.message })
+      console.error(e)
+      resposta(res, 500, { erro: 'Algo deu errado do nosso lado. Tente de novo em instantes.' })
+    }
+  })
+  servidor.on('close', () => { timers.forEach(clearInterval); db.close() })
+  return servidor
+}

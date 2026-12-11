@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { BellRing, Copy, Database, FileText, ShieldCheck, Trash2 } from 'lucide-react'
+import { BellRing, Copy, Database, FileText, KeyRound, Mail, ShieldCheck, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
-import { Botao, Cabecalho, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
+import { Botao, Cabecalho, Campo, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
 import { Alerta, toast } from '../../ds/extras'
 import { atualizarCliente, excluirConta, exportarDados } from '../../data/acoes'
-import { modoNuvem } from '../../data/nuvem'
+import { mensagemErro, modoNuvem, nuvem } from '../../data/nuvem'
 import { notificacoesAtivas, pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
@@ -13,6 +13,23 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
   const [push, setPush] = useState(notificacoesAtivas())
   const [excluir, setExcluir] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
+  const [trocarSenha, setTrocarSenha] = useState(false)
+  const [atual, setAtual] = useState('')
+  const [nova, setNova] = useState('')
+  const [salvando, setSalvando] = useState(false)
+
+  const salvarSenha = async () => {
+    setSalvando(true)
+    try {
+      await nuvem.alterarSenha(atual, nova)
+      setTrocarSenha(false); setAtual(''); setNova('')
+      toast('Senha alterada. Em outros aparelhos você precisará entrar de novo.')
+    } catch (e) {
+      toast(mensagemErro(e))
+    } finally {
+      setSalvando(false)
+    }
+  }
 
   const exportar = async () => {
     const json = JSON.stringify(await exportarDados(cliente.id), null, 2)
@@ -41,6 +58,16 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           </Alerta>
         )}
 
+        {modoNuvem() && (
+          <>
+            <TituloSecao>Sua conta</TituloSecao>
+            <Cartao>
+              <ItemLista icone={Mail} titulo="E-mail de acesso" subtitulo={cliente.email ?? ''} />
+              <ItemLista icone={KeyRound} titulo="Alterar senha" onClick={() => setTrocarSenha(true)} seta />
+            </Cartao>
+          </>
+        )}
+
         <TituloSecao>Avisos</TituloSecao>
         <Cartao>
           <label className="linha interruptor">
@@ -59,7 +86,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}><ShieldCheck size={20} className="ouro" /><strong>Como cuidamos dos seus dados</strong></span>
           <p className="suave">
             Usamos seus dados só para personalizar o app: seu perfil de cabelo, o cronograma, os diagnósticos e as fotos da Evolução.
-            O diário e o cronograma ficam guardados neste aparelho. As fotos são vistas só por você.
+            {modoNuvem() ? 'Tudo fica guardado na sua conta, protegido por senha, e acompanha você em qualquer aparelho.' : 'O diário e o cronograma ficam guardados neste aparelho.'} As fotos são vistas só por você.
             Nunca vendemos seus dados.
           </p>
           {cliente.consentimentoLgpdEm && <p className="fraco">Política aceita em {formatarData(cliente.consentimentoLgpdEm.slice(0, 10))}.</p>}
@@ -77,6 +104,14 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           <Botao variante="texto" icone={Trash2} onClick={() => setExcluir(true)}>Excluir conta</Botao>
         </Cartao>
       </div>
+
+      <Folha aberta={trocarSenha} onFechar={() => setTrocarSenha(false)}>
+        <h2>Alterar senha</h2>
+        <Campo rotulo="Senha atual" type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" />
+        <Campo rotulo="Nova senha (mínimo 8 caracteres)" type="password" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" />
+        <Botao disabled={!atual || nova.length < 8 || salvando} onClick={salvarSenha}>{salvando ? 'Salvando…' : 'Salvar nova senha'}</Botao>
+        <Botao variante="contorno" onClick={() => setTrocarSenha(false)}>Cancelar</Botao>
+      </Folha>
 
       <Folha aberta={excluir} onFechar={() => setExcluir(false)}>
         <h2>Excluir a conta?</h2>

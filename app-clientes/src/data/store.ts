@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Banco, Cliente } from '../types'
 import { criarBancoDemo, VERSAO_BANCO } from './seed'
-import { carregarBanco, modoNuvem, sb } from './nuvem'
+import { carregarBanco, modoNuvem } from './nuvem'
 import { AVISO_SEM_SINCRONIA, diagnosticosPendentes, sincronizarCabelo } from './sincronia'
 import { toast } from '../ds/extras'
 import { mesclarDiagnosticos } from './mesclar'
@@ -45,7 +45,7 @@ export const getBanco = () => banco
 export const estaCarregando = () => carregando
 
 /**
- * Modo conectado: recarrega do Supabase o que o usuário pode ver e mescla cronograma, diário
+ * Modo conectado: recarrega do servidor o que a cliente pode ver e mescla cronograma, diário
  * e diagnósticos do aparelho com os da nuvem (sincronia.ts).
  * Chamadas que chegam durante uma sincronização esperam por ela e por mais uma rodada.
  */
@@ -90,10 +90,7 @@ async function sincronizarUmaVez() {
     ouvintes.forEach((o) => o())
   }
 }
-if (modoNuvem()) {
-  void sincronizar()
-  sb().auth.onAuthStateChange(() => void sincronizar())
-}
+if (modoNuvem()) void sincronizar()
 
 export function mutar(fn: (b: Banco) => void) {
   const rascunho = structuredClone(banco)

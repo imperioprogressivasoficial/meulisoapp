@@ -1,5 +1,6 @@
 # Meu Liso na VPS (Hostinger KVM 2, Docker + Traefik em network_mode: host).
-# O container baixa este repositório, compila o app e o serve na porta 80.
+# O container baixa este repositório, compila o app e roda o servidor próprio (API + site) na porta 80.
+# As contas, fotos e cópias do banco ficam no volume "meuliso_dados" (montado em /data): sobrevive a reinícios.
 # O Traefik cuida do domínio e do HTTPS (Let's Encrypt).
 # Para publicar uma versão nova: recriar o projeto "meuliso" (Hostinger: Docker Manager,
 # Recriar). Ele baixa o código mais recente do GitHub e compila de novo (~15 s).
@@ -16,12 +17,20 @@ services:
         rm -rf /src && git clone --depth 1 https://github.com/imperioprogressivasoficial/meulisoapp /src
         cd /src/app-clientes
         npm ci
-        npm run build
-        echo "Build concluido, servindo na porta 80"
-        exec npx --yes serve@14 -s dist -l 80
+        VITE_API_URL=/api npm run build
+        echo "Build concluido, iniciando o servidor na porta 80"
+        exec node server/index.mjs
+    environment:
+      PORT: "80"
+      DATA_DIR: /data
+    volumes:
+      - meuliso_dados:/data
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.meuliso.rule=Host(`meuliso.n8nimperio.tech`)"
       - "traefik.http.routers.meuliso.entrypoints=websecure"
       - "traefik.http.routers.meuliso.tls.certresolver=letsencrypt"
       - "traefik.http.services.meuliso.loadbalancer.server.port=80"
+
+volumes:
+  meuliso_dados:

@@ -179,3 +179,7 @@
 .perfil-cabelo__linha { width: 100%; text-align: left; }
 .perfil-cabelo__linha .ds-item__texto small { color: var(--texto-suave); font-size: var(--t-xs); }
 .perfil-cabelo__linha .ds-item__texto strong.fraco { color: var(--texto-fraco); font-weight: 500; }
+
+/* mostrar/ocultar senha */
+.ob-ver-senha { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: none; border: 0; padding: 4px 2px; font: inherit; font-size: var(--t-sm); color: var(--texto-suave); cursor: pointer; }
+.ob-ver-senha:hover { color: var(--texto); }
