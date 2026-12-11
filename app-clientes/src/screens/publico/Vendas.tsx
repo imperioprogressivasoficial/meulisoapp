@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { Check, ChevronDown, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
+import { Check, ChevronDown, Download, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
 import { Botao, MarcaMeuLiso, TituloDestaque } from '../../ds/componentes'
 import { Foto, toast } from '../../ds/extras'
 import { IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao, IlSino, type Icone } from '../../ds/ilustras'
@@ -25,7 +25,7 @@ function Revela({ children, atraso = 0, className }: { children: ReactNode; atra
 }
 
 /* ---------- celular com uma tela real do app ---------- */
-function Celular({ n, alt, className }: { n: string; alt: string; className?: string }) {
+export function Celular({ n, alt, className }: { n: string; alt: string; className?: string }) {
   return (
     <div className={['vd-celular', className].filter(Boolean).join(' ')}>
       <span className="vd-celular__ilha" aria-hidden />
@@ -53,7 +53,7 @@ function LogoPlay() {
   )
 }
 const avisarLoja = (loja: string) => toast(`O Meu Liso chega em breve na ${loja}. Enquanto isso, use agora mesmo pelo navegador do celular.`)
-function SelosLojas({ claro }: { claro?: boolean }) {
+export function SelosLojas({ claro }: { claro?: boolean }) {
   return (
     <div className={`vd-lojas${claro ? ' vd-lojas--claro' : ''}`}>
       <button className="vd-loja" onClick={() => avisarLoja('App Store')} aria-label="Em breve na App Store">
@@ -165,8 +165,9 @@ export function Vendas() {
               <button onClick={() => rolar('telas')}>Telas</button>
               <button onClick={() => rolar('como-funciona')}>Como funciona</button>
               <button onClick={() => rolar('duvidas')}>Dúvidas</button>
+              <button onClick={() => navegar('/baixar')}>Baixar</button>
             </nav>
-            <Botao tamanho="sm" bloco={false} onClick={comecar}>Usar agora</Botao>
+            <Botao tamanho="sm" bloco={false} onClick={() => navegar('/baixar')}>Baixar o app</Botao>
           </div>
         </header>
 
@@ -179,7 +180,8 @@ export function Vendas() {
               <p className="vd-hero__sub">Cronograma capilar, diário e evolução em um só app, para cabelo liso, ondulado, cacheado ou crespo.</p>
               <SelosLojas />
               <div className="vd-hero__acoes">
-                <Botao bloco={false} icone={Sparkles} onClick={comecar}>Usar agora no navegador</Botao>
+                <Botao bloco={false} icone={Download} onClick={() => navegar('/baixar')}>Baixar o app</Botao>
+                <Botao bloco={false} variante="contorno" icone={Sparkles} onClick={comecar}>Usar no navegador</Botao>
                 <Botao bloco={false} variante="contorno" onClick={() => navegar('/diagnostico')}>Fazer o diagnóstico</Botao>
               </div>
               <ul className="vd-hero__selos">

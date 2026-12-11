@@ -1,0 +1,16 @@
+/* ===== Página de download (/baixar) — reaproveita a base de vendas.css ===== */
+.baixar__marca { background: none; border: 0; padding: 0; cursor: pointer; }
+.baixar__caixa { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-3); width: 100%; max-width: 460px; padding: var(--e-4); border-radius: var(--raio-lg, 20px); background: var(--superficie, #fff); border: 1px solid var(--borda); }
+.baixar__caixa--qr { flex-direction: row; align-items: center; gap: var(--e-4); }
+.baixar__caixa--qr p { font-size: var(--t-sm); color: var(--texto-suave); margin-top: 4px; }
+.baixar__nota { font-size: var(--t-sm); color: var(--texto-suave); max-width: 46ch; }
+.baixar__passos { display: flex; flex-direction: column; gap: var(--e-3); margin: var(--e-3) 0 0; padding: 0; list-style: none; }
+.baixar__passos li { display: flex; align-items: flex-start; gap: var(--e-3); font-size: var(--t-sm); line-height: 1.45; }
+.baixar__passos li > svg { flex: none; margin-top: 1px; color: var(--acento-texto); }
+.baixar__aparelho { display: flex; flex-direction: column; gap: 4px; padding: var(--e-5); }
+.baixar__aparelho h3 { display: flex; align-items: center; gap: 8px; font-size: var(--t-md, 18px); }
+.baixar__rodape { padding: var(--e-6) 0 var(--e-8); border-top: 1px solid var(--borda); }
+.baixar__rodape .vd-container { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-5); justify-content: center; }
+.baixar__rodape button { background: none; border: 0; cursor: pointer; font: inherit; font-size: var(--t-sm); color: var(--texto-suave); }
+.baixar__rodape button:hover { color: var(--texto); text-decoration: underline; }
+@media (max-width: 520px) { .baixar__caixa--qr { flex-direction: column; align-items: flex-start; } }

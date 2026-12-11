@@ -22,6 +22,7 @@ import { PerfilCabelo } from './screens/cliente/PerfilCabelo'
 import { Configuracoes } from './screens/cliente/Configuracoes'
 import { Ajuda } from './screens/cliente/Ajuda'
 import { Vendas } from './screens/publico/Vendas'
+import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
 
 /* Ícones das abas: os nomes vêm da versão anterior (AbaAgenda é um calendário, AbaClub um brilho). */
@@ -35,8 +36,6 @@ const ABAS = [
 const ABA_DA_ROTA: Record<string, string> = {
   diagnostico: 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', 'perfil-cabelo': 'perfil',
 }
-/** Abrem com ou sem login (e não fazem a demonstração entrar sozinha). */
-const PUBLICAS = ['conheca', 'ajuda', 'privacidade', 'termos']
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, dicas: false,
@@ -44,8 +43,6 @@ const ROTAS_CLIENTE: Record<string, boolean> = {
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
-/** Quem tocou em "Sair" na demonstração vê o onboarding até fechar a aba. */
-const demoSaiu = () => { try { return sessionStorage.getItem('imperio-demo-saiu') === '1' } catch { return false } }
 
 function NaoEncontrada() {
   return (
@@ -64,13 +61,15 @@ export default function App() {
   const raiz = partes[0] ?? ''
   const sub = partes[1]
 
-  // Demonstração: entra direto como cliente de exemplo (só sem o Supabase; com ele o login é obrigatório).
+  // Demonstração: só entra como cliente de exemplo quando pedida (#/demo ou o botão "Cliente demo").
+  // Quem abre o link vê o onboarding e o cadastro, como a cliente de verdade.
   useLayoutEffect(() => {
-    if (modoNuvem() || cliente || demoSaiu() || PUBLICAS.includes(raiz)) return
+    if (raiz !== 'demo' || modoNuvem()) return
+    try { sessionStorage.removeItem('imperio-demo-saiu') } catch { /* sem sessionStorage */ }
     entrar('demo')
-    if (!raiz) navegar('/inicio')
+    navegar('/inicio')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cliente?.id])
+  }, [raiz])
 
   useEffect(() => {
     if (cliente) { verificarEventos(cliente.id); void avisarCronograma(cliente) }
@@ -97,6 +96,7 @@ export default function App() {
 
   // Telas públicas (com ou sem login)
   if (raiz === 'conheca') return <><Vendas /><Toaster /></>
+  if (raiz === 'baixar') return <><Baixar /><Toaster /></>
   if (raiz === 'ajuda') return publica(<Ajuda cliente={cliente} />)
   if (raiz === 'privacidade') return publica(<Privacidade />)
   if (raiz === 'termos') return publica(<Termos />)
