@@ -68,4 +68,54 @@ export const DICAS: Dica[] = [
       'Evite dormir com o cabelo molhado: ele fica mais frágil e pode ter cheiro de umidade.',
     ],
   },
+  {
+    id: 'calor', titulo: 'Secador e chapinha com segurança', duracao: '2 min', foto: 'escova', para: ['liso', 'ondulado'],
+    texto: [
+      'Protetor térmico em todo o comprimento, com o cabelo úmido ou seco, antes de qualquer calor.',
+      'Seque o cabelo até ficar só levemente úmido antes de passar a chapinha: chapinha em fio molhado danifica.',
+      'Use a menor temperatura que funcione e passe uma vez só em cada mecha.',
+      'Reduza a frequência: dê pausas de calor entre uma escova e outra.',
+    ],
+  },
+  {
+    id: 'pontas', titulo: 'Pontas duplas: o que fazer', duracao: '2 min', foto: 'fios', para: [],
+    texto: [
+      'Ponta dupla não se "cola": só o corte remove. Hidratar e nutrir ajuda a evitar que apareçam outras.',
+      'Um corte de manutenção a cada 2 ou 3 meses mantém o comprimento saudável.',
+      'Passe um pouco de óleo ou leave-in nas pontas depois de lavar.',
+    ],
+  },
+  {
+    id: 'quebra', titulo: 'Cabelo que quebra: por onde começar', duracao: '3 min', foto: 'retrato', para: [],
+    texto: [
+      'Penteie sempre das pontas para a raiz, com o cabelo úmido e produto, usando um pente de dentes largos.',
+      'Evite elásticos apertados e prenda em pontos diferentes a cada vez.',
+      'Alterne hidratação e reconstrução: o excesso de um dos dois deixa o fio borrachudo ou quebradiço.',
+      'Se a quebra for intensa e repentina, vale conversar com um profissional.',
+    ],
+  },
+  {
+    id: 'oleosidade', titulo: 'Raiz oleosa e pontas secas', duracao: '2 min', foto: 'splash', para: ['liso', 'ondulado'],
+    texto: [
+      'Lave a raiz com massagem suave, sem esfregar forte: atrito demais estimula mais oleosidade.',
+      'Máscara e condicionador ficam do meio às pontas.',
+      'Enxágue bem: resíduo de produto deixa o couro cabeludo pesado mais rápido.',
+    ],
+  },
+  {
+    id: 'sol', titulo: 'Sol, mar e piscina', duracao: '2 min', foto: 'amigas', para: [],
+    texto: [
+      'Molhe o cabelo com água doce antes de entrar no mar ou na piscina: o fio úmido absorve menos sal e cloro.',
+      'Use protetor ou leave-in com filtro solar para cabelos e passe o chapéu ou boné nos horários de sol forte.',
+      'Depois de sair, lave e aplique condicionador ou máscara para repor a hidratação.',
+    ],
+  },
+  {
+    id: 'fita', titulo: 'Cronograma capilar: como funciona', duracao: '2 min', foto: 'espelho', para: [],
+    texto: [
+      'Hidratação repõe água, nutrição repõe óleos e reconstrução repõe proteína. O cabelo precisa dos três.',
+      'Uma semana de cada, em ciclo, costuma ser um bom ponto de partida. Ajuste conforme o seu cabelo responde.',
+      'Registre no Diário como o cabelo está: o app mostra se o ciclo está funcionando.',
+    ],
+  },
 ]
