@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#FFFDF8" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Meu Liso, by Império Progressivas: tecnologia para o cuidado do seu cabelo, com cronograma capilar, diário e evolução dos fios." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,6 +14,17 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Meu Liso</title>
+    <script>
+      /* aplica o tema antes de desenhar a tela (sem piscar) */
+      (function () {
+        try {
+          var p = localStorage.getItem('ml-tema')
+          var escuro = p === 'escuro' || (p !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro'
+          document.documentElement.style.colorScheme = escuro ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,127 @@
+/* =========================================================
+   Meu Liso · Tema: visual de app (fundo branco, claro e escuro)
+   Carregado por último: só redefine tokens e achata o que era "cara de IA"
+   (faixas bege em degradê, marca-texto, sombras grandes, títulos centralizados).
+   O dourado champagne continua sendo a cor da marca.
+   ========================================================= */
+
+/* ---------- claro: branco de verdade ---------- */
+:root {
+  --ml-branco: #FFFFFF;
+  --texto-inverso: #FFFDF8; /* texto sobre fotografia: sempre claro, nos dois temas */
+  --ml-nude: #F6F5F2;
+  --ml-nude-medio: #E7E4DD;
+  --ml-nude-borda: #ECE9E3;
+  --ml-dourado-veu: #FAF7F0;
+  --ml-dourado-nevoa: #FBF9F4;
+  --lavanda-100: #F6F5F2;
+  --veu-claro: rgba(255, 255, 255, .92);
+  --veu-claro-leve: rgba(255, 255, 255, .72);
+  --graf-grade: #ECE9E3;
+  /* sombra vira um fio fino: separa o cartão do fundo sem "brilho" */
+  --sombra-1: 0 0 0 1px var(--borda);
+  --sombra-2: 0 10px 30px rgba(58, 49, 40, .07);
+  --sombra-ouro: none;
+}
+
+/* ---------- escuro ---------- */
+:root[data-tema='escuro'] {
+  --ml-branco: #0E0D0C;
+  --ml-branco-puro: #1A1917;
+  --ml-nude: #23211F;
+  --ml-nude-medio: #3A3732;
+  --ml-nude-borda: #2C2926;
+  --ml-dourado-veu: #1E1A14;
+  --ml-dourado-nevoa: #1B1813;
+  --ml-dourado-claro: #4B3F2A;
+  --ml-tinta: #F4EFE6;
+  --ml-tinta-corpo: #DCD5C8;
+  --ml-marrom: #B7AA94;
+  --texto-fraco: #968B79;
+  --ml-dourado-profundo: #D9BE88;
+  --ml-dourado-icone: #D2B173;
+  --ml-bronze: #C9A464;
+  --ml-taupe: #8F836F;
+  --ml-sucesso: #8FCB9F;
+  --ml-sucesso-forte: #4E7A5B;
+  --ml-sucesso-fundo: #1D2B21;
+  --ml-aviso: #E2B96A;
+  --ml-aviso-fundo: #33291A;
+  --ml-erro: #E69C8F;
+  --ml-erro-fundo: #35211D;
+  --etapa-h-fundo: #1E1A14;
+  --etapa-h-tinta: #D9BE88;
+  --etapa-n-fundo: #2B2418;
+  --etapa-n-tinta: #E8D3A5;
+  --etapa-r-fundo: #25221F;
+  --etapa-r-tinta: #DCD5C8;
+  --lavanda-100: #1B1917;
+  --veu-escuro: rgba(0, 0, 0, .66);
+  --veu-claro: rgba(14, 13, 12, .92);
+  --veu-claro-leve: rgba(14, 13, 12, .72);
+  --graf-grade: #2C2926;
+  --sombra-1: 0 0 0 1px var(--borda);
+  --sombra-2: none;
+  --sombra-ouro: none;
+  --anel-foco: 0 0 0 3px rgba(198, 165, 106, .35);
+  --grad-escuro: var(--ml-nude);
+}
+:root[data-tema='escuro'] .interruptor input { box-shadow: none; }
+:root[data-tema='escuro'] .ds-abas { box-shadow: none; }
+
+/* ---------- barra de abas e cabeçalho ---------- */
+.ds-abas { box-shadow: none; background: var(--veu-claro); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ds-abas button { font-weight: 500; }
+.ds-abas button.ativa { font-weight: 600; }
+.ds-cabecalho__titulo { font-weight: 600; }
+.ds-cabecalho--oculto .ds-cabecalho__titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- títulos: grandes, à esquerda, sem marca-texto ---------- */
+.ds-destaque { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; text-align: left; column-gap: .26em; row-gap: 0; }
+.ds-destaque__linha, .ds-destaque__palavra { font-family: var(--fonte-marca); font-size: var(--t-2xl); font-weight: 700; line-height: 1.12; letter-spacing: -.03em; color: var(--texto); }
+.ds-destaque__marcador { background: none; padding: 0; color: var(--acento-texto); }
+.ds-script { font-weight: 600; }
+
+/* ---------- faixas de topo: sem degradê, sem centralizar ---------- */
+.hoje, .cuid-topo, .club-topo, .cadastro__topo, .splash__topo { background: var(--fundo); }
+.hoje { border-radius: 0; padding-bottom: var(--e-4); }
+.cuid-topo { align-items: flex-start; text-align: left; padding: var(--e-3) var(--e-5) var(--e-2); }
+.cuid-topo p { max-width: none; }
+.cuid-hoje--azul, .cuid-hoje--areia, .cuid-hoje--lavanda, .cuid-hoje--rosa,
+.cuid-detalhe--azul, .cuid-detalhe--areia, .cuid-detalhe--lavanda { background: var(--fundo); }
+.cuid-ia { background: var(--superficie); box-shadow: var(--sombra-1); }
+.cartao-crono--azul, .cartao-crono--areia, .cartao-crono--lavanda { background: var(--superficie); }
+
+/* ---------- cartões e botões: planos ---------- */
+.ds-botao--ouro { box-shadow: none; }
+.ds-botao--ouro:active, .ds-botao--contorno:active { transform: scale(.98); }
+.ds-cartao--ouro { background: var(--ml-nude); border-color: transparent; }
+.semana__dia.hoje span, .dia.sel, .ajd-chip.sel { box-shadow: none; }
+.splash__moldura { box-shadow: none; }
+
+/* o logo em fundo escuro: o símbolo é dourado, funciona; o texto da marca usa a tinta */
+:root[data-tema='escuro'] .ml-marca__nome { color: var(--ml-tinta); }
+:root[data-tema='escuro'] .ds-foto-falta, :root[data-tema='escuro'] .ds-esqueleto { background: linear-gradient(90deg, var(--ml-nude), var(--ml-nude-borda), var(--ml-nude)); background-size: 200% 100%; }
+:root[data-tema='escuro'] img.ds-foto { filter: brightness(.94); }
+
+/* ---------- alinhamento à esquerda e pesos de app ---------- */
+.dia-topo, .dia-topo--azul, .dia-topo--areia, .dia-topo--lavanda, .dia-topo--pessego { background: var(--fundo); align-items: flex-start; text-align: left; padding: var(--e-3) var(--e-5) var(--e-2); }
+.dia-topo p, .cuid-topo p, .dia-topo .centro, .cuid-topo .centro { max-width: none; text-align: left; align-items: flex-start; }
+.hoje__centro { align-items: flex-start; text-align: left; padding-top: var(--e-2); }
+.hoje__linha { color: var(--texto-suave); font-weight: 500; font-size: var(--t-md); }
+.hoje__grande { font-weight: 700; font-size: var(--t-3xl); }
+.ob-plano__topo { text-align: left; }
+.ob-pergunta h1, .cuid-config h2 { font-weight: 700; letter-spacing: -.03em; }
+.ob-links { margin-top: var(--e-2); }
+.ob-cartao--rosa, .ob-cartao--azul, .ob-cartao--lavanda, .ob-cartao--areia { background: var(--superficie); box-shadow: var(--sombra-1); }
+.ob-cartao strong { font-weight: 600; }
+
+/* telas das abas: título grande à esquerda e o sino à direita (as demais mantêm o voltar) */
+.ds-cabecalho--raiz { grid-template-columns: 1fr auto; padding-left: var(--e-5); padding-right: var(--e-4); }
+.ds-cabecalho--raiz > .ds-cabecalho__lado:first-child { display: none; }
+.ds-cabecalho--raiz .ds-cabecalho__titulo { text-align: left; font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.03em; }
+.ds-cabecalho--raiz.ds-cabecalho--oculto { min-height: 44px; }
+.cuid-topo { padding-top: calc(env(safe-area-inset-top) + var(--e-6)); }
+.ds-cabecalho + .cuid-topo, .ds-cabecalho + .dia-topo { padding-top: var(--e-2); }
+.ob-plano__topo p { text-align: left; }
+:root[data-tema='escuro'] .intro__icone { background: #EFE9DD; }

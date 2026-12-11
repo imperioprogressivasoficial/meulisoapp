@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { BellRing, Copy, Database, FileText, KeyRound, Mail, ShieldCheck, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Campo, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
-import { Alerta, toast } from '../../ds/extras'
+import { Alerta, Segmento, toast } from '../../ds/extras'
 import { atualizarCliente, excluirConta, exportarDados } from '../../data/acoes'
 import { mensagemErro, modoNuvem, nuvem } from '../../data/nuvem'
 import { notificacoesAtivas, pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
+import { definirTema, usePreferenciaTema } from '../../lib/tema'
 
 export function Configuracoes({ cliente }: { cliente: Cliente }) {
+  const tema = usePreferenciaTema()
   const [push, setPush] = useState(notificacoesAtivas())
   const [excluir, setExcluir] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
@@ -57,6 +59,16 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
             <span>Modo demonstração: seus dados ficam só neste aparelho e não são enviados a nenhum servidor.</span>
           </Alerta>
         )}
+
+        <TituloSecao>Aparência</TituloSecao>
+        <Cartao>
+          <p className="suave" style={{ marginBottom: 'var(--e-3)' }}>Automático acompanha o modo claro ou escuro do seu celular.</p>
+          <Segmento
+            opcoes={[{ id: 'auto', rotulo: 'Automático' }, { id: 'claro', rotulo: 'Claro' }, { id: 'escuro', rotulo: 'Escuro' }]}
+            valor={tema}
+            onTrocar={definirTema}
+          />
+        </Cartao>
 
         {modoNuvem() && (
           <>

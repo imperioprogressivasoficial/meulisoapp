@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, Eye, EyeOff, KeyRound, Lock, Mail, MessageCircle, Phone, User } from 'lucide-react'
-import { Botao, Campo, CampoAniversario, MarcaMeuLiso, TituloDestaque } from '../../ds/componentes'
-import { Alerta, Foto, toast } from '../../ds/extras'
+import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
+import { Alerta, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, type Icone } from '../../ds/ilustras'
 import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, verificarCodigo } from '../../data/acoes'
 import { navegar } from '../../lib/rotas'
+import { Intro } from './Intro'
 import { modoNuvem } from '../../data/nuvem'
 import { montarPlanoInicial, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
@@ -111,23 +112,17 @@ export function Entrada() {
   let tela: ReactNode
   if (etapa === 'boas-vindas')
     tela = (
-      <div className="ob-boas-vindas">
-        <MarcaMeuLiso tamanho="md" />
-        <div className="ob-moldura">
-          <Foto chave="splash" prioridade />
-        </div>
-        <TituloDestaque linha="Seu cabelo," destaque="do seu jeito" />
-        <p className="ob-texto">Cronograma capilar, diário e evolução para cabelo liso, ondulado, cacheado ou crespo.</p>
-        <div className="pilha-sm">
-          <Botao onClick={() => irPara(ORDEM_ONBOARDING[0])}>Começar</Botao>
-          <Botao variante="texto" onClick={() => irPara(modoNuvem() ? 'entrar' : 'conta')}>Já tenho conta</Botao>
-        </div>
-        <div className="ob-links">
-          <button onClick={() => navegar('/diagnostico')}>Diagnóstico capilar</button>
-          <button onClick={() => navegar('/conheca')}>Conheça o Meu Liso</button>
-          {!modoNuvem() && <button onClick={() => { entrar('demo'); navegar('/inicio') }}>Cliente demo</button>}
-        </div>
-      </div>
+      <Intro
+        onComecar={() => irPara(ORDEM_ONBOARDING[0])}
+        onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')}
+        rodape={
+          <div className="ob-links">
+            <button onClick={() => navegar('/diagnostico')}>Diagnóstico capilar</button>
+            <button onClick={() => navegar('/conheca')}>Conheça o Meu Liso</button>
+            {!modoNuvem() && <button onClick={() => { entrar('demo'); navegar('/inicio') }}>Cliente demo</button>}
+          </div>
+        }
+      />
     )
   else if (ehPergunta(etapa))
     tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />

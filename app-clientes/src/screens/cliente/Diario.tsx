@@ -35,7 +35,7 @@ export function Diario({ cliente }: { cliente: Cliente }) {
 
   return (
     <>
-      <Cabecalho titulo="Diário do cabelo" direita={<Sino cliente={cliente} />} />
+      <Cabecalho oculto titulo="Diário do cabelo" direita={<Sino cliente={cliente} />} />
       <section className="dia-topo">
         <TituloDestaque linha="Diário do" destaque="cabelo" tom="pessego" />
         <p className="suave centro">Um minuto por dia para entender o que deixa seu cabelo mais bonito.</p>

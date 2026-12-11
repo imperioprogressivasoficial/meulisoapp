@@ -54,9 +54,9 @@ export function Cartao({ tom = 'claro', className, children, style, onClick }: {
 }
 
 /* ---------- Cabeçalho ---------- */
-export function Cabecalho({ titulo, onVoltar, tom = 'claro', direita }: { titulo: ReactNode; onVoltar?: () => void; tom?: 'claro' | 'escuro'; direita?: ReactNode }) {
+export function Cabecalho({ titulo, onVoltar, tom = 'claro', direita, oculto }: { titulo: ReactNode; onVoltar?: () => void; tom?: 'claro' | 'escuro'; direita?: ReactNode; /** título só para leitores de tela (a tela já tem um título grande) */ oculto?: boolean }) {
   return (
-    <header className={cx('ds-cabecalho', `ds-cabecalho--${tom}`)}>
+    <header className={cx('ds-cabecalho', `ds-cabecalho--${tom}`, oculto && 'ds-cabecalho--oculto', !onVoltar && 'ds-cabecalho--raiz')}>
       <span className="ds-cabecalho__lado">
         {onVoltar && (
           <button className="ds-icone-botao" onClick={onVoltar} aria-label="Voltar">

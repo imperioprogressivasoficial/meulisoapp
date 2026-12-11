@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Home } from 'lucide-react'
 import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaPerfil } from './ds/ilustras'
-import { BarraAbas, Botao, MarcaMeuLiso, Script } from './ds/componentes'
+import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
 import { Carregando, Foto, Toaster } from './ds/extras'
 import { avisarCronograma } from './data/cronograma'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
 import { entrar, verificarEventos } from './data/acoes'
-import { navegar, useRota } from './lib/rotas'
+import { navegar, substituir, useRota } from './lib/rotas'
 import { Entrada } from './screens/cliente/Entrada'
 import { Inicio } from './screens/cliente/Inicio'
 import { Cuidados, EtapaCuidado } from './screens/cliente/Cuidados'
@@ -44,17 +43,6 @@ const ROTAS_CLIENTE: Record<string, boolean> = {
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
 
-function NaoEncontrada() {
-  return (
-    <div className="tela nao-encontrada" style={{ alignItems: 'center', textAlign: 'center', paddingTop: 'var(--e-14)' }}>
-      <MarcaMeuLiso tamanho="sm" assinatura={false} />
-      <h1>Página não encontrada</h1>
-      <p className="suave">O endereço que você abriu não existe ou mudou de lugar.</p>
-      <Botao bloco={false} icone={Home} onClick={() => navegar('/inicio')}>Ir para o Início</Botao>
-    </div>
-  )
-}
-
 export default function App() {
   const { partes } = useRota()
   const cliente = useClienteLogada()
@@ -81,6 +69,13 @@ export default function App() {
     document.body.classList.add('app-cliente')
   }, [])
 
+  // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
+  const ehDemo = raiz === 'demo' && !modoNuvem()
+  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos']
+  const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub))))
+  useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
+  if (!conhecida && !ehDemo) return null
+
   if (estaCarregando())
     return <div className="carregando-tela"><MarcaMeuLiso tamanho="md" /><Carregando /></div>
 
@@ -101,16 +96,13 @@ export default function App() {
   if (raiz === 'privacidade') return publica(<Privacidade />)
   if (raiz === 'termos') return publica(<Termos />)
 
-  const conhecida = !raiz || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub))))
   if (!cliente) {
-    if (!conhecida) return publica(<NaoEncontrada />)
     if (raiz === 'diagnostico') return publica(<Diagnostico />)
     return <>{lateral}<Entrada /><Toaster /></>
   }
 
   let tela
-  if (!conhecida) tela = <NaoEncontrada />
-  else switch (raiz) {
+  switch (raiz) {
     case 'cuidados': tela = sub ? <EtapaCuidado cliente={cliente} etapa={sub as 'H' | 'N' | 'R'} /> : <Cuidados cliente={cliente} />; break
     case 'diario': tela = <Diario cliente={cliente} />; break
     case 'evolucao': tela = <Evolucao cliente={cliente} />; break

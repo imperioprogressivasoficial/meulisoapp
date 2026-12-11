@@ -74,7 +74,7 @@ export function PerfilCabelo({ cliente }: { cliente: Cliente }) {
   const respondidas = linhas.filter((l) => l.valor).length
   return (
     <>
-      <Cabecalho titulo="Meu perfil de cabelo" onVoltar={() => voltar('/perfil')} />
+      <Cabecalho oculto titulo="Meu perfil de cabelo" onVoltar={() => voltar('/perfil')} />
       <div className="tela">
         <section className="perfil-cabelo__topo">
           <TituloDestaque linha="Meu perfil" destaque="de cabelo" tom="azul" />

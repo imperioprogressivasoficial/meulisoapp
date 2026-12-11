@@ -1,5 +1,6 @@
 import './lib/armazenamento'
 import './lib/instalar'
+import { iniciarTema } from './lib/tema'
 import { StrictMode } from 'react'
 import '@fontsource-variable/figtree/wght.css'
 import { createRoot } from 'react-dom/client'
@@ -7,7 +8,10 @@ import './ds/tokens.css'
 import './ds/componentes.css'
 import './index.css'
 import App from './App.tsx'
+import './tema.css' /* por último: o tema vence os estilos das telas */
 import { MotionConfig } from 'motion/react'
+
+iniciarTema()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

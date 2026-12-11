@@ -40,7 +40,7 @@ export function Ajuda({ cliente }: { cliente?: Cliente }) {
 
   return (
     <>
-      <Cabecalho titulo="Ajuda" onVoltar={() => voltar(cliente ? '/perfil' : '/')} />
+      <Cabecalho oculto titulo="Ajuda" onVoltar={() => voltar(cliente ? '/perfil' : '/')} />
       <section className="ajd-topo">
         <TituloDestaque linha={nome ? `${nome}, como podemos` : 'Como podemos'} destaque="ajudar?" tom="lavanda" />
         <p className="suave centro">Respostas rápidas sobre o cronograma, o diário, a sua conta e a sua privacidade.</p>

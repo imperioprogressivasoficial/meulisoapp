@@ -15,7 +15,7 @@ export function Dicas({ cliente }: { cliente: Cliente }) {
 
   return (
     <>
-      <Cabecalho titulo="Dicas de cuidado" onVoltar={() => voltar()} />
+      <Cabecalho oculto titulo="Dicas de cuidado" onVoltar={() => voltar()} />
       <section className="cuid-topo">
         <TituloDestaque linha="Dicas para o" destaque="seu cabelo" tom="areia" />
         <p className="suave centro">Leituras curtas para o dia a dia. Curadoria de {AUTORA_DICAS}.</p>
