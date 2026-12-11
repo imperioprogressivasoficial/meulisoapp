@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaPerfil } from './ds/ilustras'
 import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
 import { Carregando, Foto, Toaster } from './ds/extras'
+import { CamadaConfete } from './ds/confete'
 import { avisarCronograma } from './data/cronograma'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
@@ -24,6 +25,13 @@ import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
 
+/** Troca de aba: entra pelo lado para onde a aba está (custom = -1, 0 ou 1). */
+const VAI_E_VEM = {
+  entra: (d: number) => ({ opacity: 0, x: d * 28, y: d ? 0 : 10 }),
+  fica: { opacity: 1, x: 0, y: 0 },
+  sai: (d: number) => ({ opacity: 0, x: d * -28, y: 0 }),
+}
+
 /* Ícones das abas: os nomes vêm da versão anterior (AbaAgenda é um calendário, AbaClub um brilho). */
 const ABAS = [
   { id: 'inicio', rotulo: 'Início', icone: AbaInicio },
@@ -44,6 +52,7 @@ const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
 
 export default function App() {
+  const indiceAbaAnterior = useRef(0)
   const { partes } = useRota()
   const cliente = useClienteLogada()
   const raiz = partes[0] ?? ''
@@ -98,7 +107,7 @@ export default function App() {
 
   if (!cliente) {
     if (raiz === 'diagnostico') return publica(<Diagnostico />)
-    return <>{lateral}<Entrada /><Toaster /></>
+    return <>{lateral}<Entrada /><Toaster /><CamadaConfete /></>
   }
 
   let tela
@@ -115,25 +124,32 @@ export default function App() {
     default: tela = <Inicio cliente={cliente} />
   }
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')
+  /* a tela entra pelo lado para onde a aba está: Cronograma→Diário vem da direita, o contrário vem da esquerda */
+  const indiceAba = ABAS.findIndex((a) => a.id === aba)
+  const direcaoAba = indiceAba > indiceAbaAnterior.current ? 1 : indiceAba < indiceAbaAnterior.current ? -1 : 0
+  indiceAbaAnterior.current = indiceAba
 
   return (
     <>
     {lateral}
     <div className="app">
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" initial={false} custom={direcaoAba}>
         <motion.main
           key={raiz + (sub ?? '')}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          custom={direcaoAba}
+          variants={VAI_E_VEM}
+          initial="entra"
+          animate="fica"
+          exit="sai"
+          transition={{ duration: 0.26, ease: [0.2, 0.8, 0.2, 1] }}
         >
           {tela}
         </motion.main>
       </AnimatePresence>
       <BarraAbas itens={ABAS} ativa={aba} onTrocar={(id) => navegar(`/${id}`)} />
       <Toaster />
+      <CamadaConfete />
     </div>
     </>
   )

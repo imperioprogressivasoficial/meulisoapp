@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bell, Check, Clock, Pencil, RotateCcw, Sparkles } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
+import { festejar } from '../../ds/confete'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloDestaque, TituloSecao } from '../../ds/componentes'
 import { Alerta, Foto, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
@@ -204,7 +205,7 @@ function Bolinha({ s, hoje, id }: { s: Sessao; hoje: string; id: string }) {
       title={titulo}
       aria-label={titulo}
       disabled={s.data > hoje}
-      onClick={() => alternarFeito(id, s.data)}
+      onClick={() => { alternarFeito(id, s.data); if (!s.feita) festejar({ y: 0.55, forte: false }) }}
     >
       {s.feita ? <Check size={14} strokeWidth={3} /> : s.etapa}
     </button>
@@ -231,7 +232,7 @@ function HojeCartao({ cliente, sessao, proxima, terminou }: { cliente: Cliente; 
         <span className="cuid-hoje__grande">{e.nome}</span>
         <span className="suave"><Clock size={13} /> {e.tempo} de pausa</span>
         <div className="cuid-hoje__acoes">
-          <Botao variante={sessao.feita ? 'contorno' : 'ouro'} icone={Check} onClick={() => { alternarFeito(cliente.id, sessao.data); if (!sessao.feita) toast('Feito! Seu cabelo agradece.') }}>
+          <Botao variante={sessao.feita ? 'contorno' : 'ouro'} icone={Check} onClick={() => { alternarFeito(cliente.id, sessao.data); if (!sessao.feita) { toast('Feito! Seu cabelo agradece.'); festejar() } }}>
             {sessao.feita ? 'Feito hoje' : 'Marquei como feito'}
           </Botao>
           <Botao variante="texto" onClick={() => navegar(`/cuidados/${sessao.etapa}`)}>Como fazer</Botao>
@@ -294,7 +295,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
         </Cartao>
 
         {sessaoHoje && (
-          <Botao variante={sessaoHoje.feita ? 'contorno' : 'ouro'} icone={Check} onClick={() => alternarFeito(cliente.id, hoje)}>
+          <Botao variante={sessaoHoje.feita ? 'contorno' : 'ouro'} icone={Check} onClick={() => { alternarFeito(cliente.id, hoje); if (!sessaoHoje.feita) festejar() }}>
             {sessaoHoje.feita ? 'Feito hoje' : 'Marquei como feito'}
           </Botao>
         )}

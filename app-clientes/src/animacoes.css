@@ -1,0 +1,68 @@
+/* =========================================================
+   Camada de movimento (estilo Flo): entradas em cascata, toque com mola,
+   brilho no que é novo, linhas que se desenham, anéis que respiram.
+   O bloco `prefers-reduced-motion` do componentes.css desliga tudo isto.
+   ========================================================= */
+:root {
+  --mola: cubic-bezier(.34, 1.56, .64, 1);   /* passa um pouquinho e volta */
+  --suave: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* 1. Entrada em cascata: cada bloco da tela sobe e aparece, um depois do outro.
+   `backwards` (e não `both`) para não brigar com os transforms da biblioteca de movimento. */
+@keyframes entra-sobe { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes entra-lado { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes entra-pop  { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+
+.tela > *, .ob-tiles > *, .ob-lista > *, .grade-2 > * {
+  animation: entra-sobe .55s var(--suave) backwards;
+}
+.tela > *:nth-child(1), .ob-tiles > *:nth-child(1), .grade-2 > *:nth-child(1), .ob-lista > *:nth-child(1) { animation-delay: .00s; }
+.tela > *:nth-child(2), .ob-tiles > *:nth-child(2), .grade-2 > *:nth-child(2), .ob-lista > *:nth-child(2) { animation-delay: .06s; }
+.tela > *:nth-child(3), .ob-tiles > *:nth-child(3), .grade-2 > *:nth-child(3), .ob-lista > *:nth-child(3) { animation-delay: .12s; }
+.tela > *:nth-child(4), .ob-tiles > *:nth-child(4), .grade-2 > *:nth-child(4), .ob-lista > *:nth-child(4) { animation-delay: .18s; }
+.tela > *:nth-child(5), .ob-tiles > *:nth-child(5), .grade-2 > *:nth-child(5), .ob-lista > *:nth-child(5) { animation-delay: .24s; }
+.tela > *:nth-child(6), .ob-tiles > *:nth-child(6), .grade-2 > *:nth-child(6), .ob-lista > *:nth-child(6) { animation-delay: .30s; }
+.tela > *:nth-child(7), .ob-tiles > *:nth-child(7), .grade-2 > *:nth-child(7), .ob-lista > *:nth-child(7) { animation-delay: .36s; }
+.tela > *:nth-child(n+8), .ob-tiles > *:nth-child(n+8), .grade-2 > *:nth-child(n+8), .ob-lista > *:nth-child(n+8) { animation-delay: .42s; }
+
+/* 2. Toque com mola: tudo que se aperta afunda um pouco e volta com folga. */
+.ds-botao, .ds-opcao, .ds-item, .ds-cartao--clicavel, .cuid-bola, .semana__dia, .ds-chip {
+  transition: transform .45s var(--mola), box-shadow .25s ease, background-color .25s ease, color .25s ease;
+}
+.ds-botao:active, .ds-opcao:active, .ds-item:active, .ds-cartao--clicavel:active, .cuid-bola:active { transform: scale(.95); transition-duration: .12s; }
+
+/* 3. Escolher uma opção: o quadro "estoura" e o selo de certo aparece com mola. */
+@keyframes sel-pop { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes selo-pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.ds-opcao--sel { animation: sel-pop .42s var(--mola); }
+.ds-opcao--sel::after { animation: selo-pop .4s var(--mola) .05s backwards; }
+
+/* 4. Dia de hoje: anel dourado que pulsa de leve. */
+@keyframes anel { 0% { box-shadow: 0 0 0 0 rgba(198, 165, 106, .55); } 70%, 100% { box-shadow: 0 0 0 11px rgba(198, 165, 106, 0); } }
+.semana__dia.hoje span { animation: anel 2.4s ease-out infinite; }
+.cuid-bola.hoje { animation: anel 2.4s ease-out infinite; }
+
+/* 5. Barras de progresso crescem do zero. */
+@keyframes cresce { from { width: 0 !important; } }
+.ds-progresso > div { animation: cresce 1s var(--suave) .2s backwards; transition: width .9s var(--suave); }
+
+/* 6. Linhas do gráfico se desenham sozinhas (o <path> tem pathLength=1). */
+@keyframes desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.dia-grafico__svg path[pathLength] { stroke-dasharray: 1; animation: desenha 1.3s var(--suave) .15s backwards; }
+.dia-grafico__svg circle { animation: entra-pop .5s var(--mola) .9s backwards; transform-box: fill-box; transform-origin: center; }
+
+/* 7. Ilustrações da apresentação flutuam; o símbolo da marca respira. */
+@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.intro__icone img, .intro__icone svg { animation: flutua 4.2s ease-in-out infinite; }
+.intro__icone--duplo > *:nth-child(2) { animation-delay: -2.1s; }
+@keyframes respira { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.08); opacity: 1; } }
+.carregando-tela > * { animation: respira 2.2s ease-in-out infinite; }
+
+/* 8. Confete */
+.confete-camada { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.confete { position: absolute; width: 0; height: 0; }
+.confete__p { position: absolute; display: block; left: 0; top: 0; will-change: transform, opacity; }
+
+/* 9. Etapas do cadastro: o título do quiz entra um pouco antes das respostas. */
+.ob-titulo, .ob-topo { animation: entra-sobe .45s var(--suave) backwards; }

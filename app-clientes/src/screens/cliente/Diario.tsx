@@ -8,6 +8,7 @@ import { Check, Sparkles } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao, Etiqueta, TituloDestaque } from '../../ds/componentes'
 import { Segmento, toast } from '../../ds/extras'
+import { festejar } from '../../ds/confete'
 import { METRICAS, insightDiario, registrarDia, ultimosDias, useDiario, type Metrica, type Nota, type RegistroDiario } from '../../data/diario'
 import { navegar } from '../../lib/rotas'
 import { formatarData, hojeISO } from '../../lib/regras'
@@ -31,6 +32,7 @@ export function Diario({ cliente }: { cliente: Cliente }) {
     if (!completo) return
     registrarDia(cliente.id, { data: hoje, frizz: Number(notas.frizz) as Nota, brilho: Number(notas.brilho) as Nota, maciez: Number(notas.maciez) as Nota })
     toast(deHoje ? 'Dia de hoje atualizado' : 'Registrado! Volte amanhã para acompanhar.')
+    if (!deHoje) festejar({ y: 0.6, forte: false })
   }
 
   return (
@@ -141,7 +143,7 @@ function Grafico({ registros, hoje }: { registros: RegistroDiario[]; hoje: strin
         {sel !== undefined && <line x1={gx(sel, n)} x2={gx(sel, n)} y1={G.t - 4} y2={G.h - G.b} className="dia-grafico__mira" />}
         {METRICAS.map((m) => (
           <g key={m.id}>
-            <path d={caminho(m.id)} fill="none" stroke={m.cor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path d={caminho(m.id)} pathLength={1} fill="none" stroke={m.cor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {diasG.map((x, i) => x.registro && (
               <circle key={i} cx={gx(i, n)} cy={gy(x.registro[m.id])} r={i === sel ? 5 : 4} fill={m.cor} stroke="var(--branco)" strokeWidth={2} />
             ))}

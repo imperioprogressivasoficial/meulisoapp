@@ -8,7 +8,8 @@ import './ds/tokens.css'
 import './ds/componentes.css'
 import './index.css'
 import App from './App.tsx'
-import './tema.css' /* por último: o tema vence os estilos das telas */
+import './tema.css' /* o tema vence os estilos das telas */
+import './animacoes.css' /* por último: movimento */
 import { MotionConfig } from 'motion/react'
 
 iniciarTema()

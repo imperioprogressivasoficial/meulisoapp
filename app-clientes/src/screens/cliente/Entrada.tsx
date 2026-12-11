@@ -7,15 +7,17 @@ import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutri
 import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, verificarCodigo } from '../../data/acoes'
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
+import { Montando } from './Montando'
+import { festejar } from '../../ds/confete'
 import { modoNuvem } from '../../data/nuvem'
-import { montarPlanoInicial, type IlustraPlano } from '../../data/perfilCabelo'
+import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Etapa = 'boas-vindas' | IdPergunta | 'plano' | 'conta' | 'entrar' | 'telefone' | 'codigo' | 'cadastro'
+type Etapa = 'boas-vindas' | IdPergunta | 'montando' | 'plano' | 'conta' | 'entrar' | 'telefone' | 'codigo' | 'cadastro'
 const QUIZ: Etapa[] = [...ORDEM_ONBOARDING, 'plano']
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
@@ -88,12 +90,17 @@ export function Entrada() {
     if (e === 'cadastro') preencherCadastro(r)
     setDirecao(1); setHistorico((h) => [...h, e]); window.scrollTo({ top: 0 })
   }
-  const voltar = () => { setDirecao(-1); setHistorico((h) => (h.length > 1 ? h.slice(0, -1) : h)); window.scrollTo({ top: 0 }) }
+  const voltar = () => {
+    setDirecao(-1)
+    // a tela "Montando o seu plano" é só uma transição: voltar do plano vai direto à última pergunta
+    setHistorico((h) => { let n = h.slice(0, -1); if (n[n.length - 1] === 'montando') n = n.slice(0, -1); return n.length ? n : h })
+    window.scrollTo({ top: 0 })
+  }
   /** Avança a partir de uma pergunta (dois toques rápidos não pulam a seguinte). */
   const avancarDe = (de: Etapa) => {
     let i = QUIZ.indexOf(de) + 1
     while (i < QUIZ.length && ehPergunta(QUIZ[i]) && pularPergunta(QUIZ[i] as IdPergunta, r)) i++
-    const proxima = QUIZ[i] ?? 'plano'
+    const proxima: Etapa = (QUIZ[i] ?? 'plano') === 'plano' ? 'montando' : QUIZ[i]!
     setDirecao(1)
     setHistorico((h) => (h[h.length - 1] === de ? [...h, proxima] : h))
     window.scrollTo({ top: 0 })
@@ -126,6 +133,8 @@ export function Entrada() {
     )
   else if (ehPergunta(etapa))
     tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
+  else if (etapa === 'montando')
+    tela = <Montando nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} aoTerminar={() => { setDirecao(1); setHistorico((h) => (h[h.length - 1] === 'montando' ? [...h, 'plano'] : h)); setTimeout(() => festejar(), 350) }} />
   else if (etapa === 'plano') {
     const plano = montarPlanoInicial(r)
     tela = (
@@ -285,7 +294,7 @@ export function Entrada() {
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
   return (
     <div className="ob">
-      {etapa !== 'boas-vindas' && (
+      {etapa !== 'boas-vindas' && etapa !== 'montando' && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
           {passo >= 0 ? (
