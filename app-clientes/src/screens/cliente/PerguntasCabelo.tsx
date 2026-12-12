@@ -2,6 +2,8 @@
  * Perguntas do perfil de cabelo, uma por tela. Usadas no primeiro acesso (Entrada)
  * e no "Meu perfil de cabelo" (para editar as respostas depois).
  */
+import { DicaCientifica } from './BaseCientifica'
+import { dicaLavagem } from '../../conhecimento/regras'
 import { useState } from 'react'
 import { Bell, Check, User } from 'lucide-react'
 import { Botao, Campo } from '../../ds/componentes'
@@ -193,6 +195,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
           <div className="ob-lista" role="radiogroup" aria-label="Lavagens por semana">
             {LAVAGENS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} selecionada={r.lavagens === o.id} onClick={() => escolher({ lavagens: o.id })} />)}
           </div>
+          <DicaCientifica regra={dicaLavagem(r.tipoCabelo)} />
         </>
       )
     case 'calor':

@@ -3,6 +3,8 @@ import { Bell, Check, Clock, Pencil, RotateCcw, Sparkles } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
 import { festejar } from '../../ds/confete'
+import { BaseCientifica } from './BaseCientifica'
+import { regrasDaEtapa } from '../../conhecimento/regras'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloDestaque, TituloSecao } from '../../ds/componentes'
 import { Alerta, Foto, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
@@ -281,6 +283,8 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
         </Cartao>
 
         {e.evite && <Alerta tom="aviso">{e.evite}</Alerta>}
+
+        <BaseCientifica regras={regrasDaEtapa(etapa, cliente.onboarding?.tipoCabelo)} />
 
         <div className="cuid-foto"><Foto chave={foto} /></div>
 

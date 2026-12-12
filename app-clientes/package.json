@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node server/index.mjs",
-    "test:server": "node server/teste.mjs"
+    "test:server": "node server/teste.mjs",
+    "test:conhecimento": "node scripts/testar-conhecimento.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.0",
