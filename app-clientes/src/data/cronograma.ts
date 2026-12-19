@@ -1,7 +1,7 @@
 /**
  * Cronograma capilar: plano de 4 semanas que alterna Hidratação, Nutrição e
- * Reconstrução conforme o estado do fio, quantas vezes a cliente lava por semana
- * e se ela fez uma química recente. Vale para todos os tipos de cabelo.
+ * Reconstrução conforme o estado do fio e o tipo de cabelo (regras em sequencia.ts), quantas vezes
+ * a cliente lava por semana e se ela fez uma química recente.
  *
  * O plano e o registro do que foi feito ficam no próprio aparelho (localStorage), para a tela
  * responder na hora. No modo conectado, cada alteração também é gravada na nuvem (tabela cronogramas)
@@ -13,9 +13,10 @@ import { diasEntre, hojeISO, parseData, somarDias } from '../lib/regras'
 import { quimicaRecente } from './perfilCabelo'
 import { modoNuvem, nuvem, type CronogramaDaNuvem } from './nuvem'
 import { mesclarCronograma, type Sinc } from './mesclar'
+import { montarSequencia, type Ajuste, type Etapa } from './sequencia'
 import { toast } from '../ds/extras'
 
-export type Etapa = 'H' | 'N' | 'R'
+export type { Etapa, Ajuste }
 export type { EstadoFio, Lavagens }
 
 export interface PerfilCronograma {
@@ -87,12 +88,6 @@ export const ETAPA: Record<Etapa, {
   },
 }
 
-/* sequências de 12 sessões por estado do fio (lidas em ordem, semana a semana) */
-const SEQUENCIA: Record<EstadoFio, Etapa[]> = {
-  saudavel:   ['H', 'H', 'N', 'H', 'N', 'H', 'H', 'H', 'N', 'H', 'N', 'R'],
-  ressecado:  ['H', 'N', 'H', 'N', 'H', 'N', 'H', 'N', 'H', 'N', 'H', 'R'],
-  danificado: ['H', 'R', 'N', 'H', 'N', 'H', 'R', 'H', 'N', 'H', 'N', 'H'],
-}
 /* dias da semana das lavagens (0 = segunda) */
 const DIAS: Record<Lavagens, number[]> = { 2: [1, 5], 3: [0, 2, 5], 4: [0, 2, 4, 6] }
 
@@ -105,8 +100,14 @@ export const ROTULO_ESTADO: Record<EstadoFio, { titulo: string; texto: string }>
 export interface Sessao { data: string; etapa: Etapa; semana: number; feita: boolean }
 
 /** Monta as 12 a 16 sessões do plano a partir do perfil. */
+/** Sequência e ajustes do plano: estado do fio do cronograma + tipo, química, calor e incômodos do perfil. */
+export function sequenciaDoPlano(perfil: PerfilCronograma, c: Cliente) {
+  const r = c.onboarding
+  return montarSequencia({ estado: perfil.estado, tipo: r?.tipoCabelo, quimicas: r?.quimicas, calor: r?.calor, incomodos: r?.incomodos })
+}
+
 export function montarPlano(perfil: PerfilCronograma, c: Cliente, feitos: string[]): Sessao[] {
-  const seq = SEQUENCIA[perfil.estado]
+  const { seq } = sequenciaDoPlano(perfil, c)
   const q = quimicaRecente(c)
   const sessoes: Sessao[] = []
   let k = 0

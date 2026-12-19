@@ -69,6 +69,16 @@ export const REGRAS: Regra[] = [
     texto: 'Prática de salão: reconstrução (proteína) em excesso pode deixar o fio rígido; por isso o cronograma alterna com hidratação. Validar a frequência ideal com o material dos cursos.',
   },
   {
+    id: 'curvatura-nutricao', tema: 'nutricao', tipos: ['cacheado', 'crespo'], confianca: 'consenso', fontes: ['cruz2013', 'loussouarn2007'], etapas: ['N'],
+    titulo: 'Fio cacheado pede mais nutrição',
+    texto: 'Quanto mais curvo o fio, mais pontos frágeis ele tem nas curvas e menos o óleo natural da raiz chega às pontas. Por isso o cronograma de cachos e crespos tem mais sessões de nutrição.',
+  },
+  {
+    id: 'clareamento-proteina', tema: 'reconstrucao', confianca: 'consolidada', fontes: ['robbins2012', 'bolduc2001'], etapas: ['R'],
+    titulo: 'Clareamento tira massa do fio',
+    texto: 'A descoloração oxida a queratina e deixa o fio mais poroso e fraco. Por isso, em cabelo com descoloração, luzes ou mechas, a reconstrução aparece com mais frequência no cronograma.',
+  },
+  {
     id: 'calor-repetido', tema: 'calor', confianca: 'consolidada', fontes: ['robbins2012', 'gavazzoni2015'],
     titulo: 'Calor repetido desgasta o fio',
     texto: 'Secador, chapinha e babyliss usados com frequência e em temperatura alta danificam a cutícula e o interior do fio. Protetor térmico e temperatura moderada reduzem o dano.',

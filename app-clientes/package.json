@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "server": "node server/index.mjs",
     "test:server": "node server/teste.mjs && node server/teste-senha.mjs && node server/teste-uso.mjs",
-    "test:conhecimento": "node scripts/testar-conhecimento.ts"
+    "test:conhecimento": "node scripts/testar-conhecimento.ts && node scripts/testar-cronograma.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.0",

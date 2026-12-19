@@ -11,9 +11,11 @@ import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratac
 import { atualizarOnboarding } from '../../data/acoes'
 import { cronogramaDasRespostas, quimicaRecente } from '../../data/perfilCabelo'
 import {
-  ETAPA, ROTULO_ESTADO, alternarFeito, montarPlano, recomecar, salvarPerfil, segundaDe, useCronograma,
+  ETAPA, ROTULO_ESTADO, alternarFeito, montarPlano, recomecar, salvarPerfil, segundaDe, sequenciaDoPlano, useCronograma,
   type Etapa, type EstadoFio, type Lavagens, type PerfilCronograma, type Sessao,
 } from '../../data/cronograma'
+import { DICA_DO_TIPO } from '../../data/sequencia'
+import { TIPOS } from '../../data/perfilCabelo'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData, hojeISO, parseData } from '../../lib/regras'
 
@@ -134,6 +136,7 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
   const feitas = plano.filter((s) => s.feita).length
   const terminou = plano[plano.length - 1].data < hoje
   const usados = [...new Set(plano.map((s) => s.etapa))]
+  const { ajustes } = sequenciaDoPlano(perfil, cliente)
   const [refazer, setRefazer] = useState(false)
 
   return (
@@ -158,6 +161,18 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
           {(['H', 'N', 'R'] as Etapa[]).map((e) => <span key={e}><i className={`cuid-cor cuid-cor--${e}`} />{ETAPA[e].nome}</span>)}
         </div>
       </Cartao>
+
+      {ajustes.length > 0 && (
+        <Cartao className="cuid-ajustes">
+          <TituloSecao>Feito para o seu cabelo</TituloSecao>
+          {ajustes.map((a) => (
+            <div key={a.id} className="cuid-ajuste">
+              <Sparkles size={16} className="ouro" aria-hidden />
+              <p><strong>{a.titulo}.</strong> {a.texto}</p>
+            </div>
+          ))}
+        </Cartao>
+      )}
 
       <TituloSecao>Como fazer cada etapa</TituloSecao>
       <div className="cuid-etapas">
@@ -260,6 +275,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
   const hoje = hojeISO()
   const sessaoHoje = salvo.perfil ? montarPlano(salvo.perfil, cliente, salvo.feitos).find((s) => s.data === hoje && s.etapa === etapa) : undefined
   const foto = etapa === 'H' ? 'fios' : etapa === 'N' ? 'produtos' : 'costas'
+  const tipo = cliente.onboarding?.tipoCabelo || undefined
 
   return (
     <>
@@ -281,6 +297,13 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
             {e.passos.map((p, i) => <li key={i}><span>{i + 1}</span><p>{p}</p></li>)}
           </ol>
         </Cartao>
+
+        {tipo && (
+          <Cartao className="cuid-tipo">
+            <TituloSecao>No cabelo {TIPOS.find((t) => t.id === tipo)?.rotulo.toLowerCase()}</TituloSecao>
+            <p>{DICA_DO_TIPO[tipo][etapa]}</p>
+          </Cartao>
+        )}
 
         {e.evite && <Alerta tom="aviso">{e.evite}</Alerta>}
 
