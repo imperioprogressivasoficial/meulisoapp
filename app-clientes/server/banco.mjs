@@ -87,6 +87,24 @@ CREATE TABLE IF NOT EXISTS uso (
   total INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, evento)
 );
+-- opiniões das clientes durante o teste (a equipe vê sem nome nem e-mail)
+CREATE TABLE IF NOT EXISTS opinioes (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  nota INTEGER NOT NULL,
+  texto TEXT,
+  tela TEXT,
+  criado_em TEXT NOT NULL
+);
+-- erros que aconteceram no app (no celular da cliente), para a equipe corrigir
+CREATE TABLE IF NOT EXISTS erros_app (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mensagem TEXT NOT NULL,
+  detalhe TEXT,
+  tela TEXT,
+  navegador TEXT,
+  criado_em TEXT NOT NULL
+);
 -- quem usou o app em cada dia, por um código (hash da conta), apagado depois de 90 dias
 CREATE TABLE IF NOT EXISTS uso_ativos (
   dia TEXT NOT NULL,

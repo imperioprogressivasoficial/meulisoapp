@@ -12,3 +12,22 @@
 .num-linha { display: flex; justify-content: space-between; gap: var(--e-2); font-size: var(--t-md); padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--texto-suave) 15%, transparent); }
 .num-linha:last-child { border-bottom: 0; }
 .num-linha span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* opinião da cliente */
+.op-topo h1 { margin: 0 0 var(--e-1); font-size: var(--t-xl); line-height: 1.2; }
+.op-topo p { margin: 0; }
+.op-estrelas { display: flex; justify-content: center; gap: var(--e-1); }
+.op-estrela { background: none; border: 0; padding: 6px; cursor: pointer; color: color-mix(in srgb, var(--texto-suave) 45%, transparent); border-radius: 12px; }
+.op-estrela--sel { color: #C6A56A; }
+.op-estrela--sel svg { fill: #C6A56A; }
+.op-estrela:focus-visible { outline: 2px solid #C6A56A; outline-offset: 2px; }
+.op-rotulo { margin: var(--e-1) 0 0; text-align: center; font-weight: 600; }
+.op-obrigada { display: flex; flex-direction: column; gap: var(--e-1); }
+.op-obrigada strong { font-size: var(--t-xl); }
+
+/* lista para a equipe */
+.num-op { display: flex; flex-direction: column; gap: 2px; padding: var(--e-2) 0; border-bottom: 1px solid color-mix(in srgb, var(--texto-suave) 15%, transparent); }
+.num-op:last-child { border-bottom: 0; }
+.num-op__nota { color: #C6A56A; letter-spacing: 1px; }
+.num-op__meta { font-size: var(--t-sm); color: var(--texto-suave); }
+.num-erro { font-family: ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }

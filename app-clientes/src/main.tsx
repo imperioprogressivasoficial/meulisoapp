@@ -1,5 +1,6 @@
 import './lib/armazenamento'
 import './lib/instalar'
+import './lib/relatarErros'
 import { iniciarTema } from './lib/tema'
 import { StrictMode } from 'react'
 import '@fontsource-variable/figtree/wght.css'

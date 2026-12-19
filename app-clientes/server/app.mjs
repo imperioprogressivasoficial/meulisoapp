@@ -133,6 +133,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   // quem pode ver os números do app (e-mails separados por vírgula, só na VPS)
   const admins = new Set(String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean))
   const ehAdmin = (u) => admins.has(String(u.email).toLowerCase())
+  const limiteOpiniao = new Limite(10, 24 * 60 * 60_000)
+  const limiteErro = new Limite(30, 60 * 60_000)
   const limiteLogin = new Limite(10, 15 * 60_000)
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const q = (sql) => db.prepare(sql)
@@ -141,7 +143,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     q('DELETE FROM sessoes WHERE expira_em < ?').run(agora())
     q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
     q('DELETE FROM uso_ativos WHERE dia < ?').run(diaHa(90))
-    limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa()
+    limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa(); limiteOpiniao.limpa(); limiteErro.limpa()
+    q('DELETE FROM erros_app WHERE criado_em < ?').run(diaHa(60))
   }
   const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
   limpar(); copiar()
@@ -319,11 +322,44 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       return resposta(res, 200, { id: r.usuario_id })
     }
 
+    /* ---------- erro no app: chega até sem login (o erro pode ser antes de entrar) ---------- */
+    if (rota === '/erro' && m === 'POST') {
+      limiteErro.bate(ip(req))
+      const b = await lerCorpo(req, 16_000)
+      const corta = (v, n) => (v == null ? null : String(v).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').slice(0, n))
+      const mensagem = corta(b.mensagem, 300)
+      if (!mensagem) throw ruim('Erro sem mensagem.')
+      q('INSERT INTO erros_app (mensagem, detalhe, tela, navegador, criado_em) VALUES (?,?,?,?,?)')
+        .run(mensagem, corta(b.detalhe, 2000), corta(String(b.tela ?? '').split('?')[0] || null, 80), corta(req.headers['user-agent'], 200), agora())
+      contar('erro_app')
+      return resposta(res, 201, { ok: true })
+    }
+
     // daqui para baixo, só com sessão
     const u = logada(req)
     marcarAtiva(u)
 
     if (rota === '/eu' && m === 'GET') return resposta(res, 200, { ...clienteDoApp(u), ...(ehAdmin(u) ? { admin: true } : {}) })
+    if (rota === '/opiniao' && m === 'POST') {
+      limiteOpiniao.bate(u.id)
+      const b = await lerCorpo(req)
+      const nota = Number(b.nota)
+      if (!Number.isInteger(nota) || nota < 1 || nota > 5) throw ruim('Escolha uma nota de 1 a 5.')
+      const texto = b.texto == null ? null : String(b.texto).trim().slice(0, 2000) || null
+      q('INSERT INTO opinioes (id, usuario_id, nota, texto, tela, criado_em) VALUES (?,?,?,?,?,?)')
+        .run(crypto.randomUUID(), u.id, nota, texto, b.tela == null ? null : String(b.tela).slice(0, 80), agora())
+      contar('opiniao')
+      return resposta(res, 201, { ok: true })
+    }
+    if (rota === '/painel/opinioes' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const opinioes = q('SELECT nota, texto, tela, criado_em FROM opinioes ORDER BY criado_em DESC LIMIT 100').all()
+      const media = q('SELECT AVG(nota) AS m, COUNT(*) AS n FROM opinioes').get()
+      const erros = q('SELECT mensagem, tela, navegador, criado_em, COUNT(*) OVER (PARTITION BY mensagem) AS vezes FROM erros_app ORDER BY criado_em DESC LIMIT 200').all()
+      const unicos = []; const vistos = new Set()
+      for (const e of erros) if (!vistos.has(e.mensagem)) { vistos.add(e.mensagem); unicos.push(e) }
+      return resposta(res, 200, { media: media.m ? Math.round(media.m * 10) / 10 : null, total: media.n, opinioes, erros: unicos.slice(0, 30) })
+    }
     if (rota === '/painel/uso' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
       return resposta(res, 200, numerosDeUso())

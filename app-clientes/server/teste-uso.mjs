@@ -67,6 +67,26 @@ try {
   assert.equal(depois.contas, 2); assert.equal(depois.ativasHoje, 2); assert.equal(depois.totais.exclusao, 1)
   ok('conta excluída sai também das ativas')
 
+  /* opinião da cliente */
+  assert.equal((await ana('POST', '/api/opiniao', { nota: 7 })).status, 400)
+  assert.equal((await ana('POST', '/api/opiniao', { nota: 5, texto: 'Amei o cronograma', tela: '/cuidados' })).status, 201)
+  assert.equal((await ana('POST', '/api/opiniao', { nota: 3 })).status, 201)
+  assert.equal((await aparelho()('POST', '/api/opiniao', { nota: 5 })).status, 401)
+  assert.equal((await ana('GET', '/api/painel/opinioes')).status, 404)
+  const op = (await admin('GET', '/api/painel/opinioes')).corpo
+  assert.equal(op.total, 2); assert.equal(op.media, 4); assert.equal(op.opinioes[1].texto, 'Amei o cronograma')
+  assert.ok(!JSON.stringify(op).includes('ana@'))
+  ok('opinião: nota 1 a 5, só com conta; equipe vê média e textos sem e-mail')
+
+  /* erro no app: chega sem login, e-mail no texto vira [e-mail] */
+  const anon = aparelho()
+  assert.equal((await anon('POST', '/api/erro', { mensagem: 'TypeError: x de ana@exemplo.com', tela: '/diario?t=segredo' })).status, 201)
+  await anon('POST', '/api/erro', { mensagem: 'TypeError: x de ana@exemplo.com', tela: '/diario' })
+  assert.equal((await anon('POST', '/api/erro', {})).status, 400)
+  const er = (await admin('GET', '/api/painel/opinioes')).corpo.erros
+  assert.equal(er.length, 1); assert.equal(er[0].vezes, 2); assert.equal(er[0].mensagem, 'TypeError: x de [e-mail]'); assert.equal(er[0].tela, '/diario')
+  ok('erros do app: guardados sem e-mail nem parâmetros, agrupados por mensagem')
+
   console.log(`\nTODOS OS ${n} TESTES DE NÚMEROS DE USO PASSARAM`)
 } finally {
   servidor.close(); fs.rmSync(tmp, { recursive: true, force: true })

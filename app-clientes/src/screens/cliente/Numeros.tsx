@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import type { Cliente } from '../../types'
 import { Cabecalho, Cartao } from '../../ds/componentes'
 import { Alerta } from '../../ds/extras'
-import { mensagemErro, numerosDeUso, type NumerosDeUso } from '../../data/nuvem'
+import { mensagemErro, numerosDeUso, opinioesDaEquipe, type NumerosDeUso, type OpinioesDaEquipe } from '../../data/nuvem'
 import { voltar } from '../../lib/rotas'
 import './numeros.css'
 
 const NOMES: Record<string, string> = {
   cadastro: 'Cadastros', entrada: 'Entradas na conta', diario: 'Registros no diário', cronograma: 'Cronogramas salvos',
-  foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
+  foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', opiniao: 'Opiniões enviadas', erro_app: 'Erros no app', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
 }
 const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
 
@@ -16,7 +16,11 @@ const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d
 export function Numeros({ cliente }: { cliente: Cliente }) {
   const [dados, setDados] = useState<NumerosDeUso | null>(null)
   const [erro, setErro] = useState('')
-  useEffect(() => { numerosDeUso().then(setDados, (e) => setErro(mensagemErro(e))) }, [])
+  const [op, setOp] = useState<OpinioesDaEquipe | null>(null)
+  useEffect(() => {
+    numerosDeUso().then(setDados, (e) => setErro(mensagemErro(e)))
+    opinioesDaEquipe().then(setOp, () => undefined)
+  }, [])
 
   if (!cliente.admin) return <><Cabecalho titulo="Números do app" onVoltar={() => voltar('/perfil')} /><div className="tela"><Alerta tom="aviso">Esta área é só para a equipe do Meu Liso.</Alerta></div></>
 
@@ -66,7 +70,31 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
               ))}
               {!Object.keys(dados.totais).length && <span className="suave">Ainda sem movimento.</span>}
             </Cartao>
-            <p className="fraco centro">Só contagens. Nenhum nome, e-mail ou conteúdo das clientes aparece aqui.</p>
+            {op && (
+              <Cartao className="num-totais">
+                <strong>Opiniões das clientes{op.media !== null ? ` · média ${op.media.toLocaleString('pt-BR')} de 5` : ''}</strong>
+                {!op.opinioes.length && <span className="suave">Nenhuma opinião ainda.</span>}
+                {op.opinioes.slice(0, 30).map((o, i) => (
+                  <div key={i} className="num-op">
+                    <span className="num-op__nota" aria-label={`${o.nota} de 5`}>{'★'.repeat(o.nota)}{'☆'.repeat(5 - o.nota)}</span>
+                    {o.texto && <span>{o.texto}</span>}
+                    <span className="num-op__meta">{new Date(o.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
+                  </div>
+                ))}
+              </Cartao>
+            )}
+            {op && op.erros.length > 0 && (
+              <Cartao className="num-totais">
+                <strong>Erros no app (últimos 60 dias)</strong>
+                {op.erros.map((e, i) => (
+                  <div key={i} className="num-op">
+                    <span className="num-erro">{e.mensagem}</span>
+                    <span className="num-op__meta">{e.vezes}× · {e.tela ?? '—'} · último em {new Date(e.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
+                  </div>
+                ))}
+              </Cartao>
+            )}
+            <p className="fraco centro">Nenhum nome ou e-mail de cliente aparece aqui.</p>
           </>
         )}
       </div>

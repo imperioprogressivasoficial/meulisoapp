@@ -88,6 +88,14 @@ export interface NumerosDeUso {
   dias: DiaDeUso[]
 }
 export const numerosDeUso = () => chamar<NumerosDeUso>('GET', '/painel/uso')
+export interface OpinioesDaEquipe {
+  media: number | null; total: number
+  opinioes: { nota: number; texto: string | null; tela: string | null; criado_em: string }[]
+  erros: { mensagem: string; tela: string | null; navegador: string | null; criado_em: string; vezes: number }[]
+}
+export const opinioesDaEquipe = () => chamar<OpinioesDaEquipe>('GET', '/painel/opinioes')
+/** Opinião da cliente sobre o app (nota de 1 a 5 e um comentário opcional). */
+export const enviarOpiniao = (nota: number, texto: string, tela?: string) => chamar('POST', '/opiniao', { nota, texto, tela })
 
 /* ---------- ações ---------- */
 export const nuvem = {
