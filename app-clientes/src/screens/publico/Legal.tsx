@@ -10,7 +10,7 @@ import { voltar } from '../../lib/rotas'
 const EMPRESA = 'Império Progressivas [razão social — preencher]'
 const CNPJ = '[CNPJ — preencher]'
 const CONTATO = '[e-mail do encarregado de dados — preencher]'
-const ATUALIZADO = '1º de novembro de 2026'
+const ATUALIZADO = '19 de dezembro de 2026'
 
 function Documento({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -43,12 +43,12 @@ export function Privacidade() {
       </Secao>
       <Secao titulo="2. Dados que coletamos">
         <ul>
-          <li><strong>Conta:</strong> nome, telefone (WhatsApp) ou e-mail do Google/Apple, data de aniversário (opcional).</li>
+          <li><strong>Conta:</strong> nome, e-mail e senha (guardada só em forma cifrada, ninguém da equipe consegue ler), telefone e data de aniversário (opcionais).</li>
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e diagnóstico que você registrar.</li>
           <li><strong>Assistente:</strong> as perguntas que você fizer e as respostas, guardadas por 90 dias para a equipe melhorar as respostas (a equipe vê sem o seu nome e e-mail).</li>
-          <li><strong>Técnicos:</strong> dados do aparelho necessários para o app funcionar e para enviar lembretes, se você permitir.</li>
+          <li><strong>Técnicos:</strong> o endereço de avisos do seu aparelho, se você ativar os lembretes no celular; relatos de erro do app (sem nome nem e-mail); e contagens de uso sem identificar você (por exemplo, quantas pessoas abriram o app no dia).</li>
         </ul>
       </Secao>
       <Secao titulo="3. Para que usamos">
@@ -64,7 +64,8 @@ export function Privacidade() {
         <p>Execução do serviço que você contratou ao criar a conta; consentimento (dados de saúde, fotos, lembretes e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
       </Secao>
       <Secao titulo="5. Com quem compartilhamos">
-        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: hospedagem e banco de dados (Supabase), envio de mensagens (WhatsApp/provedor de SMS) e login (Google/Apple), quando você escolher esses meios. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger) e o provedor de e-mail que envia o link para redefinir a senha. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Se você ativar os lembretes no celular, o aviso passa pelo serviço de notificações do seu aparelho (Google, Apple ou o do seu navegador), cifrado: esse serviço entrega o aviso, mas não consegue ler o conteúdo.</p>
         <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail ou telefone) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta.</p>
       </Secao>
       <Secao titulo="6. Por quanto tempo guardamos">
@@ -77,7 +78,7 @@ export function Privacidade() {
         <p>Algumas preferências e registros (como o cronograma e o diário) ficam também na memória do seu celular para o app funcionar rápido e sem internet. Ao sair da conta ou limpar os dados do navegador, essas cópias são apagadas do aparelho.</p>
       </Secao>
       <Secao titulo="9. Segurança">
-        <p>Usamos conexão criptografada, controle de acesso por usuário no banco de dados e armazenamento privado para fotos. Nenhum sistema é 100% invulnerável; se houver incidente relevante, avisaremos você e a ANPD.</p>
+        <p>Usamos conexão criptografada, senha guardada só de forma cifrada, controle de acesso por usuário no servidor e armazenamento privado para fotos. Nenhum sistema é 100% invulnerável; se houver incidente relevante, avisaremos você e a ANPD.</p>
       </Secao>
       <Secao titulo="10. Crianças e adolescentes">
         <p>O Meu Liso é destinado a maiores de 18 anos ou a adolescentes com autorização de um responsável.</p>
@@ -94,13 +95,13 @@ export function Termos() {
     <Documento titulo="Termos de Uso">
       <p>Ao usar o Meu Liso, você concorda com estes termos. Leia com atenção.</p>
       <Secao titulo="1. O que é o Meu Liso">
-        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar, diário, evolução por fotos, diagnóstico e dicas. Oferecido por {EMPRESA}, CNPJ {CNPJ}.</p>
+        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, diagnóstico, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}, CNPJ {CNPJ}.</p>
       </Secao>
       <Secao titulo="2. Orientações, não tratamento">
         <p>As recomendações do app são orientações gerais de cuidado e não substituem avaliação de profissional habilitado ou de dermatologista. Em caso de queda intensa, feridas, coceira forte ou reação a produtos, procure um médico. Faça teste de mecha e de alergia antes de usar produtos novos.</p>
       </Secao>
       <Secao titulo="3. Sua conta">
-        <p>Você é responsável pelas informações que cadastra e por manter o acesso ao seu WhatsApp, Google ou Apple. Não crie conta em nome de outra pessoa.</p>
+        <p>Você é responsável pelas informações que cadastra e por manter sua senha e seu e-mail seguros. Não crie conta em nome de outra pessoa.</p>
       </Secao>
       <Secao titulo="4. Conteúdo que você envia">
         <p>Fotos e registros continuam sendo seus. Você nos autoriza a armazená-los e processá-los só para prestar o serviço. Não envie fotos de terceiros sem autorização.</p>

@@ -654,6 +654,16 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     throw new Erro(404, 'Rota não encontrada.')
   }
 
+  /* ---------- app Android (Google Play): o app abre o site em tela cheia, sem a barra do navegador ---------- */
+  // ANDROID_SHA256: impressões SHA-256 da chave de assinatura (Play Console → Integridade do app), separadas por vírgula
+  const pacoteAndroid = env.ANDROID_PACKAGE || 'br.com.imperioprogressivas.meuliso'
+  const impressoes = String(env.ANDROID_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter((x) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x))
+  function assetlinks(res) {
+    if (!impressoes.length) throw new Erro(404, 'Não encontrado.')
+    resposta(res, 200, [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: pacoteAndroid, sha256_cert_fingerprints: impressoes } }],
+      { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' })
+  }
+
   /* ---------- arquivos do app ---------- */
   const gz = new Map()
   function estatico(req, res, caminho) {
@@ -687,6 +697,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     try {
       const { pathname } = new URL(req.url, 'http://x')
       if (pathname.startsWith('/api/')) return await api(req, res, pathname.slice(4).replace(/\/+$/, '') || '/')
+      if (pathname === '/.well-known/assetlinks.json') return assetlinks(res)
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new Erro(405, 'Método não permitido.')
       estatico(req, res, pathname)
     } catch (e) {

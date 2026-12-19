@@ -1,0 +1,12 @@
+# chave de envio e senhas: nunca no repositório
+*.keystore
+*.jks
+keystore.properties
+# compilação
+.gradle/
+build/
+app/build/
+local.properties
+*.aab
+*.apk
+*.idsig
