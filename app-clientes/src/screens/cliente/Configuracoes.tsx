@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BellRing, Copy, Database, FileText, KeyRound, Mail, ShieldCheck, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Campo, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
@@ -6,6 +6,7 @@ import { Alerta, Segmento, toast } from '../../ds/extras'
 import { atualizarCliente, excluirConta, exportarDados } from '../../data/acoes'
 import { mensagemErro, modoNuvem, nuvem } from '../../data/nuvem'
 import { notificacoesAtivas, pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
+import { avisosNesteAparelho, desativarAvisos, suportaPush } from '../../lib/push'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
 import { definirTema, usePreferenciaTema } from '../../lib/tema'
@@ -13,6 +14,8 @@ import { definirTema, usePreferenciaTema } from '../../lib/tema'
 export function Configuracoes({ cliente }: { cliente: Cliente }) {
   const tema = usePreferenciaTema()
   const [push, setPush] = useState(notificacoesAtivas())
+  // com a conta conectada, "ativo" quer dizer inscrito nos avisos com o app fechado
+  useEffect(() => { if (suportaPush()) void avisosNesteAparelho().then(setPush) }, [])
   const [excluir, setExcluir] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
   const [trocarSenha, setTrocarSenha] = useState(false)
@@ -84,8 +87,13 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
         <Cartao>
           <label className="linha interruptor">
             <span>Avisos no celular<br /><small className="suave">Lembretes do cronograma e cuidados com o cabelo</small></span>
-            <input type="checkbox" checked={push} disabled={!suportaNotificacoes()} onChange={async () => setPush(push ? true : await pedirPermissao())} />
+            <input type="checkbox" checked={push} disabled={!suportaNotificacoes()} onChange={async () => {
+              if (!push) return setPush(await pedirPermissao())
+              await desativarAvisos()
+              setPush(false)
+            }} />
           </label>
+          {!suportaNotificacoes() && <small className="suave">No iPhone, os avisos funcionam com o app instalado na tela de início.</small>}
           <label className="linha interruptor">
             <span>Dicas e novidades<br /><small className="suave">Novidades do Meu Liso pelo WhatsApp</small></span>
             <input type="checkbox" checked={!!cliente.consentimentoMarketing} onChange={(e) => atualizarCliente(cliente.id, { consentimentoMarketing: e.target.checked })} />

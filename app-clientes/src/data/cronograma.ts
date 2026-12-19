@@ -11,7 +11,7 @@ import { useSyncExternalStore } from 'react'
 import type { Cliente, EstadoFio, Lavagens } from '../types'
 import { diasEntre, hojeISO, parseData, somarDias } from '../lib/regras'
 import { quimicaRecente } from './perfilCabelo'
-import { modoNuvem, nuvem, type CronogramaDaNuvem } from './nuvem'
+import { modoNuvem, nuvem, salvarLembretes, type CronogramaDaNuvem } from './nuvem'
 import { mesclarCronograma, type Sinc } from './mesclar'
 import { montarSequencia, type Ajuste, type Etapa } from './sequencia'
 import { toast } from '../ds/extras'
@@ -185,4 +185,21 @@ export async function avisarCronograma(c: Cliente) {
   localStorage.setItem(k, hojeISO())
   const { mostrarNotificacaoSistema } = await import('../lib/notificar')
   await mostrarNotificacaoSistema(l.titulo, l.texto)
+}
+
+/**
+ * Modo conectado: manda ao servidor as próximas sessões ainda não feitas, para ele avisar no celular
+ * com o app fechado (server/lembretes.mjs). Só envia quando a agenda muda.
+ */
+let ultimaAgenda = ''
+export async function enviarAgenda(c: Cliente) {
+  if (!modoNuvem()) return
+  const r = resumoHoje(c)
+  const hoje = hojeISO()
+  const agenda = r ? r.plano.filter((x) => x.data >= hoje && !x.feita).slice(0, 60).map((x) => ({ data: x.data, etapa: x.etapa })) : []
+  const ativo = !!r?.perfil.lembretes
+  const chave = `${c.id}|${ativo}|${JSON.stringify(agenda)}`
+  if (chave === ultimaAgenda) return
+  ultimaAgenda = chave
+  try { await salvarLembretes(ativo, agenda) } catch { ultimaAgenda = '' /* tenta de novo na próxima mudança */ }
 }

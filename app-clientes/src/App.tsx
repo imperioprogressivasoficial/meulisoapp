@@ -4,7 +4,7 @@ import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaPerfil } from './ds/ilus
 import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
 import { Carregando, Foto, Toaster } from './ds/extras'
 import { CamadaConfete } from './ds/confete'
-import { avisarCronograma } from './data/cronograma'
+import { avisarCronograma, enviarAgenda, useCronograma } from './data/cronograma'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
 import { entrar, verificarEventos } from './data/acoes'
@@ -78,6 +78,15 @@ export default function App() {
     // roda ao entrar e ao trocar de tela principal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cliente?.id, raiz])
+
+  // lembretes com o app fechado: agenda atualizada no servidor e inscrição do aparelho renovada
+  const cronograma = useCronograma(cliente?.id ?? '')
+  useEffect(() => {
+    if (cliente) void enviarAgenda(cliente)
+  }, [cliente, cronograma])
+  useEffect(() => {
+    if (cliente && modoNuvem()) void import('./lib/push').then((m) => m.inscreverAparelho())
+  }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.classList.add('app-cliente')

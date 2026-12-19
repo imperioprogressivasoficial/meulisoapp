@@ -164,3 +164,12 @@ export interface AssistenteDaEquipe {
 export const assistenteDaEquipe = () => chamar<AssistenteDaEquipe>('GET', '/painel/assistente')
 export const rodarTesteAssistente = (todas: boolean) => chamar<{ rodadas: number; falhas: number }>('POST', '/painel/assistente/teste', { todas })
 export const aprovarTesteAssistente = (n: number, aprovada: boolean | null) => chamar('PUT', `/painel/assistente/teste/${n}`, { aprovada })
+
+/* ---------- lembretes com o app fechado (Web Push) ---------- */
+export interface InscricaoPush { endpoint: string; keys: { p256dh: string; auth: string } }
+export const chavePush = async () => (await chamar<{ chave: string }>('GET', '/push/chave')).chave
+export const inscreverPush = (inscricao: InscricaoPush) => chamar('POST', '/push/inscricao', { inscricao })
+export const cancelarPush = (endpoint: string) => chamar('DELETE', '/push/inscricao', { endpoint })
+/** Próximas sessões do cronograma: o servidor avisa no dia, se a etapa ainda não foi feita. */
+export const salvarLembretes = (ativo: boolean, agenda: { data: string; etapa: 'H' | 'N' | 'R' }[]) =>
+  chamar<{ ok: true; aparelhos: number }>('PUT', '/lembretes', { ativo, agenda })

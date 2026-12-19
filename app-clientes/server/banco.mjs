@@ -143,6 +143,24 @@ CREATE TABLE IF NOT EXISTS uso_ativos (
   chave TEXT NOT NULL,
   PRIMARY KEY (dia, chave)
 );
+-- aparelhos em que a cliente aceitou receber avisos (Web Push)
+CREATE TABLE IF NOT EXISTS push_inscricoes (
+  endpoint TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS push_usuario ON push_inscricoes(usuario_id);
+-- agenda das próximas sessões do cronograma, enviada pelo app, para avisar com o app fechado
+CREATE TABLE IF NOT EXISTS lembretes (
+  usuario_id TEXT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  ativo INTEGER NOT NULL DEFAULT 1,
+  hora INTEGER NOT NULL DEFAULT 9,
+  agenda TEXT NOT NULL DEFAULT '[]',
+  enviado_dia TEXT,
+  atualizado_em TEXT NOT NULL
+);
 `
 
 export function abrirBanco(dataDir) {

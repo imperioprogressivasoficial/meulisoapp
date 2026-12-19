@@ -1,6 +1,6 @@
 /**
- * Servidor do Meu Liso: API (/api) + o app compilado (dist), num processo só. Única dependência: o SDK da
- * Anthropic, usado só pela assistente (server/assistente.mjs).
+ * Servidor do Meu Liso: API (/api) + o app compilado (dist), num processo só. Dependências: o SDK da
+ * Anthropic, usado só pela assistente (server/assistente.mjs), e web-push, para os lembretes (server/lembretes.mjs).
  * Conta com e-mail e senha (scrypt), sessão em cookie HttpOnly e dados da cliente em SQLite.
  * Cada rota só enxerga os dados da própria cliente (o id vem sempre da sessão, nunca do pedido).
  */
@@ -14,6 +14,7 @@ import { abrirBanco, copiaDoBanco } from './banco.mjs'
 import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
 import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mjs'
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
+import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
 const scrypt = promisify(crypto.scrypt)
 const COOKIE = 'ml_sessao'
@@ -126,7 +127,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
 const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
 
-export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente }) {
+export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush }) {
   const db = abrirBanco(dataDir)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
@@ -142,6 +143,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limiteErro = new Limite(30, 60 * 60_000)
   const limiteLogin = new Limite(10, 15 * 60_000)
   const limiteCadastro = new Limite(10, 60 * 60_000)
+  const limitePush = new Limite(30, 60 * 60_000) // aparelhos ativando avisos
   const q = (sql) => db.prepare(sql)
 
   /* ---------- assistente (só com ANTHROPIC_API_KEY na VPS) ---------- */
@@ -164,11 +166,22 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa(); limiteOpiniao.limpa(); limiteErro.limpa()
     q('DELETE FROM erros_app WHERE criado_em < ?').run(diaHa(60))
     q('DELETE FROM assistente WHERE criado_em < ?').run(diaHa(90))
-    limiteIaRajada.limpa()
+    limiteIaRajada.limpa(); limitePush.limpa()
   }
   const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
   limpar(); copiar()
-  const timers = [setInterval(limpar, 3_600_000), setInterval(copiar, 6 * 3_600_000)]
+
+  /* ---------- lembretes com o app fechado (Web Push) ---------- */
+  const vapid = chavesVapid(dataDir, env)
+  const empurrar = enviarPush ?? criarEnvioPush({ chaves: vapid, contato: env.VAPID_SUBJECT || urlApp || 'https://meuliso.n8nimperio.tech' })
+  let lembrando = false
+  const lembrar = async () => {
+    if (lembrando) return
+    lembrando = true
+    try { await rodarLembretes(db, empurrar) } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
+  }
+
+  const timers = [setInterval(limpar, 3_600_000), setInterval(copiar, 6 * 3_600_000), setInterval(lembrar, 5 * 60_000)]
   timers.forEach((t) => t.unref())
 
   /* ---------- sessão ---------- */
@@ -549,6 +562,28 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     if (r && m === 'POST') {
       q('UPDATE notificacoes SET lida = 1 WHERE id = ? AND usuario_id = ?').run(r[1], u.id)
       return resposta(res, 200, { ok: true })
+    }
+
+    if (rota === '/push/chave' && m === 'GET') return resposta(res, 200, { chave: vapid.publica })
+    if (rota === '/push/inscricao' && m === 'POST') {
+      limitePush.bate(u.id)
+      const i = validarInscricao((await lerCorpo(req)).inscricao)
+      if (!i) throw ruim('Não foi possível ativar os avisos neste aparelho.')
+      guardarInscricao(db, u.id, i, agora())
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/push/inscricao' && m === 'DELETE') {
+      const endpoint = String((await lerCorpo(req)).endpoint ?? '')
+      q('DELETE FROM push_inscricoes WHERE endpoint = ? AND usuario_id = ?').run(endpoint, u.id)
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/lembretes' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      const agenda = validarAgenda(b.agenda)
+      const hora = b.hora === undefined ? HORA_PADRAO : Number(b.hora)
+      if (!agenda || !Number.isInteger(hora) || hora < 6 || hora > 20) throw ruim('Lembretes inválidos.')
+      guardarLembretes(db, u.id, { ativo: b.ativo !== false, hora, agenda }, agora())
+      return resposta(res, 200, { ok: true, aparelhos: q('SELECT COUNT(*) AS n FROM push_inscricoes WHERE usuario_id = ?').get(u.id).n })
     }
 
     if (rota === '/cronograma' && m === 'GET') {

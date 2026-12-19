@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node server/index.mjs",
-    "test:server": "node server/teste.mjs && node server/teste-senha.mjs && node server/teste-uso.mjs && node server/teste-assistente.mjs",
+    "test:server": "node server/teste.mjs && node server/teste-senha.mjs && node server/teste-uso.mjs && node server/teste-assistente.mjs && node server/teste-lembretes.mjs",
     "test:conhecimento": "node scripts/testar-conhecimento.ts && node scripts/testar-cronograma.ts && node scripts/gerar-base-assistente.ts --conferir",
     "base:assistente": "node scripts/gerar-base-assistente.ts"
   },
@@ -21,7 +21,8 @@
     "motion": "^14.9.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
