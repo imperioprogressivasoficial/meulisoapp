@@ -131,6 +131,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limiteRedefinicao = new Limite(5, 60 * 60_000) // pedidos de link por e-mail
   const limiteTroca = new Limite(10, 15 * 60_000) // tentativas de usar um link
   // quem pode ver os números do app (e-mails separados por vírgula, só na VPS)
+  /** Faixas de "quanto pagaria por mês" no questionário do teste. */
+  const PAGARIA = ['nada', 'ate-10', '10-20', '20-30', 'mais-30']
   const admins = new Set(String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean))
   const ehAdmin = (u) => admins.has(String(u.email).toLowerCase())
   const limiteOpiniao = new Limite(10, 24 * 60 * 60_000)
@@ -180,8 +182,21 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const ev = Object.fromEntries(q('SELECT evento, total FROM uso WHERE dia = ?').all(d).map((r) => [r.evento, r.total]))
       dias.push({ dia: d, ativas: um('SELECT COUNT(*) AS n FROM uso_ativos WHERE dia = ?', d), ...ev })
     }
+    // os 3 números do teste fechado
+    const perfilCompleto = q('SELECT onboarding FROM usuarios WHERE onboarding IS NOT NULL').all()
+      .filter((r) => { try { const o = JSON.parse(r.onboarding); return !!(o.tipoCabelo && o.estado && o.lavagens) } catch { return false } }).length
+    // contas com 14 dias ou mais: marcou alguma etapa do cronograma entre o 8º e o 14º dia?
+    const turma2 = q('SELECT u.criado_em, c.feitos FROM usuarios u LEFT JOIN cronogramas c ON c.usuario_id = u.id WHERE u.criado_em < ?').all(diaHa(13))
+    const etapaSemana2 = turma2.filter((r) => {
+      const ini = Date.parse(r.criado_em.slice(0, 10) + 'T12:00:00Z')
+      let feitos = []
+      try { feitos = JSON.parse(r.feitos ?? '[]') } catch { /* vazio */ }
+      return feitos.some((d) => { const dias = Math.round((Date.parse(d + 'T12:00:00Z') - ini) / 86_400_000); return dias >= 7 && dias <= 13 })
+    }).length
+    const diario3 = um('SELECT COUNT(*) AS n FROM (SELECT usuario_id FROM diario GROUP BY usuario_id HAVING COUNT(*) >= 3)')
     return {
       contas: um('SELECT COUNT(*) AS n FROM usuarios'),
+      teste: { perfilCompleto, turmaSemana2: turma2.length, etapaSemana2, diario3 },
       novas7: um('SELECT COUNT(*) AS n FROM usuarios WHERE criado_em >= ?', diaHa(6)),
       ativasHoje: ativos(hoje()), ativas7: ativos(diaHa(6)), ativas30: ativos(diaHa(29)),
       retencao3aSemana: { turma: turma.length, voltaram },
@@ -205,6 +220,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       id: u.id, nome: u.nome, email: u.email, telefone: u.telefone ?? '', aniversario: u.aniversario ?? undefined, cidade: u.cidade ?? undefined,
       criadoEm: u.criado_em.slice(0, 10), consentimentoMarketing: !!u.consentimento_marketing, consentimentoLgpdEm: u.consentimento_lgpd_em,
       onboarding: u.onboarding ? JSON.parse(u.onboarding) : undefined,
+      pesquisas: q('SELECT semana FROM pesquisas WHERE usuario_id = ? ORDER BY semana').all(u.id).map((r) => r.semana),
       fotos: fotos.filter((f) => f.tipo === 'evolucao').map((f) => ({ id: `nuvem:${f.id}`, data: f.criado_em.slice(0, 10), tipo: 'evolucao' })),
       diagnosticos: diags.map((d) => {
         const r = JSON.parse(d.resultado)
@@ -350,6 +366,28 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         .run(crypto.randomUUID(), u.id, nota, texto, b.tela == null ? null : String(b.tela).slice(0, 80), agora())
       contar('opiniao')
       return resposta(res, 201, { ok: true })
+    }
+    if (rota === '/pesquisa' && m === 'POST') {
+      limiteOpiniao.bate(u.id)
+      const b = await lerCorpo(req)
+      const semana = Number(b.semana)
+      if (semana !== 1 && semana !== 3) throw ruim('Questionário inválido.')
+      if (!PAGARIA.includes(b.pagaria)) throw ruim('Escolha quanto você pagaria por mês.')
+      const texto = (v) => (v == null ? null : String(v).trim().slice(0, 1000) || null)
+      const r = q('INSERT INTO pesquisas (usuario_id, semana, ajudou, confundiu, pagaria, criado_em) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING')
+        .run(u.id, semana, texto(b.ajudou), texto(b.confundiu), b.pagaria, agora())
+      if (!r.changes) throw new Erro(409, 'Você já respondeu este questionário. Obrigada!')
+      contar(`pesquisa_${semana}`)
+      return resposta(res, 201, { ok: true })
+    }
+    if (rota === '/painel/pesquisas' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const linhas = q('SELECT semana, ajudou, confundiu, pagaria, criado_em FROM pesquisas ORDER BY criado_em DESC LIMIT 200').all()
+      const resumo = [1, 3].map((semana) => {
+        const da = linhas.filter((l) => l.semana === semana)
+        return { semana, total: da.length, pagaria: Object.fromEntries(PAGARIA.map((p) => [p, da.filter((l) => l.pagaria === p).length])) }
+      })
+      return resposta(res, 200, { resumo, respostas: linhas })
     }
     if (rota === '/painel/opinioes' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')

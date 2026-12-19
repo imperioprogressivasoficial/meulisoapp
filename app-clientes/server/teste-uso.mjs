@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { criarServidor } from './app.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meuliso-uso-'))
@@ -86,6 +87,35 @@ try {
   const er = (await admin('GET', '/api/painel/opinioes')).corpo.erros
   assert.equal(er.length, 1); assert.equal(er[0].vezes, 2); assert.equal(er[0].mensagem, 'TypeError: x de [e-mail]'); assert.equal(er[0].tela, '/diario')
   ok('erros do app: guardados sem e-mail nem parâmetros, agrupados por mensagem')
+
+  /* questionário do teste (1ª e 3ª semana) */
+  assert.equal((await ana('POST', '/api/pesquisa', { semana: 2, pagaria: 'nada' })).status, 400)
+  assert.equal((await ana('POST', '/api/pesquisa', { semana: 1, pagaria: 'muito' })).status, 400)
+  assert.equal((await ana('POST', '/api/pesquisa', { semana: 1, ajudou: 'O lembrete', confundiu: '', pagaria: '10-20' })).status, 201)
+  assert.equal((await ana('POST', '/api/pesquisa', { semana: 1, pagaria: 'nada' })).status, 409)
+  assert.deepEqual((await ana('GET', '/api/eu')).corpo.pesquisas, [1])
+  assert.equal((await ana('GET', '/api/painel/pesquisas')).status, 404)
+  const pq = (await admin('GET', '/api/painel/pesquisas')).corpo
+  assert.equal(pq.resumo[0].total, 1); assert.equal(pq.resumo[0].pagaria['10-20'], 1); assert.equal(pq.respostas[0].ajudou, 'O lembrete')
+  assert.equal(pq.respostas[0].confundiu, null)
+  assert.ok(!JSON.stringify(pq).includes('ana@'))
+  ok('questionário: uma resposta por semana, faixa de preço válida, equipe vê sem e-mail')
+
+  /* os 3 números do teste fechado */
+  await ana('PUT', '/api/onboarding', { onboarding: { objetivos: [], ultimaProgressiva: '', tipoCabelo: 'crespo', estado: 'ressecado', lavagens: 2 } })
+  await admin('PUT', '/api/onboarding', { onboarding: { objetivos: [], ultimaProgressiva: '', tipoCabelo: 'liso' } })
+  await ana('PUT', '/api/diario', { dias: [{ data: '2026-12-02', frizz: 3, brilho: 3, maciez: 3 }, { data: '2026-12-03', frizz: 4, brilho: 3, maciez: 3 }] })
+  // ana entrou há 20 dias e marcou uma etapa no 10º dia; o admin entrou há 15 dias e não marcou na 2ª semana
+  const banco = new DatabaseSync(path.join(tmp, 'dados', 'meuliso.db'))
+  const dia = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(dia(20) + 'T15:00:00.000Z', 'ana@exemplo.com')
+  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(dia(15) + 'T15:00:00.000Z', 'contato@exemplo.com')
+  banco.close()
+  await ana('PUT', '/api/cronograma', { perfil: { estado: 'ressecado', lavagens: 2, inicio: dia(20), lembretes: true }, feitos: [dia(19), dia(10)] })
+  await admin('PUT', '/api/cronograma', { perfil: { estado: 'saudavel', lavagens: 3, inicio: dia(15), lembretes: true }, feitos: [dia(14)] })
+  const t = (await admin('GET', '/api/painel/uso')).corpo.teste
+  assert.deepEqual(t, { perfilCompleto: 1, turmaSemana2: 2, etapaSemana2: 1, diario3: 1 })
+  ok('teste fechado: perfil completo, etapa marcada na 2ª semana e diário 3 vezes ou mais')
 
   console.log(`\nTODOS OS ${n} TESTES DE NÚMEROS DE USO PASSARAM`)
 } finally {

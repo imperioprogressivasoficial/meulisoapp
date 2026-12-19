@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import type { Cliente } from '../../types'
 import { Cabecalho, Cartao } from '../../ds/componentes'
 import { Alerta } from '../../ds/extras'
-import { mensagemErro, numerosDeUso, opinioesDaEquipe, type NumerosDeUso, type OpinioesDaEquipe } from '../../data/nuvem'
+import { mensagemErro, numerosDeUso, opinioesDaEquipe, pesquisasDaEquipe, type NumerosDeUso, type OpinioesDaEquipe, type PesquisasDaEquipe } from '../../data/nuvem'
+import { FAIXAS } from '../../data/pesquisa'
 import { voltar } from '../../lib/rotas'
 import './numeros.css'
 
 const NOMES: Record<string, string> = {
   cadastro: 'Cadastros', entrada: 'Entradas na conta', diario: 'Registros no diário', cronograma: 'Cronogramas salvos',
-  foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', opiniao: 'Opiniões enviadas', erro_app: 'Erros no app', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
+  foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', opiniao: 'Opiniões enviadas', pesquisa_1: 'Questionários da 1ª semana', pesquisa_3: 'Questionários da 3ª semana', erro_app: 'Erros no app', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
 }
 const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
 
@@ -17,9 +18,11 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
   const [dados, setDados] = useState<NumerosDeUso | null>(null)
   const [erro, setErro] = useState('')
   const [op, setOp] = useState<OpinioesDaEquipe | null>(null)
+  const [pq, setPq] = useState<PesquisasDaEquipe | null>(null)
   useEffect(() => {
     numerosDeUso().then(setDados, (e) => setErro(mensagemErro(e)))
     opinioesDaEquipe().then(setOp, () => undefined)
+    pesquisasDaEquipe().then(setPq, () => undefined)
   }, [])
 
   if (!cliente.admin) return <><Cabecalho titulo="Números do app" onVoltar={() => voltar('/perfil')} /><div className="tela"><Alerta tom="aviso">Esta área é só para a equipe do Meu Liso.</Alerta></div></>
@@ -50,6 +53,16 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
                 : <><span className="num-valor">{pct}%</span><span className="suave">{ret!.voltaram} de {ret!.turma} contas criadas há 2 a 3 semanas usaram o app nos últimos 7 dias. Meta do teste: 40%.</span></>}
             </Cartao>
 
+            {dados.teste && (
+              <Cartao className="num-totais">
+                <strong>Teste fechado</strong>
+                <div className="num-linha"><span>Terminaram o perfil de cabelo</span><span>{dados.teste.perfilCompleto} de {dados.contas}</span></div>
+                <div className="num-linha"><span>Marcaram uma etapa na 2ª semana</span><span>{dados.teste.turmaSemana2 ? `${dados.teste.etapaSemana2} de ${dados.teste.turmaSemana2}` : '—'}</span></div>
+                <div className="num-linha"><span>Registraram o diário 3 vezes ou mais</span><span>{dados.teste.diario3} de {dados.contas}</span></div>
+                <span className="fraco">A 2ª semana conta só as contas com 14 dias ou mais.</span>
+              </Cartao>
+            )}
+
             <Cartao className="num-dias">
               <strong>Pessoas que usaram, por dia</strong>
               <ul aria-label="Pessoas que usaram o app nos últimos 14 dias">
@@ -79,6 +92,26 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
                     <span className="num-op__nota" aria-label={`${o.nota} de 5`}>{'★'.repeat(o.nota)}{'☆'.repeat(5 - o.nota)}</span>
                     {o.texto && <span>{o.texto}</span>}
                     <span className="num-op__meta">{new Date(o.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
+                  </div>
+                ))}
+              </Cartao>
+            )}
+            {pq && (
+              <Cartao className="num-totais">
+                <strong>Questionários do teste</strong>
+                {pq.resumo.map((r) => (
+                  <div key={r.semana} className="num-op">
+                    <span><strong>{r.semana}ª semana</strong> · {r.total} {r.total === 1 ? 'resposta' : 'respostas'}</span>
+                    {r.total > 0 && FAIXAS.map((f) => (
+                      <div key={f.id} className="num-linha"><span>{f.rotulo}</span><span>{r.pagaria[f.id] ?? 0}</span></div>
+                    ))}
+                  </div>
+                ))}
+                {pq.respostas.filter((x) => x.ajudou || x.confundiu).slice(0, 30).map((x, i) => (
+                  <div key={i} className="num-op">
+                    {x.ajudou && <span><strong>Ajudou:</strong> {x.ajudou}</span>}
+                    {x.confundiu && <span><strong>Confundiu:</strong> {x.confundiu}</span>}
+                    <span className="num-op__meta">{x.semana}ª semana · {new Date(x.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
                   </div>
                 ))}
               </Cartao>

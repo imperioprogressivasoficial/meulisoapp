@@ -54,6 +54,8 @@ export interface Cliente {
   consentimentoLgpdEm?: string
   /** Respostas do primeiro acesso (onboarding). */
   onboarding?: RespostasOnboarding
+  /** Questionários do teste fechado já respondidos (semana 1 e 3; só no modo conectado). */
+  pesquisas?: number[]
 }
 
 /* ---------- perfil de cabelo (respostas do primeiro acesso) ---------- */

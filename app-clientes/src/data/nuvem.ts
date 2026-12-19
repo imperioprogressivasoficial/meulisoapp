@@ -84,6 +84,8 @@ export interface DiaDeUso { dia: string; ativas: number; cadastro?: number; diar
 export interface NumerosDeUso {
   contas: number; novas7: number; ativasHoje: number; ativas7: number; ativas30: number
   retencao3aSemana: { turma: number; voltaram: number }
+  /** Os 3 números do teste fechado. */
+  teste?: { perfilCompleto: number; turmaSemana2: number; etapaSemana2: number; diario3: number }
   totais: Record<string, number>
   dias: DiaDeUso[]
 }
@@ -96,6 +98,14 @@ export interface OpinioesDaEquipe {
 export const opinioesDaEquipe = () => chamar<OpinioesDaEquipe>('GET', '/painel/opinioes')
 /** Opinião da cliente sobre o app (nota de 1 a 5 e um comentário opcional). */
 export const enviarOpiniao = (nota: number, texto: string, tela?: string) => chamar('POST', '/opiniao', { nota, texto, tela })
+
+/** Questionário curto do teste fechado (1ª e 3ª semana). */
+export const enviarPesquisa = (r: { semana: 1 | 3; ajudou: string; confundiu: string; pagaria: string }) => chamar('POST', '/pesquisa', r)
+export interface PesquisasDaEquipe {
+  resumo: { semana: 1 | 3; total: number; pagaria: Record<string, number> }[]
+  respostas: { semana: 1 | 3; ajudou: string | null; confundiu: string | null; pagaria: string; criado_em: string }[]
+}
+export const pesquisasDaEquipe = () => chamar<PesquisasDaEquipe>('GET', '/painel/pesquisas')
 
 /* ---------- ações ---------- */
 export const nuvem = {

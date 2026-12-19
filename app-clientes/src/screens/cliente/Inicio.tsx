@@ -1,4 +1,4 @@
-import { Bell, CheckCircle2, ChevronRight, Sparkles } from 'lucide-react'
+import { Bell, CheckCircle2, ChevronRight, MessageSquareHeart, Sparkles } from 'lucide-react'
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
 } from '../../ds/ilustras'
@@ -10,6 +10,7 @@ import type { Cliente, Incomodo } from '../../types'
 import { Atalho, Botao, Cartao, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { InstalarApp } from './InstalarApp'
+import { pesquisaPendente } from '../../data/pesquisa'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -117,6 +118,22 @@ function DicaDoPerfil({ cliente }: { cliente: Cliente }) {
   )
 }
 
+/** Convite para o questionário do teste fechado (1ª e 3ª semana). */
+function PesquisaPendente({ cliente }: { cliente: Cliente }) {
+  const semana = pesquisaPendente(cliente)
+  if (!semana) return null
+  return (
+    <Cartao className="pq-convite" onClick={() => navegar(`/pesquisa/${semana}`)}>
+      <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}>
+        <MessageSquareHeart size={22} className="ouro" aria-hidden />
+        <strong>{semana === 1 ? 'Como foi a sua primeira semana?' : 'Três semanas de Meu Liso: conta pra gente?'}</strong>
+      </span>
+      <span className="suave">3 perguntas rápidas que ajudam a melhorar o app.</span>
+      <span className="pq-convite__acao">Responder <ChevronRight size={16} aria-hidden /></span>
+    </Cartao>
+  )
+}
+
 export function Inicio({ cliente }: { cliente: Cliente }) {
   useCronograma(cliente.id)
   const r = resumoHoje(cliente)
@@ -146,6 +163,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
         <TituloSecao>Para você hoje</TituloSecao>
         <CronogramaHoje cliente={cliente} />
         <DiarioHoje cliente={cliente} />
+        <PesquisaPendente cliente={cliente} />
         <DicaDoPerfil cliente={cliente} />
 
         {q && (

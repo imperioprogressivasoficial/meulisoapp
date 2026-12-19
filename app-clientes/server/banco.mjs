@@ -105,6 +105,16 @@ CREATE TABLE IF NOT EXISTS erros_app (
   navegador TEXT,
   criado_em TEXT NOT NULL
 );
+-- questionário curto do teste fechado (1ª e 3ª semana): a equipe vê sem nome nem e-mail
+CREATE TABLE IF NOT EXISTS pesquisas (
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  semana INTEGER NOT NULL CHECK (semana IN (1, 3)),
+  ajudou TEXT,
+  confundiu TEXT,
+  pagaria TEXT NOT NULL,
+  criado_em TEXT NOT NULL,
+  PRIMARY KEY (usuario_id, semana)
+);
 -- quem usou o app em cada dia, por um código (hash da conta), apagado depois de 90 dias
 CREATE TABLE IF NOT EXISTS uso_ativos (
   dia TEXT NOT NULL,
