@@ -47,6 +47,7 @@ export function Privacidade() {
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e diagnóstico que você registrar.</li>
+          <li><strong>Assistente:</strong> as perguntas que você fizer e as respostas, guardadas por 90 dias para a equipe melhorar as respostas (a equipe vê sem o seu nome e e-mail).</li>
           <li><strong>Técnicos:</strong> dados do aparelho necessários para o app funcionar e para enviar lembretes, se você permitir.</li>
         </ul>
       </Secao>
@@ -64,6 +65,7 @@ export function Privacidade() {
       </Secao>
       <Secao titulo="5. Com quem compartilhamos">
         <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: hospedagem e banco de dados (Supabase), envio de mensagens (WhatsApp/provedor de SMS) e login (Google/Apple), quando você escolher esses meios. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail ou telefone) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta.</p>
       </Secao>
       <Secao titulo="6. Por quanto tempo guardamos">
         <p>Enquanto sua conta estiver ativa. Ao excluir a conta, apagamos ou anonimizamos seus dados, exceto o que a lei exigir guardar por mais tempo.</p>

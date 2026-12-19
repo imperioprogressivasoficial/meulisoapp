@@ -1,5 +1,6 @@
 import { mutar, clienteNo, getBanco, sincronizar } from './store'
 import { cadastrarNuvem, entrarNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro } from './nuvem'
+import { limparCacheAssistente } from './assistente'
 import { lerImagem, apagarImagem } from '../lib/imagem'
 import { toast } from '../ds/extras'
 import type { Cliente, Diagnostico, Notificacao, RespostasOnboarding } from '../types'
@@ -86,6 +87,7 @@ export function entrar(clienteId: string) {
   mutar((b) => (b.sessao.clienteId = clienteId))
 }
 export function sair() {
+  limparCacheAssistente()
   if (modoNuvem()) return void sairNuvem().then(sincronizar)
   try { sessionStorage.setItem('imperio-demo-saiu', '1') } catch { /* sem sessionStorage */ }
   mutar((b) => (b.sessao.clienteId = undefined))
@@ -95,6 +97,7 @@ export function sair() {
 export async function entrarComEmail(email: string, senha: string): Promise<boolean> {
   try {
     await entrarNuvem(email, senha)
+    limparCacheAssistente()
     await sincronizar()
     return true
   } catch (e) {

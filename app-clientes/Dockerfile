@@ -10,6 +10,9 @@ RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app
+# só as dependências de produção (o servidor usa o SDK da Anthropic na assistente)
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY server ./server
 ENV PORT=80 DATA_DIR=/data DIST=/app/dist

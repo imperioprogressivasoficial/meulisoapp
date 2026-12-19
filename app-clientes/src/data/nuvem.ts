@@ -147,3 +147,20 @@ export const nuvem = {
   /** Endereço da foto (o cookie de sessão vai junto; só a dona consegue abrir). */
   urlFoto: async (id: string) => `${API}/fotos/${encodeURIComponent(id)}`,
 }
+
+/* ---------- assistente (respostas curtas a partir da base do Meu Liso) ---------- */
+export type Encaminhar = 'nenhum' | 'loja' | 'dermatologista'
+export type EstadoAssistente = { disponivel: false } | { disponivel: true; limite: number; restantes: number }
+export interface RespostaAssistente { id: string; resposta: string; encaminhar: Encaminhar; restantes: number }
+export const estadoAssistente = () => chamar<EstadoAssistente>('GET', '/assistente')
+export const perguntarAssistente = (pergunta: string, historico: { pergunta: string; resposta: string }[]) =>
+  chamar<RespostaAssistente>('POST', '/assistente', { pergunta, historico })
+export const avaliarResposta = (id: string, util: boolean) => chamar('POST', '/assistente/util', { id, util })
+export interface AssistenteDaEquipe {
+  configurada: boolean; liberada: boolean; limiteDia: number; hoje: number; semana: number; ajudou: number; naoAjudou: number
+  recentes: { pergunta: string; resposta: string; encaminhar: Encaminhar; origem: string; util: number | null; criado_em: string }[]
+  teste: { n: number; pergunta: string; resposta?: string; encaminhar?: Encaminhar; origem?: string; aprovada?: number | null; rodado_em?: string }[]
+}
+export const assistenteDaEquipe = () => chamar<AssistenteDaEquipe>('GET', '/painel/assistente')
+export const rodarTesteAssistente = (todas: boolean) => chamar<{ rodadas: number; falhas: number }>('POST', '/painel/assistente/teste', { todas })
+export const aprovarTesteAssistente = (n: number, aprovada: boolean | null) => chamar('PUT', `/painel/assistente/teste/${n}`, { aprovada })

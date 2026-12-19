@@ -24,6 +24,7 @@ import { Ajuda } from './screens/cliente/Ajuda'
 import { Numeros } from './screens/cliente/Numeros'
 import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
+import { Assistente } from './screens/cliente/Assistente'
 import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
@@ -50,7 +51,7 @@ const ABA_DA_ROTA: Record<string, string> = {
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false, assistente: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
@@ -129,6 +130,7 @@ export default function App() {
     case 'numeros': tela = <Numeros cliente={cliente} />; break
     case 'opiniao': tela = <Opiniao />; break
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break
+    case 'assistente': tela = <Assistente cliente={cliente} />; break
     default: tela = <Inicio cliente={cliente} />
   }
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')

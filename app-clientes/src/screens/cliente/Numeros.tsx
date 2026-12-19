@@ -6,10 +6,12 @@ import { mensagemErro, numerosDeUso, opinioesDaEquipe, pesquisasDaEquipe, type N
 import { FAIXAS } from '../../data/pesquisa'
 import { voltar } from '../../lib/rotas'
 import './numeros.css'
+import { PainelAssistente } from './PainelAssistente'
 
 const NOMES: Record<string, string> = {
   cadastro: 'Cadastros', entrada: 'Entradas na conta', diario: 'Registros no diário', cronograma: 'Cronogramas salvos',
   foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', opiniao: 'Opiniões enviadas', pesquisa_1: 'Questionários da 1ª semana', pesquisa_3: 'Questionários da 3ª semana', erro_app: 'Erros no app', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
+  assistente: 'Perguntas à assistente', assistente_loja: 'Assistente: encaminhou para a loja', assistente_dermatologista: 'Assistente: encaminhou para dermatologista', assistente_falha: 'Assistente: falhas da IA',
 }
 const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
 
@@ -116,6 +118,7 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
                 ))}
               </Cartao>
             )}
+            <PainelAssistente />
             {op && op.erros.length > 0 && (
               <Cartao className="num-totais">
                 <strong>Erros no app (últimos 60 dias)</strong>

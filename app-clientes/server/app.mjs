@@ -1,5 +1,6 @@
 /**
- * Servidor do Meu Liso: API (/api) + o app compilado (dist), num processo só, sem dependências.
+ * Servidor do Meu Liso: API (/api) + o app compilado (dist), num processo só. Única dependência: o SDK da
+ * Anthropic, usado só pela assistente (server/assistente.mjs).
  * Conta com e-mail e senha (scrypt), sessão em cookie HttpOnly e dados da cliente em SQLite.
  * Cada rota só enxerga os dados da própria cliente (o id vem sempre da sessão, nunca do pedido).
  */
@@ -11,6 +12,8 @@ import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 import { abrirBanco, copiaDoBanco } from './banco.mjs'
 import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
+import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mjs'
+import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 
 const scrypt = promisify(crypto.scrypt)
 const COOKIE = 'ml_sessao'
@@ -123,7 +126,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
 const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
 
-export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail }) {
+export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente }) {
   const db = abrirBanco(dataDir)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
@@ -141,12 +144,27 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const q = (sql) => db.prepare(sql)
 
+  /* ---------- assistente (só com ANTHROPIC_API_KEY na VPS) ---------- */
+  const ia = criarAssistente({ apiKey: env.ANTHROPIC_API_KEY, opcoesCliente: opcoesAssistente })
+  // aberta para as clientes só depois que a Tássia aprovar as 30 perguntas de teste; a equipe usa antes
+  const iaLiberada = env.ASSISTENTE_LIBERADO === '1'
+  const IA_LIMITE_DIA = Math.max(1, Number(env.ASSISTENTE_LIMITE_DIA) || 5) // perguntas por cliente por dia
+  const IA_LIMITE_TOTAL = Math.max(1, Number(env.ASSISTENTE_LIMITE_TOTAL) || 500) // teto do app por dia (custo)
+  const limiteIaRajada = new Limite(6, 60_000)
+  const iaDisponivel = (u) => !!ia && (iaLiberada || ehAdmin(u))
+  const inicioDoDia = () => `${hoje()}T03:00:00.000Z` // meia-noite em Salvador
+  const iaUsadasHoje = (u) => q('SELECT COUNT(*) AS n FROM assistente WHERE usuario_id = ? AND criado_em >= ?').get(u.id, inicioDoDia()).n
+  const iaRestantes = (u) => (ehAdmin(u) ? 99 : Math.max(0, IA_LIMITE_DIA - iaUsadasHoje(u)))
+  const ERRO_IA = 'A assistente não respondeu agora. Tente de novo em instantes.'
+
   const limpar = () => {
     q('DELETE FROM sessoes WHERE expira_em < ?').run(agora())
     q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
     q('DELETE FROM uso_ativos WHERE dia < ?').run(diaHa(90))
     limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa(); limiteOpiniao.limpa(); limiteErro.limpa()
     q('DELETE FROM erros_app WHERE criado_em < ?').run(diaHa(60))
+    q('DELETE FROM assistente WHERE criado_em < ?').run(diaHa(90))
+    limiteIaRajada.limpa()
   }
   const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
   limpar(); copiar()
@@ -398,6 +416,85 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       for (const e of erros) if (!vistos.has(e.mensagem)) { vistos.add(e.mensagem); unicos.push(e) }
       return resposta(res, 200, { media: media.m ? Math.round(media.m * 10) / 10 : null, total: media.n, opinioes, erros: unicos.slice(0, 30) })
     }
+    /* ---------- assistente ---------- */
+    if (rota === '/assistente' && m === 'GET')
+      return resposta(res, 200, iaDisponivel(u) ? { disponivel: true, limite: IA_LIMITE_DIA, restantes: iaRestantes(u) } : { disponivel: false })
+    if (rota === '/assistente' && m === 'POST') {
+      if (!iaDisponivel(u)) throw new Erro(404, 'A assistente ainda não está disponível.')
+      let pedido
+      try { pedido = validarPedido(await lerCorpo(req, 16_000)) } catch (e) { throw e instanceof Erro ? e : ruim(e.message) }
+      if (iaRestantes(u) <= 0) throw new Erro(429, `Você já fez as ${IA_LIMITE_DIA} perguntas de hoje. Amanhã tem mais!`)
+      if (q('SELECT COUNT(*) AS n FROM assistente WHERE criado_em >= ?').get(inicioDoDia()).n >= IA_LIMITE_TOTAL)
+        throw new Erro(503, 'A assistente descansou por hoje. Tente de novo amanhã.')
+      limiteIaRajada.bate(u.id)
+      let r
+      try {
+        r = await ia.responder({ ...pedido, perfil: perfilDaCliente(u.onboarding ? JSON.parse(u.onboarding) : null) })
+      } catch (e) {
+        console.error('Assistente falhou:', e?.constructor?.name, e?.status ?? '', String(e?.message ?? '').slice(0, 200))
+        contar('assistente_falha')
+        throw new Erro(503, ERRO_IA)
+      }
+      const id = crypto.randomUUID()
+      q('INSERT INTO assistente (id, usuario_id, pergunta, resposta, encaminhar, origem, criado_em) VALUES (?,?,?,?,?,?,?)')
+        .run(id, u.id, pedido.pergunta, r.resposta, r.encaminhar, r.origem, agora())
+      contar('assistente')
+      if (r.encaminhar !== 'nenhum') contar(`assistente_${r.encaminhar}`)
+      return resposta(res, 201, { id, resposta: r.resposta, encaminhar: r.encaminhar, restantes: iaRestantes(u) })
+    }
+    if (rota === '/assistente/util' && m === 'POST') {
+      const b = await lerCorpo(req)
+      if (typeof b.util !== 'boolean') throw ruim('Diga se ajudou ou não.')
+      const r = q('UPDATE assistente SET util = ? WHERE id = ? AND usuario_id = ?').run(b.util ? 1 : 0, String(b.id ?? ''), u.id)
+      if (!r.changes) throw new Erro(404, 'Resposta não encontrada.')
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/painel/assistente' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const um = (sql, ...a) => q(sql).get(...a).n
+      return resposta(res, 200, {
+        configurada: !!ia, liberada: iaLiberada, limiteDia: IA_LIMITE_DIA,
+        hoje: um('SELECT COUNT(*) AS n FROM assistente WHERE criado_em >= ?', inicioDoDia()),
+        semana: um('SELECT COUNT(*) AS n FROM assistente WHERE criado_em >= ?', `${diaHa(6)}T03:00:00.000Z`),
+        ajudou: um('SELECT COUNT(*) AS n FROM assistente WHERE util = 1'),
+        naoAjudou: um('SELECT COUNT(*) AS n FROM assistente WHERE util = 0'),
+        recentes: q('SELECT pergunta, resposta, encaminhar, origem, util, criado_em FROM assistente ORDER BY criado_em DESC LIMIT 50').all(),
+        teste: PERGUNTAS_TESTE.map((pergunta, i) => ({ n: i + 1, pergunta, ...(q('SELECT resposta, encaminhar, origem, aprovada, rodado_em FROM assistente_teste WHERE n = ? AND pergunta = ?').get(i + 1, pergunta) ?? {}) })),
+      })
+    }
+    if (rota === '/painel/assistente/teste' && m === 'POST') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      if (!ia) throw new Erro(503, 'Falta a chave da assistente na VPS (ANTHROPIC_API_KEY).')
+      limiteIaRajada.bate(`teste:${u.id}`)
+      const b = await lerCorpo(req)
+      // roda todas ou só as que ainda não têm resposta; 4 de cada vez
+      const fila = PERGUNTAS_TESTE.map((pergunta, i) => ({ n: i + 1, pergunta }))
+        .filter((t) => b.todas === true || !q('SELECT 1 FROM assistente_teste WHERE n = ? AND pergunta = ? AND resposta IS NOT NULL').get(t.n, t.pergunta))
+      let falhas = 0
+      const salvar = q(`INSERT INTO assistente_teste (n, pergunta, resposta, encaminhar, origem, aprovada, rodado_em) VALUES (?,?,?,?,?,NULL,?)
+        ON CONFLICT(n) DO UPDATE SET pergunta = excluded.pergunta, resposta = excluded.resposta, encaminhar = excluded.encaminhar, origem = excluded.origem, aprovada = NULL, rodado_em = excluded.rodado_em`)
+      for (let i = 0; i < fila.length; i += 4) {
+        await Promise.all(fila.slice(i, i + 4).map(async (t) => {
+          try {
+            const r = await ia.responder({ pergunta: t.pergunta })
+            salvar.run(t.n, t.pergunta, r.resposta, r.encaminhar, r.origem, agora())
+          } catch (e) {
+            falhas++
+            console.error('Teste da assistente falhou:', t.n, e?.constructor?.name, e?.status ?? '')
+          }
+        }))
+      }
+      return resposta(res, 200, { rodadas: fila.length - falhas, falhas })
+    }
+    if (rota.startsWith('/painel/assistente/teste/') && m === 'PUT') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const n = Number(rota.split('/').pop())
+      const b = await lerCorpo(req)
+      if (b.aprovada !== true && b.aprovada !== false && b.aprovada !== null) throw ruim('Aprovada deve ser sim, não ou em branco.')
+      const r = q('UPDATE assistente_teste SET aprovada = ? WHERE n = ? AND resposta IS NOT NULL').run(b.aprovada === null ? null : b.aprovada ? 1 : 0, n)
+      if (!r.changes) throw new Erro(404, 'Rode as perguntas de teste antes de aprovar.')
+      return resposta(res, 200, { ok: true })
+    }
     if (rota === '/painel/uso' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
       return resposta(res, 200, numerosDeUso())
@@ -432,6 +529,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         exportadoEm: agora(), conta: { id, email: em }, cliente: resto,
         cronograma: q('SELECT perfil, feitos, inicio, atualizado_em FROM cronogramas WHERE usuario_id = ?').get(u.id) ?? null,
         diario: q('SELECT dia, frizz, brilho, maciez, atualizado_em FROM diario WHERE usuario_id = ? ORDER BY dia').all(u.id),
+        assistente: q('SELECT pergunta, resposta, criado_em FROM assistente WHERE usuario_id = ? ORDER BY criado_em').all(u.id),
       })
     }
     if (rota === '/conta' && m === 'DELETE') {

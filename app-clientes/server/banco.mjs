@@ -115,6 +115,28 @@ CREATE TABLE IF NOT EXISTS pesquisas (
   criado_em TEXT NOT NULL,
   PRIMARY KEY (usuario_id, semana)
 );
+-- perguntas à assistente e as respostas (a equipe revê sem nome nem e-mail; apagadas depois de 90 dias)
+CREATE TABLE IF NOT EXISTS assistente (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  pergunta TEXT NOT NULL,
+  resposta TEXT NOT NULL,
+  encaminhar TEXT NOT NULL,
+  origem TEXT NOT NULL,
+  util INTEGER,
+  criado_em TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS assistente_usuario_criado ON assistente (usuario_id, criado_em);
+-- as 30 perguntas de teste que a Tássia aprova antes de liberar a assistente para as clientes
+CREATE TABLE IF NOT EXISTS assistente_teste (
+  n INTEGER PRIMARY KEY,
+  pergunta TEXT NOT NULL,
+  resposta TEXT,
+  encaminhar TEXT,
+  origem TEXT,
+  aprovada INTEGER,
+  rodado_em TEXT
+);
 -- quem usou o app em cada dia, por um código (hash da conta), apagado depois de 90 dias
 CREATE TABLE IF NOT EXISTS uso_ativos (
   dia TEXT NOT NULL,

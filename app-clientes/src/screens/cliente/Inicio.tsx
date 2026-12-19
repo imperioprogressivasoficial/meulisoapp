@@ -11,6 +11,7 @@ import { Atalho, Botao, Cartao, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
+import { useAssistente } from '../../data/assistente'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -134,6 +135,21 @@ function PesquisaPendente({ cliente }: { cliente: Cliente }) {
   )
 }
 
+function ConviteAssistente() {
+  const estado = useAssistente()
+  if (!estado?.disponivel) return null
+  return (
+    <Cartao className="as-convite" onClick={() => navegar('/assistente')}>
+      <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}>
+        <Sparkles size={22} className="ouro" aria-hidden />
+        <strong>Tire uma dúvida sobre o seu cabelo</strong>
+      </span>
+      <span className="suave">Respostas curtas, com o conteúdo do Meu Liso.</span>
+      <span className="pq-convite__acao">Perguntar <ChevronRight size={16} aria-hidden /></span>
+    </Cartao>
+  )
+}
+
 export function Inicio({ cliente }: { cliente: Cliente }) {
   useCronograma(cliente.id)
   const r = resumoHoje(cliente)
@@ -164,6 +180,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
         <CronogramaHoje cliente={cliente} />
         <DiarioHoje cliente={cliente} />
         <PesquisaPendente cliente={cliente} />
+        <ConviteAssistente />
         <DicaDoPerfil cliente={cliente} />
 
         {q && (
