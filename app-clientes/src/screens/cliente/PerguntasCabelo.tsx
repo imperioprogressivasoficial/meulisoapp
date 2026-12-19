@@ -5,7 +5,7 @@
 import { DicaCientifica } from './BaseCientifica'
 import { dicaLavagem } from '../../conhecimento/regras'
 import { useState } from 'react'
-import { Bell, Check, User } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
 import { Botao, Campo } from '../../ds/componentes'
 import { toast } from '../../ds/extras'
 import { IlAgendar, IlCabelo, IlCronograma, IlDiagnostico, IlHidratacao, IlNutricao, IlPrancha, IlRaiz, IlReconstrucao, type Icone } from '../../ds/ilustras'
@@ -87,7 +87,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       return (
         <form className="ob-form" onSubmit={(e) => { e.preventDefault(); if (r.apelido?.trim()) avancar() }}>
           <Pergunta titulo="Como podemos te chamar?" texto="Seu primeiro nome ou apelido. É assim que o app vai falar com você." />
-          <Campo icone={User} placeholder="Seu nome" value={r.apelido ?? ''} onChange={(e) => mudar({ apelido: e.target.value.slice(0, 40) })} autoComplete="given-name" aria-label="Como podemos te chamar" autoFocus />
+          <Campo placeholder="Seu nome" value={r.apelido ?? ''} onChange={(e) => mudar({ apelido: e.target.value.slice(0, 40) })} autoComplete="given-name" aria-label="Como podemos te chamar" autoFocus />
           <div className="ob-rodape"><Botao type="submit" disabled={!r.apelido?.trim()}>{rotuloAvancar}</Botao></div>
         </form>
       )

@@ -47,7 +47,7 @@ a { color: inherit; }
 .ds-destaque--esq { align-items: flex-start; text-align: left; }
 .ds-destaque__linha { font-size: var(--t-lg); font-weight: 500; color: var(--texto-suave); letter-spacing: -.01em; }
 .ds-destaque__palavra { font-family: var(--fonte-marca); font-weight: 600; font-size: var(--t-3xl); line-height: 1.1; letter-spacing: -.035em; color: var(--texto); background: none; padding: 0; border-radius: 0; }
-.ds-destaque__marcador { padding: 0 .08em; background: linear-gradient(180deg, transparent 66%, var(--ml-dourado-claro) 66%, var(--ml-dourado-claro) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ds-destaque__marcador { color: inherit; }
 
 /* ---------- Botões ---------- */
 .ds-botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); border-radius: var(--r-pill); font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; transition: transform var(--dur-rapida) var(--curva), filter var(--dur-rapida), box-shadow var(--dur-media); }
@@ -82,7 +82,7 @@ a { color: inherit; }
 
 /* ---------- Cabeçalho ---------- */
 .ds-cabecalho { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 52px; padding: calc(env(safe-area-inset-top) + 6px) var(--e-3) 6px; position: sticky; top: 0; z-index: 5; }
-.ds-cabecalho--claro, .ds-cabecalho--escuro { background: var(--veu-claro); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--texto); border-bottom: 0; }
+.ds-cabecalho--claro, .ds-cabecalho--escuro { background: var(--fundo); color: var(--texto); border-bottom: 1px solid var(--borda); }
 .ds-cabecalho__titulo { text-align: center; font-size: var(--t-base); font-weight: 600; letter-spacing: -.01em; }
 .ds-cabecalho__lado--dir { display: flex; justify-content: flex-end; }
 .ds-icone-botao { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pill); color: var(--texto); background: var(--branco); box-shadow: inset 0 0 0 1px var(--borda), var(--sombra-1); }

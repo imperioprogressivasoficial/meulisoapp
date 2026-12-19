@@ -4,7 +4,7 @@
  * Android com um toque, iPhone em 3 passos e, no computador, um QR code para abrir no celular.
  */
 import { MotionConfig } from 'motion/react'
-import { Download, MoreVertical, Share, Smartphone, SquarePlus, Sparkles } from 'lucide-react'
+import { Download, MoreVertical, Share, Smartphone, SquarePlus } from 'lucide-react'
 import { Botao, MarcaMeuLiso } from '../../ds/componentes'
 import { QR, toast } from '../../ds/extras'
 import { instalarAgora, useInstalacao } from '../../lib/instalar'
@@ -42,7 +42,7 @@ export function Baixar() {
               {modo === 'instalado' && (
                 <div className="baixar__caixa">
                   <strong>Você já está usando o app.</strong>
-                  <Botao bloco={false} icone={Sparkles} onClick={() => navegar('/')}>Abrir o Meu Liso</Botao>
+                  <Botao bloco={false} onClick={() => navegar('/')}>Abrir o Meu Liso</Botao>
                 </div>
               )}
               {modo === 'nativo' && (
@@ -112,7 +112,7 @@ export function Baixar() {
             </div>
             <div className="vd-centro">
               <p className="suave">Prefere não instalar agora?</p>
-              <Botao bloco={false} variante="contorno" icone={Sparkles} onClick={() => navegar('/')}>Usar no navegador</Botao>
+              <Botao bloco={false} variante="contorno" onClick={() => navegar('/')}>Usar no navegador</Botao>
             </div>
           </div>
         </section>

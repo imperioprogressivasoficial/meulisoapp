@@ -2,8 +2,8 @@
  * Ícones do Meu Liso (desenhados para o app, não são de biblioteca).
  * Estilo v7 "Fio": traço único e fino em marrom suave, um detalhe em dourado
  * champagne, sobre um círculo nude bem discreto. Viewbox 48×48.
- * Sem rosa, sem lilás, sem bolhas. Quando existe a versão 3D (champagne, gerada na
- * Higgsfield e recortada por scripts/recortar-icones.py), ela é mostrada; o traço fica de reserva.
+ * Sem rosa, sem lilás, sem bolhas. As versões 3D (geradas por IA) ficaram de fora porque davam
+ * cara de app feito por IA; os arquivos continuam em public/img/icones, mas o app usa só o traço.
  * Os ícones de abas são de traço (24×24, currentColor); a aba ativa fica em champagne via CSS.
  */
 import { useState, type ComponentType, type ReactNode } from 'react'
@@ -17,6 +17,7 @@ const ACENTO = 'var(--ml-dourado, #C6A56A)'
 const CIRCULO = 'var(--ml-nude, #F3EEE5)'
 
 /* ícone 3D de cada ilustração (public/img/icones/<arquivo>.webp) */
+const USAR_3D = false
 const ARQUIVO_3D: Record<string, string> = {
   IlCronograma: 'cronograma', IlHidratacao: 'hidratacao', IlNutricao: 'nutricao', IlReconstrucao: 'reconstrucao',
   IlDiagnostico: 'diagnostico', IlCabelo: 'cabelo', IlGaleria: 'galeria', IlSino: 'sino', IlPrancha: 'prancha',
@@ -25,7 +26,7 @@ const ARQUIVO_3D: Record<string, string> = {
 }
 
 function ilustra(nome: string, desenho: ReactNode): Icone {
-  const arquivo = ARQUIVO_3D[nome]
+  const arquivo = USAR_3D ? ARQUIVO_3D[nome] : undefined
   const C = ({ size = 48, className }: IconeProps) => {
     const [falhou, setFalhou] = useState(false)
     if (arquivo && !falhou)

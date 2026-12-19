@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ScanFace, Sparkles, UserPlus } from 'lucide-react'
+import { Check, ScanFace, UserPlus } from 'lucide-react'
 import type { Cliente, Diagnostico as Diag } from '../../types'
 import { Botao, Cabecalho, Cartao, Etiqueta, Opcao, Progresso, TituloSecao } from '../../ds/componentes'
 import { EntradaFoto, FotoSalva, Hero } from '../../ds/extras'
@@ -87,12 +87,12 @@ export function Diagnostico({ cliente }: { cliente?: Cliente }) {
             <span className="rotulo">Sua rotina recomendada</span>
             <strong style={{ fontSize: 'var(--t-lg)' }}>Foco em {e.nome.toLowerCase()}</strong>
             <ul className="lista-artigo">{resultado.rotina.map((t) => <li key={t}>{t}</li>)}</ul>
-            {resultado.observacoes.map((o) => <span key={o} className="linha" style={{ justifyContent: 'flex-start', gap: 8 }}><Sparkles size={14} /> {o}</span>)}
+            {resultado.observacoes.map((o) => <span key={o} className="linha" style={{ justifyContent: 'flex-start', gap: 8 }}><Check size={14} className="ouro" aria-hidden /> {o}</span>)}
           </Cartao>
           <p className="fraco">Orientação de cuidados com base nas suas respostas, não um diagnóstico médico. Queda forte, coceira ou feridas no couro cabeludo pedem um dermatologista.</p>
           {cliente ? (
             <>
-              <Botao icone={Sparkles} onClick={() => navegar('/cuidados')}>Ver meu cronograma</Botao>
+              <Botao onClick={() => navegar('/cuidados')}>Ver meu cronograma</Botao>
               <Botao variante="contorno" onClick={() => navegar(`/cuidados/${resultado.foco}`)}>Como fazer a {e.nome.toLowerCase()}</Botao>
             </>
           ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SendHorizontal, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { MessageCircleQuestion, SendHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { AreaTexto, Botao, Cabecalho, Cartao } from '../../ds/componentes'
 import { Alerta } from '../../ds/extras'
@@ -53,7 +53,7 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
       <div className="tela as-tela">
         {trocas.length === 0 && (
           <div className="as-topo">
-            <span className="as-selo" aria-hidden><Sparkles size={22} /></span>
+            <span className="as-selo" aria-hidden><MessageCircleQuestion size={22} /></span>
             <h1>Pergunte sobre o seu cabelo</h1>
             <p className="suave">Respondo em poucas linhas, com o conteúdo do Meu Liso. Não substituo a avaliação de um profissional.</p>
             <div className="as-sugestoes" aria-label="Sugestões de pergunta">

@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { BookOpen } from 'lucide-react'
 import type { Cliente } from '../../types'
-import { Botao, Cabecalho, Cartao, Etiqueta, Folha, TituloDestaque } from '../../ds/componentes'
+import { Botao, Cabecalho, Cartao, Folha, TituloDestaque } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { AUTORA_DICAS, DICAS } from '../../data/dicas'
 import { voltar } from '../../lib/rotas'
@@ -26,11 +25,9 @@ export function Dicas({ cliente }: { cliente: Cliente }) {
             <Cartao key={d.id} className="conteudo" onClick={() => setAberta(d.id)}>
               <div className="conteudo__capa">
                 <Foto chave={d.foto} />
-                <span><BookOpen size={20} /></span>
               </div>
               <strong>{d.titulo}</strong>
-              <small className="suave">Leitura · {d.duracao}</small>
-              {!!tipo && d.para.includes(tipo) && <Etiqueta tom="ouro">Para você</Etiqueta>}
+              <small className="suave">Leitura · {d.duracao}{!!tipo && d.para.includes(tipo) && ' · indicada para o seu tipo'}</small>
             </Cartao>
           ))}
         </div>

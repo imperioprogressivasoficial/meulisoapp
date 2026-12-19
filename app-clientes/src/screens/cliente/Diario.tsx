@@ -4,9 +4,9 @@
  */
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Check, Sparkles } from 'lucide-react'
+import { Check, CheckCircle2 } from 'lucide-react'
 import type { Cliente } from '../../types'
-import { Botao, Cabecalho, Cartao, Etiqueta, TituloDestaque } from '../../ds/componentes'
+import { Botao, Cabecalho, Cartao, TituloDestaque } from '../../ds/componentes'
 import { Segmento, toast } from '../../ds/extras'
 import { festejar } from '../../ds/confete'
 import { METRICAS, insightDiario, registrarDia, ultimosDias, useDiario, type Metrica, type Nota, type RegistroDiario } from '../../data/diario'
@@ -41,7 +41,7 @@ export function Diario({ cliente }: { cliente: Cliente }) {
       <section className="dia-topo">
         <TituloDestaque linha="Diário do" destaque="cabelo" tom="pessego" />
         <p className="suave centro">Um minuto por dia para entender o que deixa seu cabelo mais bonito.</p>
-        {totalDias > 0 && <Etiqueta tom="neutro">{totalDias === 1 ? '1 dia registrado' : `${totalDias} dias registrados`}</Etiqueta>}
+        {totalDias > 0 && <p className="suave centro">{totalDias === 1 ? '1 dia registrado até agora' : `${totalDias} dias registrados até agora`}</p>}
       </section>
 
       <motion.div className="tela dia-tela" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -71,7 +71,7 @@ export function Diario({ cliente }: { cliente: Cliente }) {
 
         <Cartao className="dia-insight">
           <div className="linha" style={{ justifyContent: 'flex-start', gap: 12 }}>
-            <Sparkles size={20} className="ouro" />
+            <CheckCircle2 size={20} className="ouro" aria-hidden />
             <strong>O que o diário mostra</strong>
           </div>
           <p>{insight.texto}</p>

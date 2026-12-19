@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronLeft, Eye, EyeOff, KeyRound, Lock, Mail, MessageCircle, Phone, User } from 'lucide-react'
+import { ChevronLeft, Eye, EyeOff, MessageCircle } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
 import { Alerta, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, type Icone } from '../../ds/ilustras'
@@ -192,8 +192,8 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Que bom te ver" texto="Entre na sua conta do Meu Liso." />
-        <Campo icone={Mail} placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
-        <Campo icone={Lock} placeholder="Sua senha" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" aria-label="Senha" />
+        <Campo rotulo="E-mail" placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
+        <Campo rotulo="Senha" placeholder="Sua senha" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" aria-label="Senha" />
         <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
         <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || senha.length < 1 || enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Botao>
         <Botao type="button" variante="texto" onClick={() => irPara(ORDEM_ONBOARDING[0])}>Ainda não tenho conta</Botao>
@@ -219,7 +219,7 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Vamos criar uma nova senha" texto="Digite o e-mail da sua conta. Mandamos um link para você escolher a nova senha." />
-        <Campo icone={Mail} placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
+        <Campo rotulo="E-mail" placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
         <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || enviando}>{enviando ? 'Enviando…' : 'Enviar link'}</Botao>
       </form>
     )
@@ -235,7 +235,7 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Entre com seu WhatsApp" texto="Vamos enviar um código de 6 dígitos para confirmar que é você." />
-        <Campo icone={Phone} placeholder="(11) 99999-9999" value={tel} onChange={(e) => setTel(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="WhatsApp" autoFocus />
+        <Campo rotulo="WhatsApp" placeholder="(11) 99999-9999" value={tel} onChange={(e) => setTel(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="WhatsApp" autoFocus />
         <Botao type="submit" disabled={digitos.length < 10}>Receber código</Botao>
       </form>
     )
@@ -254,7 +254,7 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Digite o código" texto={`Enviado para ${tel}`} />
-        <Campo icone={KeyRound} placeholder="000000" value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label="Código" autoFocus style={{ letterSpacing: '.4em', fontWeight: 700 }} />
+        <Campo rotulo="Código" placeholder="000000" value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" aria-label="Código" autoFocus style={{ letterSpacing: '.4em', fontWeight: 700 }} />
         <Botao type="submit" disabled={codigo.length !== 6}>Confirmar</Botao>
         <Botao type="button" variante="texto" onClick={() => toast(`Demonstração: seu código é ${enviarCodigo(digitos)}`)}>Reenviar código</Botao>
       </form>
@@ -282,18 +282,18 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Faça seu cadastro" texto="Só o essencial para guardar o seu plano." />
-        <Campo icone={User} placeholder="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
+        <Campo rotulo="Nome completo" placeholder="Como você quer ser chamada" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
         {online && (
           <>
-            <Campo icone={Mail} placeholder="Seu melhor e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" required />
-            <Campo icone={Lock} placeholder="Crie uma senha (mínimo 8 caracteres)" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Senha" required />
+            <Campo rotulo="E-mail" placeholder="Seu melhor e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" required />
+            <Campo rotulo="Senha" placeholder="Crie uma senha (mínimo 8 caracteres)" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Senha" required />
             <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
             {senha.length > 0 && !senhaOk && <Alerta tom="aviso">A senha precisa ter pelo menos 8 caracteres.</Alerta>}
           </>
         )}
         {(online || pedirWhats) && (
           <>
-            <Campo rotulo={online ? 'Seu WhatsApp (opcional)' : 'Seu WhatsApp (para entrar na conta)'} icone={Phone} placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required={!online} />
+            <Campo rotulo={online ? 'Seu WhatsApp (opcional)' : 'Seu WhatsApp (para entrar na conta)'} placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required={!online} />
             {whats && digitosWhats.length < 10 && <Alerta tom="aviso">Digite o DDD e o número, por exemplo (11) 99999-9999.</Alerta>}
           </>
         )}

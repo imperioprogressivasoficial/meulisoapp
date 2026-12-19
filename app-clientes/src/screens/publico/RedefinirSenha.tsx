@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Lock } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { Botao, Cabecalho, Campo } from '../../ds/componentes'
 import { Alerta, toast } from '../../ds/extras'
 import { mensagemErro, redefinirSenhaNuvem } from '../../data/nuvem'
@@ -54,8 +54,8 @@ export function RedefinirSenha() {
         }}
       >
         <Pergunta titulo="Crie uma nova senha" texto="Use pelo menos 8 caracteres. Depois disso, você já entra no app." />
-        <Campo icone={Lock} placeholder="Nova senha" type={ver ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Nova senha" autoFocus />
-        <Campo icone={Lock} placeholder="Repita a nova senha" type={ver ? 'text' : 'password'} value={confirma} onChange={(e) => setConfirma(e.target.value)} autoComplete="new-password" aria-label="Repita a nova senha" />
+        <Campo rotulo="Nova senha" placeholder="Mínimo 8 caracteres" type={ver ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Nova senha" autoFocus />
+        <Campo rotulo="Repita a nova senha" type={ver ? 'text' : 'password'} value={confirma} onChange={(e) => setConfirma(e.target.value)} autoComplete="new-password" aria-label="Repita a nova senha" />
         <button type="button" className="ob-ver-senha" onClick={() => setVer((v) => !v)}>{ver ? <EyeOff size={16} /> : <Eye size={16} />} {ver ? 'Ocultar senha' : 'Mostrar senha'}</button>
         {curta && <p className="fraco">A senha precisa ter pelo menos 8 caracteres.</p>}
         {diferente && <p className="fraco">As duas senhas não estão iguais.</p>}

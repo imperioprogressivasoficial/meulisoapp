@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, Check, Clock, Pencil, RotateCcw, Sparkles } from 'lucide-react'
+import { Bell, Check, Clock, Pencil, RotateCcw } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
 import { festejar } from '../../ds/confete'
@@ -82,7 +82,7 @@ function Configurar({ cliente }: { cliente: Cliente }) {
           <span><small>Lavagens por semana</small><strong>{doCadastro.lavagens}x</strong></span>
         </div>
         {avisoQuimica}
-        <Botao icone={Sparkles} onClick={() => criar(doCadastro.estado, doCadastro.lavagens, doCadastro.lembretes)}>Criar com as respostas do seu cadastro</Botao>
+        <Botao onClick={() => criar(doCadastro.estado, doCadastro.lavagens, doCadastro.lembretes)}>Criar com as respostas do seu cadastro</Botao>
         <Botao variante="texto" icone={Pencil} onClick={() => setEditar(true)}>Ajustar as respostas</Botao>
       </Cartao>
     )
@@ -167,7 +167,6 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
           <TituloSecao>Feito para o seu cabelo</TituloSecao>
           {ajustes.map((a) => (
             <div key={a.id} className="cuid-ajuste">
-              <Sparkles size={16} className="ouro" aria-hidden />
               <p><strong>{a.titulo}.</strong> {a.texto}</p>
             </div>
           ))}

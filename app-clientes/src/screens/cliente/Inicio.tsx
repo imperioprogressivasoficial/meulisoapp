@@ -1,4 +1,4 @@
-import { Bell, CheckCircle2, ChevronRight, MessageSquareHeart, Sparkles } from 'lucide-react'
+import { Bell, BookOpen, CheckCircle2, ChevronRight, MessageCircleQuestion, MessageSquareHeart } from 'lucide-react'
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
 } from '../../ds/ilustras'
@@ -141,7 +141,7 @@ function ConviteAssistente() {
   return (
     <Cartao className="as-convite" onClick={() => navegar('/assistente')}>
       <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}>
-        <Sparkles size={22} className="ouro" aria-hidden />
+        <MessageCircleQuestion size={22} className="ouro" aria-hidden />
         <strong>Tire uma dúvida sobre o seu cabelo</strong>
       </span>
       <span className="suave">Respostas curtas, com o conteúdo do Meu Liso.</span>
@@ -169,7 +169,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           <span className="hoje__linha">{!r ? 'Seu cabelo' : deHoje ? (deHoje.feita ? 'Hoje você já fez' : 'Hoje é dia de') : 'Hoje'}</span>
           <span className="hoje__grande">{!r ? 'do seu jeito' : deHoje ? ETAPA[deHoje.etapa].nome.toLowerCase() : 'dia de pausa'}</span>
           {r && !deHoje && r.proxima && <span className="suave">Próxima: {ETAPA[r.proxima.etapa].nome.toLowerCase()}, {formatarData(r.proxima.data, { weekday: 'long', day: '2-digit', month: 'short' })}</span>}
-          <Botao tamanho="sm" bloco={false} icone={Sparkles} onClick={() => navegar(!r ? '/cuidados' : deHoje ? `/cuidados/${deHoje.etapa}` : '/cuidados')}>
+          <Botao tamanho="sm" bloco={false} icone={BookOpen} onClick={() => navegar(!r ? '/cuidados' : deHoje ? `/cuidados/${deHoje.etapa}` : '/cuidados')}>
             {!r ? 'Montar meu cronograma' : deHoje ? 'Ver o passo a passo' : 'Ver meu cronograma'}
           </Botao>
         </div>

@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { Check, ChevronDown, Download, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
+import { Check, ChevronDown, Download, ShieldCheck, Smartphone } from 'lucide-react'
 import { Botao, MarcaMeuLiso, TituloDestaque } from '../../ds/componentes'
 import { Foto, toast } from '../../ds/extras'
 import { IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao, IlSino, type Icone } from '../../ds/ilustras'
@@ -175,13 +175,12 @@ export function Vendas() {
         <section className="vd-hero">
           <div className="vd-container vd-hero__grade">
             <Revela className="vd-hero__texto">
-              <span className="vd-rotulo">Tecnologia para o cuidado do cabelo</span>
               <h1 className="vd-titulo">Seu cabelo, <span className="vd-marcador">do seu jeito</span>.</h1>
               <p className="vd-hero__sub">Cronograma capilar, diário e evolução em um só app, para cabelo liso, ondulado, cacheado ou crespo.</p>
               <SelosLojas />
               <div className="vd-hero__acoes">
                 <Botao bloco={false} icone={Download} onClick={() => navegar('/baixar')}>Baixar o app</Botao>
-                <Botao bloco={false} variante="contorno" icone={Sparkles} onClick={comecar}>Usar no navegador</Botao>
+                <Botao bloco={false} variante="contorno" onClick={comecar}>Usar no navegador</Botao>
                 <Botao bloco={false} variante="contorno" onClick={() => navegar('/diagnostico')}>Fazer o diagnóstico</Botao>
               </div>
               <ul className="vd-hero__selos">
@@ -329,7 +328,7 @@ export function Vendas() {
                 <TituloDestaque linha="Comece hoje o" destaque="seu cronograma" esquerda />
                 <p>Leva dois minutos: responda algumas perguntas sobre o seu cabelo e o plano das próximas 4 semanas fica pronto.</p>
                 <SelosLojas claro />
-                <Botao bloco={false} icone={Sparkles} onClick={comecar}>Usar agora no navegador</Botao>
+                <Botao bloco={false} onClick={comecar}>Usar agora no navegador</Botao>
               </div>
               <div className="vd-final__visual"><Celular n="plano" alt="Tela Seu plano do app Meu Liso" /></div>
             </Revela>

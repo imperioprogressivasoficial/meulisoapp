@@ -1,4 +1,4 @@
-import { BarChart3, Bell, MessageSquareHeart, CircleHelp, LogOut, RotateCcw, Settings, User } from 'lucide-react'
+import { BarChart3, Bell, MessageSquareHeart, CircleHelp, LogOut, RotateCcw, Settings } from 'lucide-react'
 import { IlCabelo, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao } from '../../ds/ilustras'
 import type { Cliente } from '../../types'
 import { Avatar, Botao, Cabecalho, Campo, CampoAniversario, Cartao, ItemLista } from '../../ds/componentes'
@@ -25,7 +25,7 @@ export function Perfil({ cliente }: { cliente: Cliente }) {
         </div>
 
         <Cartao>
-          <Campo rotulo="Nome" icone={User} defaultValue={cliente.nome} onBlur={(e) => { const v = e.target.value.trim(); if (v.length >= 2 && v !== cliente.nome) atualizarCliente(cliente.id, { nome: v }) }} />
+          <Campo rotulo="Nome" defaultValue={cliente.nome} onBlur={(e) => { const v = e.target.value.trim(); if (v.length >= 2 && v !== cliente.nome) atualizarCliente(cliente.id, { nome: v }) }} />
           <CampoAniversario valor={cliente.aniversario} onTrocar={(v) => { if (v) atualizarCliente(cliente.id, { aniversario: v }) }} />
         </Cartao>
 

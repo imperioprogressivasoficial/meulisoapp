@@ -192,7 +192,7 @@
 .status-cabelo__foto { overflow: hidden; }
 .conteudo__capa { position: relative; overflow: hidden; }
 .conteudo__capa > img { position: absolute; inset: 0; }
-.conteudo__capa > span { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--veu-claro); color: var(--acento-texto); backdrop-filter: blur(4px); }
+.conteudo__capa > span { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--fundo); color: var(--acento-texto); }
 
 .aceite { display: flex; gap: var(--e-3); align-items: flex-start; font-size: var(--t-sm); color: var(--texto-suave); line-height: 1.45; cursor: pointer; }
 .aceite input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--ouro-600); flex-shrink: 0; }

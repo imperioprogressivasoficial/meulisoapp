@@ -9,7 +9,7 @@
 .intro__icone { height: min(44vh, 360px); border-radius: var(--r-xl); background: var(--ml-nude); display: grid; place-items: center; }
 .intro__icone--duplo { display: flex; align-items: center; justify-content: center; gap: var(--e-2); }
 .intro__titulo { font-family: var(--fonte-marca); font-size: clamp(28px, 8vw, 34px); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; color: var(--texto); margin: 0; text-wrap: balance; }
-.intro__titulo em { font-style: normal; color: var(--acento-texto); }
+.intro__titulo em { font-style: normal; color: inherit; }
 .intro__texto { margin: 0; color: var(--texto-suave); font-size: var(--t-base); line-height: 1.5; }
 .intro__base { display: flex; flex-direction: column; gap: var(--e-2); padding-top: var(--e-4); }
 .intro__pontos { display: flex; justify-content: center; gap: 6px; padding-bottom: var(--e-2); }

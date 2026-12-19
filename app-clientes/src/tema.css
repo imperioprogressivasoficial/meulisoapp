@@ -70,7 +70,7 @@
 :root[data-tema='escuro'] .ds-abas { box-shadow: none; }
 
 /* ---------- barra de abas e cabeçalho ---------- */
-.ds-abas { box-shadow: none; background: var(--veu-claro); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.ds-abas { box-shadow: none; background: var(--fundo); }
 .ds-abas button { font-weight: 500; }
 .ds-abas button.ativa { font-weight: 600; }
 .ds-cabecalho__titulo { font-weight: 600; }
@@ -79,7 +79,7 @@
 /* ---------- títulos: grandes, à esquerda, sem marca-texto ---------- */
 .ds-destaque { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; text-align: left; column-gap: .26em; row-gap: 0; }
 .ds-destaque__linha, .ds-destaque__palavra { font-family: var(--fonte-marca); font-size: var(--t-2xl); font-weight: 700; line-height: 1.12; letter-spacing: -.03em; color: var(--texto); }
-.ds-destaque__marcador { background: none; padding: 0; color: var(--acento-texto); }
+.ds-destaque__marcador { background: none; padding: 0; color: inherit; }
 .ds-script { font-weight: 600; }
 
 /* ---------- faixas de topo: sem degradê, sem centralizar ---------- */
