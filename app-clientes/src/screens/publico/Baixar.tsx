@@ -5,11 +5,11 @@
  */
 import { MotionConfig } from 'motion/react'
 import { Download, MoreVertical, Share, Smartphone, SquarePlus } from 'lucide-react'
-import { Botao, MarcaMeuLiso } from '../../ds/componentes'
+import { Botao } from '../../ds/componentes'
 import { QR, toast } from '../../ds/extras'
 import { instalarAgora, useInstalacao } from '../../lib/instalar'
 import { navegar } from '../../lib/rotas'
-import { Celular, SelosLojas } from './Vendas'
+import { Celular, NavSite, SelosLojas } from './Vendas'
 import './baixar.css'
 
 const noCelular = () => /android|mobile/i.test(navigator.userAgent)
@@ -25,12 +25,7 @@ export function Baixar() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="vendas baixar">
-        <header className="vd-topo">
-          <div className="vd-container vd-topo__linha">
-            <button className="baixar__marca" onClick={() => navegar('/conheca')} aria-label="Conheça o Meu Liso"><MarcaMeuLiso tamanho="sm" horizontal /></button>
-            <Botao tamanho="sm" bloco={false} variante="contorno" onClick={() => navegar('/')}>Entrar</Botao>
-          </div>
-        </header>
+        <NavSite links={[{ rotulo: 'Conheça o app', acao: () => navegar('/conheca') }]} />
 
         <section className="vd-hero">
           <div className="vd-container vd-hero__grade">
@@ -74,7 +69,7 @@ export function Baixar() {
               )}
 
               <SelosLojas />
-              <p className="baixar__nota">Na App Store e no Google Play em breve. Hoje a instalação é pelo navegador, e é a mesma versão do app.</p>
+              <p className="baixar__nota">Na App Store e no Google Play em breve. Até lá, instale por aqui: é a mesma versão do app.</p>
             </div>
             <div className="vd-hero__visual">
               <span className="vd-hero__brilho" aria-hidden />
@@ -109,10 +104,6 @@ export function Baixar() {
                   <li><SquarePlus size={18} /> <span>Confirme. O app abre numa janela só dele.</span></li>
                 </ol>
               </article>
-            </div>
-            <div className="vd-centro">
-              <p className="suave">Prefere não instalar agora?</p>
-              <Botao bloco={false} variante="contorno" onClick={() => navegar('/')}>Usar no navegador</Botao>
             </div>
           </div>
         </section>

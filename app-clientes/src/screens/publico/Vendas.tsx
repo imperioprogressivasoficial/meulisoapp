@@ -1,28 +1,20 @@
 /**
- * Página pública do app (/conheca, também #conheca): apresentação profissional do Meu Liso.
- * Telas reais do app em molduras de celular, selos das lojas (o app ainda não está nas lojas:
- * os selos dizem "Em breve" e levam para usar no navegador) e nada de preço ou salão.
+ * Página de vendas do app (/conheca): segue a estrutura das páginas de app de saúde
+ * (topo com nota e selos das lojas, celular com cartões flutuando, recursos um a um com a tela
+ * real, "por que", dúvidas e rodapé), nas cores do Meu Liso. A barra do topo segue o padrão
+ * limpo de site de produto: marca à esquerda, links e dois botões à direita; no celular,
+ * menu de tela inteira. Sem "usar no navegador" e sem atalho para o diagnóstico.
  */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { Check, ChevronDown, Download, ShieldCheck, Smartphone } from 'lucide-react'
-import { Botao, MarcaMeuLiso, TituloDestaque } from '../../ds/componentes'
-import { Foto, toast } from '../../ds/extras'
-import { IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao, IlSino, type Icone } from '../../ds/ilustras'
-import { TIPOS } from '../../data/perfilCabelo'
+import { CalendarCheck2, ChevronDown, ChevronRight, HeartHandshake, LockKeyhole, X } from 'lucide-react'
+import { MarcaMeuLiso, SimboloMeuLiso } from '../../ds/componentes'
+import { toast } from '../../ds/extras'
 import { navegar } from '../../lib/rotas'
 import './vendas.css'
+import './vendas-flo.css'
 
 const tela = (n: string) => `${import.meta.env.BASE_URL}img/telas/${n}.webp`
-
-/* ---------- animação de entrada ---------- */
-function Revela({ children, atraso = 0, className }: { children: ReactNode; atraso?: number; className?: string }) {
-  return (
-    <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay: atraso, ease: [0.2, 0.8, 0.2, 1] }}>
-      {children}
-    </motion.div>
-  )
-}
 
 /* ---------- celular com uma tela real do app ---------- */
 export function Celular({ n, alt, className }: { n: string; alt: string; className?: string }) {
@@ -52,7 +44,7 @@ function LogoPlay() {
     </svg>
   )
 }
-const avisarLoja = (loja: string) => toast(`O Meu Liso chega em breve na ${loja}. Enquanto isso, use agora mesmo pelo navegador do celular.`)
+const avisarLoja = (loja: string) => toast(`O Meu Liso chega em breve na ${loja}. Toque em Baixar o app para instalar agora.`)
 export function SelosLojas({ claro }: { claro?: boolean }) {
   return (
     <div className={`vd-lojas${claro ? ' vd-lojas--claro' : ''}`}>
@@ -68,79 +60,128 @@ export function SelosLojas({ claro }: { claro?: boolean }) {
   )
 }
 
-/* ---------- conteúdo ---------- */
-const DESTAQUES: { n: string; alt: string; rotulo: string; titulo: ReactNode; texto: string; itens: string[] }[] = [
-  {
-    n: 'plano', alt: 'Tela Seu plano do app Meu Liso', rotulo: 'Personalizado',
-    titulo: <>Um plano feito <em>para o seu fio</em></>,
-    texto: 'Você responde perguntas rápidas sobre o seu cabelo e o app monta um plano só seu, com o foco certo para o seu momento.',
-    itens: ['Liso, ondulado, cacheado ou crespo', 'Considera química, calor e rotina de lavagem', 'Dá para mudar as respostas quando quiser'],
-  },
-  {
-    n: 'cronograma', alt: 'Tela do cronograma capilar', rotulo: 'Cronograma capilar',
-    titulo: <>Hidratação, nutrição e reconstrução <em>no dia certo</em></>,
-    texto: 'Quatro semanas organizadas na ordem que o seu cabelo precisa. Você marca o que fez e acompanha o progresso.',
-    itens: ['Avisa o que fazer hoje', 'Respeita a fase depois de uma química', 'Indica o tipo de produto de cada etapa'],
-  },
-  {
-    n: 'hidratacao', alt: 'Tela com o passo a passo da hidratação', rotulo: 'Passo a passo',
-    titulo: <>Cada etapa <em>explicada</em></>,
-    texto: 'Para que serve, quanto tempo deixar agir e como aplicar, em linguagem simples, para fazer em casa sem erro.',
-    itens: ['Tempo de pausa de cada etapa', 'O que evitar para não pesar o fio', 'Tudo sem precisar de marca específica'],
-  },
-  {
-    n: 'diario', alt: 'Tela do diário do cabelo', rotulo: 'Diário do cabelo',
-    titulo: <>Descubra o que <em>funciona com você</em></>,
-    texto: 'Um minuto por dia para registrar frizz, brilho e maciez. O gráfico mostra o que muda quando você muda a rotina.',
-    itens: ['Registro rápido, em três toques', 'Gráfico dos últimos 14 dias', 'Dicas a partir do seu histórico'],
-  },
-]
+/* ---------- barra do topo ---------- */
+const ease = [0.2, 0.8, 0.2, 1] as const
+const rolar = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-const RECURSOS: { icone: Icone; titulo: string; texto: string }[] = [
-  { icone: IlCronograma, titulo: 'Cronograma capilar', texto: 'Quatro semanas montadas pelas suas respostas, com lembrete no dia.' },
-  { icone: IlEstrela, titulo: 'Diário do cabelo', texto: 'Frizz, brilho e maciez num gráfico simples.' },
-  { icone: IlGaleria, titulo: 'Evolução em fotos', texto: 'Compare a primeira foto com a mais recente.' },
-  { icone: IlDiagnostico, titulo: 'Diagnóstico capilar', texto: 'Tipo de fio, porosidade provável e rotina sugerida.' },
-  { icone: IlNutricao, titulo: 'Dicas para o seu tipo', texto: 'Lavagem, finalização e cuidados para dormir.' },
-  { icone: IlSino, titulo: 'Lembretes', texto: 'Só o que importa para o seu cabelo, no dia certo.' },
-]
-
-const PASSOS = [
-  { t: 'Responda o quiz', d: 'Doze perguntas rápidas sobre o seu cabelo e a sua rotina.' },
-  { t: 'Receba o seu plano', d: 'Cronograma de 4 semanas, dicas e lembretes no seu ritmo.' },
-  { t: 'Acompanhe a evolução', d: 'Diário, fotos e ajustes conforme o cabelo responde.' },
-]
-
-const GALERIA: [string, string][] = [['quiz', 'Quiz inicial'], ['plano', 'Seu plano'], ['inicio', 'Início'], ['cronograma', 'Cronograma'], ['hidratacao', 'Passo a passo'], ['diario', 'Diário'], ['perfil-cabelo', 'Perfil do cabelo']]
-
-const FIO: Record<string, string> = {
-  liso: 'M12 4v40',
-  ondulado: 'M12 4c6 6-6 10 0 16s-6 10 0 16 0 8 0 8',
-  cacheado: 'M12 4c7 0 7 7 0 7s-7 7 0 7 7 7 0 7-7 7 0 7 7 7 0 7',
-  crespo: 'M12 4l3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5',
+type LinkNav = { rotulo: string; acao: () => void }
+function IconeMenu() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M3 6h16M3 11h16M8 16h11" />
+    </svg>
+  )
 }
 
+export function NavSite({ links = [] }: { links?: LinkNav[] }) {
+  const [aberto, setAberto] = useState(false)
+  const [rolou, setRolou] = useState(false)
+  useEffect(() => {
+    const f = () => setRolou(window.scrollY > 8)
+    f(); window.addEventListener('scroll', f, { passive: true })
+    return () => window.removeEventListener('scroll', f)
+  }, [])
+  useEffect(() => {
+    if (!aberto) return
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false) }
+    document.documentElement.style.overflow = 'hidden'
+    window.addEventListener('keydown', tecla)
+    return () => { document.documentElement.style.overflow = ''; window.removeEventListener('keydown', tecla) }
+  }, [aberto])
+  const ir = (f: () => void) => () => { setAberto(false); f() }
+  const todos: LinkNav[] = [...links, { rotulo: 'Ajuda', acao: () => navegar('/ajuda') }]
+  return (
+    <header className={`vs-nav${rolou ? ' vs-nav--rolou' : ''}`}>
+      <div className="vs-nav__linha">
+        <button className="vs-nav__marca" onClick={() => navegar('/conheca')} aria-label="Meu Liso, início"><MarcaMeuLiso tamanho="sm" horizontal /></button>
+        <nav className="vs-nav__links" aria-label="Principal">
+          {links.map((l) => <button key={l.rotulo} className="vs-nav__link" onClick={l.acao}>{l.rotulo}</button>)}
+          <button className="vs-nav__link" onClick={() => navegar('/')}>Entrar</button>
+          <button className="vs-btn vs-btn--contorno" onClick={() => navegar('/ajuda')}>Ajuda</button>
+          <button className="vs-btn vs-btn--cheio" onClick={() => navegar('/baixar')}>Baixar o app</button>
+        </nav>
+        <button className="vs-nav__menu" onClick={() => setAberto(true)} aria-label="Abrir menu" aria-expanded={aberto}><IconeMenu /></button>
+      </div>
+
+      <AnimatePresence>
+        {aberto && (
+          <motion.div className="vs-menu" role="dialog" aria-modal="true" aria-label="Menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+            <div className="vs-nav__linha">
+              <MarcaMeuLiso tamanho="sm" horizontal />
+              <button className="vs-nav__menu" onClick={() => setAberto(false)} aria-label="Fechar menu" autoFocus><X size={22} strokeWidth={1.6} /></button>
+            </div>
+            <ul className="vs-menu__lista">
+              {[...todos, { rotulo: 'Entrar', acao: () => navegar('/') }].map((l, i) => (
+                <motion.li key={l.rotulo} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i + 0.05, duration: 0.25, ease }}>
+                  <button onClick={ir(l.acao)}><span>{l.rotulo}</span><ChevronRight size={20} strokeWidth={1.5} /></button>
+                </motion.li>
+              ))}
+            </ul>
+            <div className="vs-menu__botoes">
+              <button className="vs-btn vs-btn--contorno" onClick={ir(() => navegar('/ajuda'))}>Ajuda</button>
+              <button className="vs-btn vs-btn--cheio" onClick={ir(() => navegar('/baixar'))}>Baixar o app</button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  )
+}
+
+/* ---------- animações ---------- */
+function Surge({ children, atraso = 0, className, y = 28 }: { children: ReactNode; atraso?: number; className?: string; y?: number }) {
+  return (
+    <motion.div className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, delay: atraso, ease }}>
+      {children}
+    </motion.div>
+  )
+}
+
+/** Cartão que flutua em volta do celular do topo. */
+function Flutua({ children, className, atraso, amplitude = 8 }: { children: ReactNode; className: string; atraso: number; amplitude?: number }) {
+  return (
+    <motion.div className={`vf-flutua ${className}`} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: atraso, duration: 0.6, ease }}>
+      <motion.div animate={{ y: [0, -amplitude, 0] }} transition={{ duration: 5 + atraso, repeat: Infinity, ease: 'easeInOut' }}>{children}</motion.div>
+    </motion.div>
+  )
+}
+
+/* ---------- conteúdo ---------- */
+const RECURSOS: { n: string; alt: string; titulo: string; texto: string }[] = [
+  { n: 'inicio', alt: 'Tela Início do Meu Liso com o cuidado do dia', titulo: 'Saiba o que fazer hoje', texto: 'O Início mostra o cuidado do dia, quanto falta para o próximo e o que vale para o seu tipo de cabelo. Abriu, já sabe.' },
+  { n: 'cronograma', alt: 'Tela do cronograma capilar', titulo: 'Siga o seu cronograma capilar', texto: 'Hidratação, nutrição e reconstrução organizadas em 4 semanas, na ordem que o seu fio precisa. Você marca o que fez e vê o ciclo andar.' },
+  { n: 'hidratacao', alt: 'Tela com o passo a passo da hidratação', titulo: 'Faça cada etapa do jeito certo', texto: 'Para que serve, quanto tempo deixar agir e como aplicar, em linguagem simples, para fazer em casa sem erro.' },
+  { n: 'diario', alt: 'Tela do diário do cabelo', titulo: 'Descubra o que funciona com você', texto: 'Um minuto por dia para registrar frizz, brilho e maciez. Com o tempo, o gráfico mostra o que muda quando você muda a rotina.' },
+  { n: 'plano', alt: 'Tela Seu plano está pronto', titulo: 'Um plano que é só seu', texto: 'Liso, ondulado, cacheado ou crespo, com química ou sem: você responde perguntas rápidas e o app monta o plano a partir disso.' },
+]
+
+const PORQUE: { icone: typeof CalendarCheck2; titulo: string; link?: string; acao?: () => void }[] = [
+  { icone: CalendarCheck2, titulo: 'Cada cuidado no dia certo', link: 'Veja como funciona', acao: () => rolar('recursos') },
+  { icone: LockKeyhole, titulo: 'Seus dados ficam só com você', link: 'Nossa política de privacidade', acao: () => navegar('/privacidade') },
+  { icone: HeartHandshake, titulo: 'Feito por quem cuida de cabelo de verdade', link: 'Fale com a nossa equipe', acao: () => navegar('/ajuda') },
+]
+
+const TIPOS_FAIXA = ['Liso', 'Ondulado', 'Cacheado', 'Crespo', 'Com química', 'Sem química', 'Fio fino', 'Fio grosso']
+
 const PERGUNTAS: { p: string; r: string }[] = [
-  { p: 'O app é grátis?', r: 'Sim. O Meu Liso é gratuito para usar.' },
-  { p: 'Quando chega na App Store e no Google Play?', r: 'Em breve. Enquanto isso, você já pode usar o Meu Liso pelo navegador do celular e adicionar à tela inicial, como um app.' },
-  { p: 'Serve para cabelo cacheado e crespo?', r: 'Sim. O app é para todos os tipos de cabelo: liso, ondulado, cacheado e crespo. O cronograma, as dicas e o diagnóstico mudam conforme as suas respostas.' },
-  { p: 'Preciso comprar algum produto específico?', r: 'Não. O app sugere tipos de produto para cada etapa (por exemplo, "máscara de hidratação"), sem marca. Você usa os que já tem ou os que preferir.' },
-  { p: 'O diagnóstico substitui um profissional?', r: 'Não. É uma orientação de cuidados em casa. Queda forte, coceira ou feridas no couro cabeludo pedem um dermatologista.' },
-  { p: 'Meus dados ficam seguros?', r: 'Sim. Usamos seus dados só para personalizar o app, nunca vendemos e você pode baixar ou apagar tudo pelo próprio app.' },
+  { p: 'O Meu Liso é grátis?', r: 'Sim. O app é gratuito.' },
+  { p: 'Como eu baixo o app?', r: 'Toque em Baixar o app. Em segundos ele fica na tela inicial do seu celular, como qualquer outro app. Na App Store e no Google Play, chega em breve.' },
+  { p: 'Serve para cabelo cacheado e crespo?', r: 'Sim. O Meu Liso é para todos os tipos de cabelo: liso, ondulado, cacheado e crespo. O cronograma e as dicas mudam conforme as suas respostas.' },
+  { p: 'Preciso comprar algum produto específico?', r: 'Não. O app indica o tipo de produto de cada etapa, por exemplo "máscara de hidratação", sem marca. Você usa os que já tem.' },
+  { p: 'Substitui um profissional?', r: 'Não. São orientações de cuidado em casa. Queda forte, coceira ou feridas no couro cabeludo pedem um dermatologista.' },
+  { p: 'Meus dados ficam seguros?', r: 'Sim. Usamos seus dados só para personalizar o app, nunca vendemos, e você pode baixar ou apagar tudo pelo próprio app.' },
 ]
 
 function Pergunta({ p, r, aberta, onTrocar, id }: { p: string; r: string; aberta: boolean; onTrocar: () => void; id: string }) {
   return (
-    <div className={`vd-faq__item${aberta ? ' vd-faq__item--aberta' : ''}`}>
-      <button className="vd-faq__pergunta" aria-expanded={aberta} aria-controls={id} onClick={onTrocar}>
+    <div className="vf-faq__item">
+      <button className="vf-faq__pergunta" aria-expanded={aberta} aria-controls={id} onClick={onTrocar}>
         <span>{p}</span>
-        <motion.span className="vd-faq__seta" animate={{ rotate: aberta ? 180 : 0 }} transition={{ duration: 0.25 }}>
-          <ChevronDown size={20} strokeWidth={2} />
-        </motion.span>
+        <motion.span className="vf-faq__seta" animate={{ rotate: aberta ? 180 : 0 }} transition={{ duration: 0.25 }}><ChevronDown size={20} /></motion.span>
       </button>
       <AnimatePresence initial={false}>
         {aberta && (
-          <motion.div id={id} className="vd-faq__resposta" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+          <motion.div id={id} className="vf-faq__resposta" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }}>
             <p>{r}</p>
           </motion.div>
         )}
@@ -149,203 +190,163 @@ function Pergunta({ p, r, aberta, onTrocar, id }: { p: string; r: string; aberta
   )
 }
 
-const rolar = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+function GrupoRodape({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <div className={`vf-rodape__grupo${aberto ? ' aberto' : ''}`}>
+      <button className="vf-rodape__titulo" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{titulo}<ChevronDown size={18} /></button>
+      <div className="vf-rodape__links">{children}</div>
+    </div>
+  )
+}
 
 export function Vendas() {
-  const [aberta, setAberta] = useState<number | null>(0)
-  const comecar = () => navegar('/')
+  const [aberta, setAberta] = useState<number | null>(null)
   return (
     <MotionConfig reducedMotion="user">
-      <div className="vendas">
-        <header className="vd-topo">
-          <div className="vd-container vd-topo__linha">
-            <MarcaMeuLiso tamanho="sm" horizontal />
-            <nav className="vd-topo__nav" aria-label="Seções">
-              <button onClick={() => rolar('recursos')}>Recursos</button>
-              <button onClick={() => rolar('telas')}>Telas</button>
-              <button onClick={() => rolar('como-funciona')}>Como funciona</button>
-              <button onClick={() => rolar('duvidas')}>Dúvidas</button>
-              <button onClick={() => navegar('/baixar')}>Baixar</button>
-            </nav>
-            <Botao tamanho="sm" bloco={false} onClick={() => navegar('/baixar')}>Baixar o app</Botao>
-          </div>
-        </header>
+      <div className="vendas vf">
+        <NavSite links={[{ rotulo: 'Recursos', acao: () => rolar('recursos') }, { rotulo: 'Por que o Meu Liso', acao: () => rolar('porque') }, { rotulo: 'Dúvidas', acao: () => rolar('duvidas') }]} />
 
-        {/* ---------- hero ---------- */}
-        <section className="vd-hero">
-          <div className="vd-container vd-hero__grade">
-            <Revela className="vd-hero__texto">
-              <h1 className="vd-titulo">Seu cabelo, <span className="vd-marcador">do seu jeito</span>.</h1>
-              <p className="vd-hero__sub">Cronograma capilar, diário e evolução em um só app, para cabelo liso, ondulado, cacheado ou crespo.</p>
-              <SelosLojas />
-              <div className="vd-hero__acoes">
-                <Botao bloco={false} icone={Download} onClick={() => navegar('/baixar')}>Baixar o app</Botao>
-                <Botao bloco={false} variante="contorno" onClick={comecar}>Usar no navegador</Botao>
-                <Botao bloco={false} variante="contorno" onClick={() => navegar('/diagnostico')}>Fazer o diagnóstico</Botao>
-              </div>
-              <ul className="vd-hero__selos">
-                <li><Smartphone size={16} /> Grátis</li>
-                <li><ShieldCheck size={16} /> Seus dados só com você</li>
-                <li><Check size={16} /> Para todo tipo de cabelo</li>
-              </ul>
-            </Revela>
-            <Revela className="vd-hero__visual" atraso={0.12}>
-              <span className="vd-hero__brilho" aria-hidden />
-              <Celular n="cronograma" alt="Tela do cronograma capilar" className="vd-celular--tras" />
-              <Celular n="inicio" alt="Tela inicial do app Meu Liso" className="vd-celular--frente" />
-            </Revela>
-          </div>
-        </section>
-
-        {/* ---------- tipos de cabelo ---------- */}
-        <section className="vd-faixa-tipos" aria-label="Tipos de cabelo">
-          <div className="vd-container vd-tipos">
-            {TIPOS.map((t) => (
-              <div key={t.id} className="vd-tipo">
-                <svg width="30" height="44" viewBox="0 0 24 48" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                  <path d={FIO[t.id]} transform="translate(-4 0)" /><path d={FIO[t.id]} /><path d={FIO[t.id]} transform="translate(4 0)" />
+        {/* ---------- topo ---------- */}
+        <section className="vf-hero">
+          <div className="vd-container vf-hero__grade">
+            <div className="vf-hero__texto">
+              <motion.p className="vf-hero__selo" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }}>
+                <SimboloMeuLiso altura={18} /> by Império Progressivas · Bahia
+              </motion.p>
+              <motion.h1 className="vf-titulo" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08, ease }}>
+                Somos o Meu Liso, o app que organiza o cuidado do seu cabelo
+              </motion.h1>
+              <motion.p className="vf-hero__sub" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16, ease }}>
+                Cronograma capilar, diário e evolução para cabelo liso, ondulado, cacheado e crespo. Cada cuidado no dia certo, no seu ritmo.
+              </motion.p>
+              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.24, ease }}>
+                <SelosLojas />
+              </motion.div>
+              <motion.div className="vf-nota" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.7 }}>
+                <svg width="46" height="34" viewBox="0 0 46 34" fill="none" aria-hidden>
+                  <motion.path d="M44 30C30 31 12 26 5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.7, ease }} />
+                  <motion.path d="M2 12 5 5l7 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.4, duration: 0.3 }} />
                 </svg>
-                <div><strong>{t.rotulo}</strong><small>{t.detalhe}</small></div>
-              </div>
-            ))}
-          </div>
-        </section>
+                <span>É grátis e serve para<br />todo tipo de cabelo.</span>
+              </motion.div>
+            </div>
 
-        {/* ---------- destaques com telas ---------- */}
-        <section className="vd-secao" id="recursos">
-          <div className="vd-container">
-            <Revela className="vd-cabeca">
-              <span className="vd-rotulo">O que o app faz</span>
-              <h2 className="vd-titulo vd-titulo--secao">Tudo para cuidar <span className="vd-marcador">em casa</span></h2>
-              <p className="vd-cabeca__texto">Um assistente de rotina capilar que entende o seu fio e te lembra do que fazer, no dia certo.</p>
-            </Revela>
-            <div className="vd-destaques">
-              {DESTAQUES.map((d, i) => (
-                <div key={d.n} className={`vd-destaque${i % 2 ? ' vd-destaque--inverso' : ''}`}>
-                  <Revela className="vd-destaque__texto">
-                    <span className="vd-rotulo">{d.rotulo}</span>
-                    <h3 className="vd-destaque__titulo">{d.titulo}</h3>
-                    <p>{d.texto}</p>
-                    <ul className="vd-lista">{d.itens.map((it) => <li key={it}><Check size={16} /> {it}</li>)}</ul>
-                  </Revela>
-                  <Revela className="vd-destaque__visual" atraso={0.08}>
-                    <span className="vd-destaque__fundo" aria-hidden />
-                    <Celular n={d.n} alt={d.alt} />
-                  </Revela>
+            <div className="vf-hero__visual">
+              <svg className="vf-anel" viewBox="0 0 400 400" aria-hidden>
+                <circle cx="200" cy="200" r="180" className="vf-anel__trilho" />
+                <motion.circle cx="200" cy="200" r="180" className="vf-anel__arco" transform="rotate(-90 200 200)" initial={{ pathLength: 0 }} animate={{ pathLength: 0.72 }} transition={{ duration: 1.6, delay: 0.3, ease }} />
+              </svg>
+              <motion.div className="vf-hero__celular" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.15, ease }}>
+                <Celular n="inicio" alt="Tela Início do app Meu Liso" />
+              </motion.div>
+              <Flutua className="vf-flutua--a" atraso={0.6}>
+                <div className="vf-mini">
+                  <small>Diário do cabelo</small>
+                  <svg viewBox="0 0 120 40" className="vf-mini__graf" aria-hidden>
+                    <motion.path d="M4 30 L22 26 L40 28 L58 18 L76 20 L94 12 L116 8" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1, duration: 1.2, ease }} />
+                  </svg>
+                  <strong>Brilho subindo</strong>
                 </div>
-              ))}
+              </Flutua>
+              <Flutua className="vf-flutua--b" atraso={0.8}>
+                <div className="vf-mini">
+                  <small>Próximo cuidado</small>
+                  <strong>Nutrição em 2 dias</strong>
+                </div>
+              </Flutua>
+              <Flutua className="vf-flutua--c" atraso={1}>
+                <div className="vf-mini vf-mini--linha">
+                  <span className="vf-mini__bola">3</span>
+                  <span><small>Cronograma</small><strong>3 de 8 feitas</strong></span>
+                </div>
+              </Flutua>
             </div>
           </div>
         </section>
 
-        {/* ---------- recursos em grade ---------- */}
-        <section className="vd-secao vd-secao--nude">
+        {/* ---------- faixa de tipos (rolando) ---------- */}
+        <div className="vf-faixa" aria-label="Para todo tipo de cabelo">
+          <div className="vf-faixa__trilho">
+            {[...TIPOS_FAIXA, ...TIPOS_FAIXA].map((t, i) => <span key={i} aria-hidden={i >= TIPOS_FAIXA.length}>{t}</span>)}
+          </div>
+        </div>
+
+        {/* ---------- o que dá para fazer ---------- */}
+        <section className="vf-secao" id="recursos">
           <div className="vd-container">
-            <Revela className="vd-cabeca">
-              <span className="vd-rotulo">Recursos</span>
-              <h2 className="vd-titulo vd-titulo--secao">Tudo em um só lugar</h2>
-            </Revela>
-            <div className="vd-grade vd-grade--3">
+            <Surge><h2 className="vf-titulo vf-titulo--secao">O que dá para fazer com o Meu Liso?</h2></Surge>
+            <div className="vf-recursos">
               {RECURSOS.map((r, i) => (
-                <Revela key={r.titulo} atraso={0.04 * i} className="vd-cartao vd-recurso">
-                  <r.icone size={56} />
-                  <div><h3>{r.titulo}</h3><p>{r.texto}</p></div>
-                </Revela>
+                <article key={r.n} className={`vf-recurso${i % 2 ? ' vf-recurso--inverso' : ''}`}>
+                  <Surge className="vf-recurso__visual" y={48}>
+                    <span className="vf-recurso__fundo" aria-hidden />
+                    <Celular n={r.n} alt={r.alt} />
+                  </Surge>
+                  <Surge className="vf-recurso__texto" atraso={0.1}>
+                    <h3>{r.titulo}</h3>
+                    <p>{r.texto}</p>
+                  </Surge>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ---------- galeria de telas ---------- */}
-        <section className="vd-secao" id="telas">
+        {/* ---------- por que ---------- */}
+        <section className="vf-secao vf-secao--porque" id="porque">
           <div className="vd-container">
-            <Revela className="vd-cabeca">
-              <span className="vd-rotulo">Telas do app</span>
-              <h2 className="vd-titulo vd-titulo--secao">Conheça o <span className="vd-marcador">Meu Liso</span></h2>
-            </Revela>
-          </div>
-          <div className="vd-galeria" role="list">
-            {GALERIA.map(([n, nome]) => (
-              <figure key={n} className="vd-galeria__item" role="listitem">
-                <Celular n={n} alt={`Tela ${nome} do app Meu Liso`} />
-                <figcaption>{nome}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- como funciona ---------- */}
-        <section className="vd-secao vd-secao--nude" id="como-funciona">
-          <div className="vd-container">
-            <Revela className="vd-cabeca">
-              <span className="vd-rotulo">Como funciona</span>
-              <h2 className="vd-titulo vd-titulo--secao">Comece em <span className="vd-marcador">dois minutos</span></h2>
-            </Revela>
-            <ol className="vd-passos">
-              {PASSOS.map((p, i) => (
-                <Revela key={p.t} atraso={0.06 * i} className="vd-passo">
-                  <span className="vd-passo__num">{i + 1}</span>
-                  <h3>{p.t}</h3>
-                  <p>{p.d}</p>
-                </Revela>
+            <Surge><h2 className="vf-titulo vf-titulo--secao">Por que o Meu Liso?</h2></Surge>
+            <div className="vf-porque">
+              {PORQUE.map((q, i) => (
+                <Surge key={q.titulo} className="vf-porque__item" atraso={0.08 * i}>
+                  <q.icone size={40} strokeWidth={1.4} className="vf-porque__icone" />
+                  <h3>{q.titulo}</h3>
+                  {q.link && <button className="vf-link" onClick={q.acao}>{q.link} <ChevronRight size={16} /></button>}
+                </Surge>
               ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ---------- assinatura da marca ---------- */}
-        <section className="vd-secao">
-          <div className="vd-container vd-marca">
-            <Revela className="vd-marca__foto"><Foto chave="amigas" /></Revela>
-            <Revela className="vd-marca__texto" atraso={0.08}>
-              <span className="vd-rotulo">by Império Progressivas</span>
-              <h2 className="vd-titulo vd-titulo--secao">Experiência de quem <span className="vd-marcador">cuida de cabelo</span></h2>
-              <p>O Meu Liso nasce da experiência da Império Progressivas com cabelos de verdade, agora em forma de tecnologia: um app simples, bonito e feito para a rotina em casa, para todos os tipos de fio.</p>
-            </Revela>
+            </div>
           </div>
         </section>
 
         {/* ---------- dúvidas ---------- */}
-        <section className="vd-secao vd-secao--nude" id="duvidas">
+        <section className="vf-secao" id="duvidas">
           <div className="vd-container vd-container--estreito">
-            <Revela className="vd-cabeca">
-              <span className="vd-rotulo">Dúvidas</span>
-              <h2 className="vd-titulo vd-titulo--secao">Perguntas frequentes</h2>
-            </Revela>
-            <div className="vd-faq">
+            <Surge><h2 className="vf-titulo vf-titulo--secao">Dúvidas sobre o app</h2></Surge>
+            <Surge className="vf-faq" atraso={0.08}>
               {PERGUNTAS.map((q, i) => (
-                <Pergunta key={q.p} id={`vd-faq-${i}`} p={q.p} r={q.r} aberta={aberta === i} onTrocar={() => setAberta(aberta === i ? null : i)} />
+                <Pergunta key={q.p} id={`vf-faq-${i}`} p={q.p} r={q.r} aberta={aberta === i} onTrocar={() => setAberta(aberta === i ? null : i)} />
               ))}
-            </div>
+            </Surge>
           </div>
         </section>
 
-        {/* ---------- chamada final ---------- */}
-        <section className="vd-final">
+        {/* ---------- chamada final e rodapé ---------- */}
+        <footer className="vf-rodape">
           <div className="vd-container">
-            <Revela className="vd-final__caixa">
-              <div className="vd-final__texto">
-                <TituloDestaque linha="Comece hoje o" destaque="seu cronograma" esquerda />
-                <p>Leva dois minutos: responda algumas perguntas sobre o seu cabelo e o plano das próximas 4 semanas fica pronto.</p>
-                <SelosLojas claro />
-                <Botao bloco={false} onClick={comecar}>Usar agora no navegador</Botao>
-              </div>
-              <div className="vd-final__visual"><Celular n="plano" alt="Tela Seu plano do app Meu Liso" /></div>
-            </Revela>
-          </div>
-        </section>
-
-        <footer className="vd-rodape">
-          <div className="vd-container">
-            <div className="vd-rodape__linha">
-              <MarcaMeuLiso tamanho="sm" horizontal />
-              <nav className="vd-rodape__links" aria-label="Informações">
-                <a href="#/privacidade">Política de Privacidade</a>
-                <a href="#/termos">Termos de Uso</a>
-                <a href="#/ajuda">Ajuda</a>
-              </nav>
+            <Surge className="vf-rodape__chamada">
+              <SimboloMeuLiso altura={44} />
+              <h2>Conheça seu cabelo. Cuide do seu jeito.</h2>
+              <small>BAIXE O MEU LISO</small>
+              <SelosLojas />
+              <button className="vs-btn vs-btn--cheio vs-btn--grande" onClick={() => navegar('/baixar')}>Baixar o app</button>
+            </Surge>
+            <div className="vf-rodape__grupos">
+              <GrupoRodape titulo="MEU LISO">
+                <button onClick={() => navegar('/baixar')}>Baixar o app</button>
+                <button onClick={() => rolar('recursos')}>Recursos</button>
+                <button onClick={() => rolar('duvidas')}>Dúvidas</button>
+              </GrupoRodape>
+              <GrupoRodape titulo="AJUDA">
+                <button onClick={() => navegar('/ajuda')}>Central de ajuda</button>
+                <button onClick={() => navegar('/')}>Entrar na conta</button>
+              </GrupoRodape>
+              <GrupoRodape titulo="LEGAL">
+                <button onClick={() => navegar('/privacidade')}>Política de Privacidade</button>
+                <button onClick={() => navegar('/termos')}>Termos de Uso</button>
+              </GrupoRodape>
             </div>
-            <p className="vd-rodape__fim">© {new Date().getFullYear()} Meu Liso, by Império Progressivas. Orientações gerais de cuidado em casa, sem substituir um profissional de saúde. Apple e App Store são marcas da Apple Inc. Google Play é marca da Google LLC.</p>
+            <p className="vf-rodape__fim">© {new Date().getFullYear()} Meu Liso, by Império Progressivas. Orientações gerais de cuidado em casa, sem substituir um profissional de saúde. Apple e App Store são marcas da Apple Inc. Google Play é marca da Google LLC.</p>
           </div>
         </footer>
       </div>
