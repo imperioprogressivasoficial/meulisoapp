@@ -1,18 +1,19 @@
-import { Bell, BookOpen, CheckCircle2, ChevronRight, MessageCircleQuestion, MessageSquareHeart } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus } from 'lucide-react'
 import {
-  IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
+  IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
 } from '../../ds/ilustras'
 import { ETAPA, lembreteDoDia, resumoHoje, useCronograma } from '../../data/cronograma'
 import { useDiario } from '../../data/diario'
-import { ICONE_ETAPA } from './Cuidados'
 import { comoChamar, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
 import type { Cliente, Incomodo } from '../../types'
-import { Atalho, Botao, Cartao, TituloSecao } from '../../ds/componentes'
+import { Cartao, ItemLista, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
 import { useAssistente } from '../../data/assistente'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
+import './inicio.css'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
   const n = cliente.notificacoes.filter((x) => !x.lida).length + (lembreteDoDia(cliente) ? 1 : 0)
@@ -43,55 +44,69 @@ function Semana({ diasDeCuidado }: { diasDeCuidado: Set<string> }) {
   )
 }
 
-/** Etapa do cronograma capilar de hoje (ou convite para montar). */
-function CronogramaHoje({ cliente }: { cliente: Cliente }) {
+const DIA_MS = 86_400_000
+const diasAte = (de: string, ate: string) => Math.round((parseData(ate).getTime() - parseData(de).getTime()) / DIA_MS)
+
+/**
+ * O círculo do dia: o centro do Início. Mostra o cuidado de hoje (ou quanto falta para o
+ * próximo), com o anel de progresso do ciclo de 4 semanas em volta e a ação principal dentro.
+ */
+function CirculoDoDia({ cliente }: { cliente: Cliente }) {
   useCronograma(cliente.id)
   const r = resumoHoje(cliente)
-  if (!r)
-    return (
-      <button className="cartao-crono" onClick={() => navegar('/cuidados')}>
-        <IlCronograma size={64} />
-        <span className="ds-item__texto"><small>Cronograma</small><strong>Monte seu cronograma capilar</strong><small>Hidratação, nutrição e reconstrução no dia certo</small></span>
-        <ChevronRight size={18} />
-      </button>
-    )
-  const s = r.deHoje ?? r.proxima
-  if (!s)
-    return (
-      <button className="cartao-crono cartao-crono--lavanda" onClick={() => navegar('/cuidados')}>
-        <IlCronograma size={64} />
-        <span className="ds-item__texto"><small>Cronograma</small><strong>Ciclo de 4 semanas completo</strong><small>Comece um novo ciclo na aba Cronograma</small></span>
-        <ChevronRight size={18} />
-      </button>
-    )
-  const I = ICONE_ETAPA[s.etapa]
-  const ehHoje = s.data === r.deHoje?.data
+  const hoje = hojeISO()
+  const progresso = r ? r.feitas / Math.max(1, r.plano.length) : 0
+  let tom = 'neutro'
+  let linha: string, grande: string, sub: string | undefined, acao: string, rota: string
+  if (!r) {
+    linha = 'Comece pelo'; grande = 'cronograma'; sub = '4 semanas de cuidado, cada etapa no dia certo'
+    acao = 'Montar meu cronograma'; rota = '/cuidados'
+  } else if (r.deHoje) {
+    const e = ETAPA[r.deHoje.etapa]
+    tom = e.tom
+    linha = r.deHoje.feita ? 'Hoje você fez' : 'Hoje é dia de'
+    grande = e.nome
+    sub = `Semana ${r.deHoje.semana + 1} de 4 · ${r.feitas} de ${r.plano.length} feitas`
+    acao = r.deHoje.feita ? 'Ver meu cronograma' : 'Ver o passo a passo'
+    rota = r.deHoje.feita ? '/cuidados' : `/cuidados/${r.deHoje.etapa}`
+  } else if (r.proxima) {
+    const n = diasAte(hoje, r.proxima.data)
+    linha = `${ETAPA[r.proxima.etapa].nome} em`
+    grande = n === 1 ? '1 dia' : `${n} dias`
+    sub = `${formatarData(r.proxima.data, { weekday: 'long', day: '2-digit', month: 'short' })} · hoje o cabelo descansa`
+    acao = 'Ver meu cronograma'; rota = '/cuidados'
+  } else {
+    linha = 'Ciclo completo'; grande = '4 semanas'; sub = 'Comece um novo ciclo quando quiser'
+    acao = 'Começar outro ciclo'; rota = '/cuidados'
+  }
   return (
-    <button className={`cartao-crono cartao-crono--${ETAPA[s.etapa].tom}`} onClick={() => navegar(`/cuidados/${s.etapa}`)}>
-      <I size={64} />
-      <span className="ds-item__texto">
-        <small>{ehHoje ? (s.feita ? 'Feito hoje' : 'Hoje é dia de') : `Próxima etapa · ${formatarData(s.data, { weekday: 'long' })}`}</small>
-        <strong className="cartao-crono__nome">{ETAPA[s.etapa].nome}</strong>
-        <small>{r.feitas} de {r.plano.length} etapas feitas</small>
-      </span>
-      <ChevronRight size={18} />
-    </button>
+    <div className={`circulo circulo--${tom}`}>
+      <svg className="circulo__anel" viewBox="0 0 200 200" aria-hidden>
+        <circle cx="100" cy="100" r="96" className="circulo__trilho" />
+        {progresso > 0 && <circle cx="100" cy="100" r="96" className="circulo__feito" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - progresso * 100} transform="rotate(-90 100 100)" />}
+      </svg>
+      <div className="circulo__miolo">
+        <span className="circulo__linha">{linha}</span>
+        <strong className="circulo__grande">{grande}</strong>
+        {sub && <span className="circulo__sub">{sub}</span>}
+        <button className="circulo__botao" onClick={() => navegar(rota)}>{acao}</button>
+      </div>
+    </div>
   )
 }
 
-/** Check-in do diário: um toque leva ao registro do dia. */
-function DiarioHoje({ cliente }: { cliente: Cliente }) {
-  const registros = useDiario(cliente.id)
-  const hoje = registros.find((r) => r.data === hojeISO())
+/** Cartão alto da faixa "Seu dia" (rola para o lado). */
+function CartaoDia({ tom = 'claro', icone, sobre, titulo, rodape, onClick, rotulo }: {
+  tom?: 'claro' | 'ouro' | 'azul' | 'areia' | 'lavanda'; icone: ReactNode; sobre: string; titulo: string; rodape?: string; onClick: () => void; rotulo?: string
+}) {
   return (
-    <button className="cartao-crono cartao-crono--areia cartao-diario" onClick={() => navegar('/diario')}>
-      <IlEstrela size={64} />
-      <span className="ds-item__texto">
-        <small>Diário do cabelo</small>
-        <strong>{hoje ? 'Registrado hoje' : 'Como está seu cabelo hoje?'}</strong>
-        <small>{hoje ? `Frizz ${hoje.frizz} · brilho ${hoje.brilho} · maciez ${hoje.maciez}` : 'Leva um minuto: frizz, brilho e maciez'}</small>
+    <button className={`cdia cdia--${tom}`} onClick={onClick} aria-label={rotulo}>
+      <span className="cdia__icone">{icone}</span>
+      <span className="cdia__texto">
+        <small>{sobre}</small>
+        <strong>{titulo}</strong>
+        {rodape && <small className="cdia__rodape">{rodape}</small>}
       </span>
-      {hoje ? <CheckCircle2 size={18} /> : <ChevronRight size={18} />}
     </button>
   )
 }
@@ -100,53 +115,30 @@ const ICONE_DICA: Record<Incomodo, Icone> = {
   frizz: IlNutricao, volume: IlCabelo, definicao: IlHidratacao, pontas: IlNutricao, quebra: IlReconstrucao, oleosidade: IlHidratacao, brilho: IlNutricao, queda: IlCabelo,
 }
 
-/** Dica do perfil de cabelo: a partir do que mais incomoda a cliente (respostas do cadastro). */
-function DicaDoPerfil({ cliente }: { cliente: Cliente }) {
-  const d = dicaDoPerfil(cliente)
-  if (!d) return null
-  const I = ICONE_DICA[d.incomodo]
-  return (
-    <button className={`cartao-crono cartao-crono--${d.tom} cartao-dica`} onClick={() => navegar(d.rota)}>
-      <I size={64} />
-      <span className="ds-item__texto">
-        <small>Para o seu cabelo</small>
-        <strong>{d.titulo}</strong>
-        <small className="cartao-dica__texto">{d.texto}</small>
-        <small className="cartao-dica__acao">{d.acao}</small>
-      </span>
-      <ChevronRight size={18} />
-    </button>
-  )
-}
-
-/** Convite para o questionário do teste fechado (1ª e 3ª semana). */
-function PesquisaPendente({ cliente }: { cliente: Cliente }) {
+/** A faixa "Seu dia": registro do diário primeiro, depois o que vale para hoje. */
+function SeuDia({ cliente }: { cliente: Cliente }) {
+  const registros = useDiario(cliente.id)
+  const doDia = registros.find((x) => x.data === hojeISO())
+  const dica = dicaDoPerfil(cliente)
   const semana = pesquisaPendente(cliente)
-  if (!semana) return null
+  const assistente = useAssistente()
+  const DicaIcone = dica ? ICONE_DICA[dica.incomodo] : IlNutricao
   return (
-    <Cartao className="pq-convite" onClick={() => navegar(`/pesquisa/${semana}`)}>
-      <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}>
-        <MessageSquareHeart size={22} className="ouro" aria-hidden />
-        <strong>{semana === 1 ? 'Como foi a sua primeira semana?' : 'Três semanas de Meu Liso: conta pra gente?'}</strong>
-      </span>
-      <span className="suave">3 perguntas rápidas que ajudam a melhorar o app.</span>
-      <span className="pq-convite__acao">Responder <ChevronRight size={16} aria-hidden /></span>
-    </Cartao>
-  )
-}
-
-function ConviteAssistente() {
-  const estado = useAssistente()
-  if (!estado?.disponivel) return null
-  return (
-    <Cartao className="as-convite" onClick={() => navegar('/assistente')}>
-      <span className="linha" style={{ justifyContent: 'flex-start', gap: 10 }}>
-        <MessageCircleQuestion size={22} className="ouro" aria-hidden />
-        <strong>Tire uma dúvida sobre o seu cabelo</strong>
-      </span>
-      <span className="suave">Respostas curtas, com o conteúdo do Meu Liso.</span>
-      <span className="pq-convite__acao">Perguntar <ChevronRight size={16} aria-hidden /></span>
-    </Cartao>
+    <div className="cdias" role="list">
+      <CartaoDia
+        tom="ouro"
+        icone={doDia ? <Check size={22} /> : <Plus size={24} />}
+        sobre="Diário do cabelo"
+        titulo={doDia ? 'Registrado hoje' : 'Como está seu cabelo hoje?'}
+        rodape={doDia ? `Frizz ${doDia.frizz} · brilho ${doDia.brilho} · maciez ${doDia.maciez}` : 'Leva um minuto'}
+        onClick={() => navegar('/diario')}
+      />
+      {dica && <CartaoDia tom={dica.tom} icone={<DicaIcone size={40} />} sobre="Para o seu cabelo" titulo={dica.titulo} rodape={dica.acao} onClick={() => navegar(dica.rota)} />}
+      {semana && <CartaoDia icone={<MessageSquareHeart size={24} />} sobre="3 perguntas rápidas" titulo={semana === 1 ? 'Como foi a sua primeira semana?' : 'Três semanas de Meu Liso: conta pra gente?'} rodape="Responder" onClick={() => navegar(`/pesquisa/${semana}`)} />}
+      {assistente?.disponivel && <CartaoDia icone={<MessageCircleQuestion size={24} />} sobre="Dúvida rápida" titulo="Pergunte sobre o seu cabelo" rodape="Perguntar" onClick={() => navegar('/assistente')} />}
+      <CartaoDia icone={<IlGaleria size={40} />} sobre="Evolução" titulo="A foto da semana" rodape="Comparar o antes e depois" onClick={() => navegar('/evolucao')} />
+      <CartaoDia icone={<BookOpen size={24} />} sobre="Leituras de 2 minutos" titulo="Dicas para o seu cabelo" rodape="Ler" onClick={() => navegar('/dicas')} />
+    </div>
   )
 }
 
@@ -155,7 +147,6 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
   const r = resumoHoje(cliente)
   const q = quimicaRecente(cliente)
   const diasDeCuidado = new Set((r?.plano ?? []).map((s) => s.data))
-  const deHoje = r?.deHoje
 
   return (
     <>
@@ -165,23 +156,12 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           <Sino cliente={cliente} />
         </header>
         <Semana diasDeCuidado={diasDeCuidado} />
-        <div className="hoje__centro">
-          <span className="hoje__linha">{!r ? 'Seu cabelo' : deHoje ? (deHoje.feita ? 'Hoje você já fez' : 'Hoje é dia de') : 'Hoje'}</span>
-          <span className="hoje__grande">{!r ? 'do seu jeito' : deHoje ? ETAPA[deHoje.etapa].nome.toLowerCase() : 'dia de pausa'}</span>
-          {r && !deHoje && r.proxima && <span className="suave">Próxima: {ETAPA[r.proxima.etapa].nome.toLowerCase()}, {formatarData(r.proxima.data, { weekday: 'long', day: '2-digit', month: 'short' })}</span>}
-          <Botao tamanho="sm" bloco={false} icone={BookOpen} onClick={() => navegar(!r ? '/cuidados' : deHoje ? `/cuidados/${deHoje.etapa}` : '/cuidados')}>
-            {!r ? 'Montar meu cronograma' : deHoje ? 'Ver o passo a passo' : 'Ver meu cronograma'}
-          </Botao>
-        </div>
+        <CirculoDoDia cliente={cliente} />
       </section>
 
       <div className="tela">
-        <TituloSecao>Para você hoje</TituloSecao>
-        <CronogramaHoje cliente={cliente} />
-        <DiarioHoje cliente={cliente} />
-        <PesquisaPendente cliente={cliente} />
-        <ConviteAssistente />
-        <DicaDoPerfil cliente={cliente} />
+        <TituloSecao>Seu dia</TituloSecao>
+        <SeuDia cliente={cliente} />
 
         {q && (
           <Cartao className="cuidado-quimica">
@@ -193,16 +173,13 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           </Cartao>
         )}
 
-        <TituloSecao>Explorar</TituloSecao>
-        <div className="grade-4">
-          <Atalho icone={IlCronograma} rotulo="Cronograma" onClick={() => navegar('/cuidados')} />
-          <Atalho icone={IlEstrela} rotulo="Diário" onClick={() => navegar('/diario')} />
-          <Atalho icone={IlGaleria} rotulo="Evolução" onClick={() => navegar('/evolucao')} />
-          <Atalho icone={IlDiagnostico} rotulo="Diagnóstico" onClick={() => navegar('/diagnostico')} />
-          <Atalho icone={IlNutricao} rotulo="Dicas" onClick={() => navegar('/dicas')} />
-          <Atalho icone={IlCabelo} rotulo="Meu cabelo" onClick={() => navegar('/perfil-cabelo')} />
-          <Atalho icone={IlSino} rotulo="Ajuda" onClick={() => navegar('/ajuda')} />
-        </div>
+        <TituloSecao>Mais para você</TituloSecao>
+        <Cartao className="mais-lista">
+          <ItemLista icone={IlDiagnostico} titulo="Diagnóstico capilar" subtitulo="Cinco perguntas e uma foto" onClick={() => navegar('/diagnostico')} seta />
+          <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
+          <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
+          <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />
+        </Cartao>
 
         <InstalarApp />
       </div>

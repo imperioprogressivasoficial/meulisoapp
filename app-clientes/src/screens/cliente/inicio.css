@@ -1,0 +1,69 @@
+/* =========================================================
+   Início: o círculo do dia no centro e a faixa "Seu dia"
+   que rola para o lado. Tudo nas cores do Meu Liso.
+   ========================================================= */
+.circulo {
+  --c-fundo: #F3EEE5;
+  position: relative; width: min(300px, 80vw); aspect-ratio: 1; margin: var(--e-2) auto 0;
+  animation: circulo-entra .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.circulo--azul { --c-fundo: #F1E8D6; }
+.circulo--areia { --c-fundo: #E8D9B9; }
+.circulo--lavanda { --c-fundo: #ECE6DD; }
+:root[data-tema='escuro'] .circulo { --c-fundo: #23211F; }
+:root[data-tema='escuro'] .circulo--azul { --c-fundo: #2A2419; }
+:root[data-tema='escuro'] .circulo--areia { --c-fundo: #33291A; }
+:root[data-tema='escuro'] .circulo--lavanda { --c-fundo: #2A2724; }
+
+.circulo__anel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.circulo__trilho { fill: none; stroke: var(--ml-nude-medio); stroke-width: 3; }
+.circulo__feito { fill: none; stroke: var(--ml-dourado); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+.circulo__miolo {
+  position: absolute; inset: 14px; border-radius: 50%; background: var(--c-fundo);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: 6px; padding: 0 var(--e-6); color: var(--texto);
+}
+.circulo__linha { font-size: var(--t-md); font-weight: 600; color: var(--texto-suave); }
+.circulo__grande { font-family: var(--fonte-marca); font-size: clamp(36px, 11vw, 46px); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+.circulo__sub { font-size: var(--t-sm); color: var(--texto-suave); max-width: 200px; }
+.circulo__botao {
+  margin-top: var(--e-3); min-height: 44px; padding: 0 var(--e-5); border: 0; border-radius: var(--r-pill);
+  background: var(--branco); color: var(--texto); font: inherit; font-weight: 700; font-size: var(--t-md);
+  box-shadow: 0 2px 10px rgba(58, 49, 40, .08);
+}
+.circulo__botao:active { transform: scale(.97); }
+@keyframes circulo-entra { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* ---------- faixa "Seu dia" ---------- */
+.cdias {
+  display: flex; gap: var(--e-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--e-5)); padding: 2px var(--e-5) var(--e-2); scroll-padding: 0 var(--e-5);
+}
+.cdias::-webkit-scrollbar { display: none; }
+.cdia {
+  --d-fundo: var(--ml-nude);
+  flex: 0 0 148px; height: 188px; scroll-snap-align: start; border: 0; border-radius: 22px; padding: var(--e-4) 14px 14px;
+  background: var(--d-fundo); color: var(--texto); text-align: left; font: inherit;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--e-2);
+}
+.cdia:active { transform: scale(.97); }
+.cdia--ouro { --d-fundo: var(--ml-dourado-claro); }
+.cdia--azul { --d-fundo: #F1E8D6; }
+.cdia--areia { --d-fundo: #EFE3C9; }
+.cdia--lavanda { --d-fundo: #ECE6DD; }
+:root[data-tema='escuro'] .cdia--azul { --d-fundo: #2A2419; }
+:root[data-tema='escuro'] .cdia--areia { --d-fundo: #33291A; }
+:root[data-tema='escuro'] .cdia--lavanda { --d-fundo: #2A2724; }
+.cdia__icone { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--branco); color: var(--acento-texto); }
+.cdia--ouro .cdia__icone { background: var(--ml-dourado); color: var(--ml-sobre-dourado); }
+.cdia__texto { display: flex; flex-direction: column; gap: 4px; }
+.cdia__texto small { font-size: var(--t-xs); color: var(--texto-suave); }
+.cdia__texto strong { font-size: var(--t-md); font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cdia__texto .cdia__rodape { font-weight: 600; color: var(--acento-texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.ds-cartao.mais-lista { padding: var(--e-1) var(--e-3); gap: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .circulo { animation: none; }
+  .circulo__feito { transition: none; }
+}

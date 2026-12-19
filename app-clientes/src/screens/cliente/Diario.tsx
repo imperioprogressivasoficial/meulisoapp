@@ -7,7 +7,7 @@ import { motion } from 'motion/react'
 import { Check, CheckCircle2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao, TituloDestaque } from '../../ds/componentes'
-import { Segmento, toast } from '../../ds/extras'
+import { toast } from '../../ds/extras'
 import { festejar } from '../../ds/confete'
 import { METRICAS, insightDiario, registrarDia, ultimosDias, useDiario, type Metrica, type Nota, type RegistroDiario } from '../../data/diario'
 import { navegar } from '../../lib/rotas'
@@ -15,7 +15,29 @@ import { formatarData, hojeISO } from '../../lib/regras'
 import { Sino } from './Inicio'
 import './diario.css'
 
-const NOTAS = ['1', '2', '3', '4', '5'].map((id) => ({ id, rotulo: id }))
+/** O que cada nota quer dizer, por métrica: a cliente toca na palavra, não no número. */
+const PALAVRAS: Record<Metrica, string[]> = {
+  frizz: ['Quase nada', 'Pouco', 'Médio', 'Bastante', 'Muito'],
+  brilho: ['Opaco', 'Pouco', 'Médio', 'Bom', 'Muito'],
+  maciez: ['Áspero', 'Pouco', 'Médio', 'Macio', 'Muito'],
+}
+
+function Bolhas({ metrica, valor, onTrocar }: { metrica: Metrica; valor?: string; onTrocar: (v: string) => void }) {
+  return (
+    <div className="dia-bolhas" role="radiogroup">
+      {PALAVRAS[metrica].map((p, i) => {
+        const id = String(i + 1)
+        const sel = valor === id
+        return (
+          <button key={id} type="button" role="radio" aria-checked={sel} className={`dia-bolha ${sel ? 'sel' : ''}`} onClick={() => onTrocar(id)}>
+            <span className="dia-bolha__bola">{sel ? <Check size={20} strokeWidth={2.6} /> : id}</span>
+            <small>{p}</small>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 export function Diario({ cliente }: { cliente: Cliente }) {
   const registros = useDiario(cliente.id)
@@ -52,11 +74,8 @@ export function Diario({ cliente }: { cliente: Cliente }) {
           </div>
           {METRICAS.map((m) => (
             <div key={m.id} className="dia-diario__metrica" role="group" aria-label={m.nome}>
-              <span className="linha">
-                <span className="dia-rotulo"><i className="dia-cor" style={{ background: m.cor }} />{m.nome}</span>
-                <small className="suave">{m.ajuda}</small>
-              </span>
-              <Segmento<string> opcoes={NOTAS} valor={notas[m.id] ?? ''} onTrocar={(v) => setNotas((n) => ({ ...n, [m.id]: v }))} />
+              <span className="dia-rotulo"><i className="dia-cor" style={{ background: m.cor }} />{m.nome}</span>
+              <Bolhas metrica={m.id} valor={notas[m.id]} onTrocar={(v) => setNotas((n) => ({ ...n, [m.id]: v }))} />
             </div>
           ))}
           <Botao disabled={!completo} icone={Check} onClick={salvar}>{deHoje ? 'Atualizar o dia de hoje' : 'Salvar o dia de hoje'}</Botao>
