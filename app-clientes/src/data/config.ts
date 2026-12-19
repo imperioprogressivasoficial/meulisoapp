@@ -3,5 +3,4 @@
  */
 
 /* ---------- suporte ---------- */
-// TODO: trocar pelo e-mail real de suporte do app.
-export const EMAIL_SUPORTE = '[preencher]'
+export const EMAIL_SUPORTE = 'contato@imperioprogressivas.com.br'

@@ -41,6 +41,8 @@ export interface Cliente {
   nome: string
   /** E-mail da conta (só no modo conectado). */
   email?: string
+  /** Pode ver os números do app (definido no servidor). */
+  admin?: boolean
   telefone: string
   aniversario?: string // mm-dd
   cidade?: string

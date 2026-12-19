@@ -80,6 +80,19 @@ CREATE TABLE IF NOT EXISTS redefinicoes (
   usada_em TEXT
 );
 CREATE INDEX IF NOT EXISTS redefinicoes_usuario ON redefinicoes(usuario_id);
+-- números de uso do app: só contagens por dia, sem nome, e-mail ou conteúdo
+CREATE TABLE IF NOT EXISTS uso (
+  dia TEXT NOT NULL,
+  evento TEXT NOT NULL,
+  total INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (dia, evento)
+);
+-- quem usou o app em cada dia, por um código (hash da conta), apagado depois de 90 dias
+CREATE TABLE IF NOT EXISTS uso_ativos (
+  dia TEXT NOT NULL,
+  chave TEXT NOT NULL,
+  PRIMARY KEY (dia, chave)
+);
 `
 
 export function abrirBanco(dataDir) {

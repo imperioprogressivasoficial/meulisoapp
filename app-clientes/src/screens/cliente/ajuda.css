@@ -49,3 +49,4 @@
 .ajd-contato { gap: var(--e-3); background: linear-gradient(160deg, var(--ml-dourado-veu), var(--branco) 70%); }
 .ajd-contato__titulo { font-family: var(--fonte-marca); font-weight: 500; font-size: var(--t-xl); line-height: 1.15; }
 .ajd-rodape { margin: var(--e-2) var(--e-4) 0; }
+.ajd-contato__email { font-size: var(--t-sm); overflow-wrap: anywhere; }

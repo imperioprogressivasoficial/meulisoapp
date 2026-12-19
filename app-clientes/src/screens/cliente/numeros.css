@@ -1,0 +1,14 @@
+.num-grade { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
+.num-bloco { display: flex; flex-direction: column; gap: 2px; }
+.num-valor { font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--texto); font-variant-numeric: tabular-nums; }
+.num-rotulo { font-size: var(--t-sm); color: var(--texto-suave); }
+.num-ret, .num-dias, .num-totais { display: flex; flex-direction: column; gap: var(--e-2); }
+.num-dias ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.num-dias li { display: grid; grid-template-columns: 44px 1fr 28px; align-items: center; gap: var(--e-2); font-size: var(--t-sm); }
+.num-dia { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.num-barra { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--texto-suave) 14%, transparent); overflow: hidden; }
+.num-barra > span { display: block; height: 100%; border-radius: inherit; background: #C6A56A; }
+.num-qtd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.num-linha { display: flex; justify-content: space-between; gap: var(--e-2); font-size: var(--t-md); padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--texto-suave) 15%, transparent); }
+.num-linha:last-child { border-bottom: 0; }
+.num-linha span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }

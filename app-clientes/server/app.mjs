@@ -19,6 +19,9 @@ const MINUTOS_REDEFINICAO = 60
 const LIMITE_JSON = 256 * 1024
 const LIMITE_FOTO = 8 * 1024 * 1024 // corpo (base64) de uma foto
 const agora = () => new Date().toISOString()
+// dias no fuso de Salvador (UTC-3), para as contagens baterem com o dia da cliente
+const diaHa = (n) => new Date(Date.now() - 3 * 3_600_000 - n * 86_400_000).toISOString().slice(0, 10)
+const hoje = () => diaHa(0)
 const hash = (t) => crypto.createHash('sha256').update(t).digest('hex')
 
 class Erro extends Error {
@@ -127,6 +130,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const urlApp = (env.APP_URL || '').replace(/\/+$/, '')
   const limiteRedefinicao = new Limite(5, 60 * 60_000) // pedidos de link por e-mail
   const limiteTroca = new Limite(10, 15 * 60_000) // tentativas de usar um link
+  // quem pode ver os números do app (e-mails separados por vírgula, só na VPS)
+  const admins = new Set(String(env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean))
+  const ehAdmin = (u) => admins.has(String(u.email).toLowerCase())
   const limiteLogin = new Limite(10, 15 * 60_000)
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const q = (sql) => db.prepare(sql)
@@ -134,6 +140,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limpar = () => {
     q('DELETE FROM sessoes WHERE expira_em < ?').run(agora())
     q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
+    q('DELETE FROM uso_ativos WHERE dia < ?').run(diaHa(90))
     limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa()
   }
   const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
@@ -154,6 +161,32 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     if (!token) return null
     return q('SELECT u.* FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id WHERE s.token_hash = ? AND s.expira_em > ?').get(hash(token), agora()) ?? null
   }
+  /* ---------- números de uso (sem dados pessoais) ---------- */
+  const contar = (evento) => { try { q('INSERT INTO uso (dia, evento, total) VALUES (?,?,1) ON CONFLICT(dia, evento) DO UPDATE SET total = total + 1').run(hoje(), evento) } catch { /* contagem nunca derruba o pedido */ } }
+  const chaveUso = (id) => hash(`uso:${id}`).slice(0, 32)
+  const marcarAtiva = (u) => { try { q('INSERT OR IGNORE INTO uso_ativos (dia, chave) VALUES (?,?)').run(hoje(), chaveUso(u.id)) } catch { /* idem */ } }
+  function numerosDeUso() {
+    const um = (sql, ...a) => Object.values(q(sql).get(...a) ?? { n: 0 })[0] ?? 0
+    const ativos = (desde) => um('SELECT COUNT(DISTINCT chave) AS n FROM uso_ativos WHERE dia >= ?', desde)
+    // retenção: das contas criadas entre 14 e 21 dias atrás, quantas usaram o app nos últimos 7 dias
+    const turma = q('SELECT id FROM usuarios WHERE criado_em >= ? AND criado_em < ?').all(diaHa(21), diaHa(14))
+    const voltaram = turma.filter((t) => q('SELECT 1 FROM uso_ativos WHERE chave = ? AND dia >= ?').get(chaveUso(t.id), diaHa(6))).length
+    const dias = []
+    for (let i = 13; i >= 0; i--) {
+      const d = diaHa(i)
+      const ev = Object.fromEntries(q('SELECT evento, total FROM uso WHERE dia = ?').all(d).map((r) => [r.evento, r.total]))
+      dias.push({ dia: d, ativas: um('SELECT COUNT(*) AS n FROM uso_ativos WHERE dia = ?', d), ...ev })
+    }
+    return {
+      contas: um('SELECT COUNT(*) AS n FROM usuarios'),
+      novas7: um('SELECT COUNT(*) AS n FROM usuarios WHERE criado_em >= ?', diaHa(6)),
+      ativasHoje: ativos(hoje()), ativas7: ativos(diaHa(6)), ativas30: ativos(diaHa(29)),
+      retencao3aSemana: { turma: turma.length, voltaram },
+      totais: Object.fromEntries(q('SELECT evento, SUM(total) AS t FROM uso GROUP BY evento').all().map((r) => [r.evento, r.t])),
+      dias,
+    }
+  }
+
   function logada(req) {
     const u = usuario(req)
     if (!u) throw new Erro(401, 'Entre na sua conta para continuar.')
@@ -226,6 +259,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
         .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Seu cronograma, seu diário e sua evolução ficam todos aqui.', '/cuidados', 'boas-vindas', agora())
       abrirSessao(res, req, id)
+      contar('cadastro')
       return resposta(res, 201, { id })
     }
 
@@ -237,6 +271,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const ok = await conferirSenha(String(b.senha ?? ''), u?.senha_hash ?? HASH_FALSO)
       if (!u || !ok) throw new Erro(401, 'E-mail ou senha incorretos.')
       abrirSessao(res, req, u.id)
+      contar('entrada')
       return resposta(res, 200, { id: u.id })
     }
 
@@ -262,6 +297,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         const base = urlApp || `${https(req) ? 'https' : 'http'}://${req.headers.host}`
         const msg = emailRedefinicao({ nome: conta.nome, link: `${base}/#/redefinir-senha?t=${token}` })
         // envia sem esperar: a resposta leva o mesmo tempo com ou sem conta (não revela quem tem cadastro)
+        contar('pedido_nova_senha')
         enviar(smtp, { para: conta.email, ...msg }).catch((err) => console.error('Falha ao enviar o e-mail de nova senha:', err.message))
       }
       return resposta(res, 200, { ok: true })
@@ -279,13 +315,19 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       q('DELETE FROM redefinicoes WHERE usuario_id = ?').run(r.usuario_id)
       q('DELETE FROM sessoes WHERE usuario_id = ?').run(r.usuario_id) // quem estava com a conta aberta em outro aparelho sai
       abrirSessao(res, req, r.usuario_id)
+      contar('nova_senha')
       return resposta(res, 200, { id: r.usuario_id })
     }
 
     // daqui para baixo, só com sessão
     const u = logada(req)
+    marcarAtiva(u)
 
-    if (rota === '/eu' && m === 'GET') return resposta(res, 200, clienteDoApp(u))
+    if (rota === '/eu' && m === 'GET') return resposta(res, 200, { ...clienteDoApp(u), ...(ehAdmin(u) ? { admin: true } : {}) })
+    if (rota === '/painel/uso' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      return resposta(res, 200, numerosDeUso())
+    }
 
     if (rota === '/perfil' && m === 'PUT') {
       const b = await lerCorpo(req)
@@ -319,6 +361,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       })
     }
     if (rota === '/conta' && m === 'DELETE') {
+      q('DELETE FROM uso_ativos WHERE chave = ?').run(chaveUso(u.id))
+      contar('exclusao')
       q('DELETE FROM usuarios WHERE id = ?').run(u.id) // apaga em cascata sessões, cronograma, diário, fotos, diagnósticos e avisos
       fs.rmSync(path.join(dataDir, 'fotos', u.id), { recursive: true, force: true })
       fecharCookie(res, req)
@@ -346,6 +390,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const t = agora()
       q('INSERT INTO cronogramas (usuario_id, perfil, feitos, inicio, atualizado_em) VALUES (?,?,?,?,?) ON CONFLICT(usuario_id) DO UPDATE SET perfil = excluded.perfil, feitos = excluded.feitos, inicio = excluded.inicio, atualizado_em = excluded.atualizado_em')
         .run(u.id, perfil ? JSON.stringify(perfil) : null, JSON.stringify(b.feitos), perfil && DATA.test(String(perfil.inicio)) ? perfil.inicio : null, t)
+      contar('cronograma')
       return resposta(res, 200, { atualizado_em: t })
     }
 
@@ -362,6 +407,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         ins.run(u.id, d.data, nota(d.frizz), nota(d.brilho), nota(d.maciez), t)
         out[d.data] = t
       }
+      contar('diario')
       return resposta(res, 200, out)
     }
 
@@ -369,7 +415,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const b = await lerCorpo(req, LIMITE_FOTO)
       if (b.tipo !== 'evolucao' && b.tipo !== 'diagnostico') throw ruim('Tipo de foto inválido.')
       if (q('SELECT COUNT(*) AS n FROM fotos WHERE usuario_id = ?').get(u.id).n >= 500) throw ruim('Limite de fotos atingido.')
-      return resposta(res, 201, { id: guardarFoto(u.id, b.tipo, b.imagem) })
+      const fotoId = guardarFoto(u.id, b.tipo, b.imagem)
+      contar('foto')
+      return resposta(res, 201, { id: fotoId })
     }
     r = /^\/fotos\/([0-9a-f-]{36})$/i.exec(rota)
     if (r && m === 'GET') {
@@ -392,6 +440,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       if (q('SELECT 1 FROM diagnosticos WHERE id = ?').get(id)) throw ruim('Diagnóstico inválido.')
       const fotoId = b.foto ? guardarFoto(u.id, 'diagnostico', b.foto) : null
       q('INSERT INTO diagnosticos (id, usuario_id, respostas, resultado, foto_id, criado_em) VALUES (?,?,?,?,?,?)').run(id, u.id, respostas ? JSON.stringify(respostas) : null, JSON.stringify(resultado), fotoId, agora())
+      contar('diagnostico')
       return resposta(res, 201, { id })
     }
 

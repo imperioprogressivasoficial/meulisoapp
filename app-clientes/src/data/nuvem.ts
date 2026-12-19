@@ -79,6 +79,16 @@ export async function carregarBanco(): Promise<Banco> {
 export interface CronogramaDaNuvem { perfil: Record<string, unknown> | null; feitos: string[]; inicio: string | null; atualizado_em: string }
 export interface DiaDaNuvem { dia: string; frizz: number; brilho: number; maciez: number; atualizado_em: string }
 
+/* ---------- números do app (só admin) ---------- */
+export interface DiaDeUso { dia: string; ativas: number; cadastro?: number; diario?: number; cronograma?: number; foto?: number; diagnostico?: number }
+export interface NumerosDeUso {
+  contas: number; novas7: number; ativasHoje: number; ativas7: number; ativas30: number
+  retencao3aSemana: { turma: number; voltaram: number }
+  totais: Record<string, number>
+  dias: DiaDeUso[]
+}
+export const numerosDeUso = () => chamar<NumerosDeUso>('GET', '/painel/uso')
+
 /* ---------- ações ---------- */
 export const nuvem = {
   atualizarPerfil: (c: Cliente) => chamar('PUT', '/perfil', { nome: c.nome, aniversario: c.aniversario ?? null, marketing: c.consentimentoMarketing ?? false }),

@@ -32,6 +32,8 @@ services:
       SMTP_USUARIO: ${SMTP_USUARIO:-}
       SMTP_SENHA: ${SMTP_SENHA:-}
       SMTP_DE: ${SMTP_DE:-}
+      # Contas que veem "Números do app" no Perfil (e-mails separados por vírgula).
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     volumes:
       - meuliso_dados:/data
     labels:

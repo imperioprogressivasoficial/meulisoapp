@@ -96,7 +96,8 @@ export function Ajuda({ cliente }: { cliente?: Cliente }) {
           <Cartao className="ajd-contato">
             <strong className="ajd-contato__titulo">Fale com a gente</strong>
             <span className="suave">Não achou o que procurava? Mande um e-mail para o suporte do Meu Liso.</span>
-            <BotaoLink variante="contorno" icone={Mail} href={`mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent('Ajuda com o Meu Liso')}`}>{EMAIL_SUPORTE}</BotaoLink>
+            <BotaoLink variante="contorno" icone={Mail} href={`mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent('Ajuda com o Meu Liso')}`}>Mandar e-mail</BotaoLink>
+            <span className="suave centro ajd-contato__email">{EMAIL_SUPORTE}</span>
           </Cartao>
         )}
 

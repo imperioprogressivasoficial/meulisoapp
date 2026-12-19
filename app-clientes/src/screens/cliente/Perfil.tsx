@@ -1,4 +1,4 @@
-import { Bell, CircleHelp, LogOut, RotateCcw, Settings, User } from 'lucide-react'
+import { BarChart3, Bell, CircleHelp, LogOut, RotateCcw, Settings, User } from 'lucide-react'
 import { IlCabelo, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao } from '../../ds/ilustras'
 import type { Cliente } from '../../types'
 import { Avatar, Botao, Cabecalho, Campo, CampoAniversario, Cartao, ItemLista } from '../../ds/componentes'
@@ -41,6 +41,7 @@ export function Perfil({ cliente }: { cliente: Cliente }) {
           <ItemLista icone={Bell} titulo="Notificações" onClick={() => navegar('/notificacoes')} seta />
           <ItemLista icone={Settings} titulo="Configurações e privacidade" subtitulo="Avisos, seus dados e exclusão de conta" onClick={() => navegar('/configuracoes')} seta />
           <ItemLista icone={CircleHelp} titulo="Ajuda" subtitulo="Perguntas frequentes" onClick={() => navegar('/ajuda')} seta />
+          {cliente.admin && <ItemLista icone={BarChart3} titulo="Números do app" subtitulo="Contas, uso e retenção" onClick={() => navegar('/numeros')} seta />}
         </Cartao>
 
         <InstalarApp fixo />
