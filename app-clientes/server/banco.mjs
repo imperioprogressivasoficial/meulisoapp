@@ -72,6 +72,14 @@ CREATE TABLE IF NOT EXISTS notificacoes (
   criado_em TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS notificacoes_usuario ON notificacoes(usuario_id);
+CREATE TABLE IF NOT EXISTS redefinicoes (
+  token_hash TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  criada_em TEXT NOT NULL,
+  expira_em TEXT NOT NULL,
+  usada_em TEXT
+);
+CREATE INDEX IF NOT EXISTS redefinicoes_usuario ON redefinicoes(usuario_id);
 `
 
 export function abrirBanco(dataDir) {

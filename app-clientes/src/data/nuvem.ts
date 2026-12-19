@@ -59,6 +59,10 @@ export interface DadosCadastro {
 export const cadastrarNuvem = (d: DadosCadastro) => chamar<{ id: string }>('POST', '/cadastro', { ...d, aceite: true })
 export const entrarNuvem = (email: string, senha: string) => chamar<{ id: string }>('POST', '/entrar', { email, senha })
 export const sairNuvem = async () => { await chamar('POST', '/sair').catch(() => undefined) }
+/** Pede o link de nova senha por e-mail. A resposta é igual exista ou não a conta. */
+export const pedirNovaSenha = (email: string) => chamar<{ ok: true }>('POST', '/senha/esqueci', { email })
+/** Usa o link do e-mail: grava a nova senha e já abre a sessão neste aparelho. */
+export const redefinirSenhaNuvem = (token: string, senha: string) => chamar<{ id: string }>('POST', '/senha/redefinir', { token, senha })
 
 /* ---------- leitura: servidor → formato do app ---------- */
 export async function carregarBanco(): Promise<Banco> {

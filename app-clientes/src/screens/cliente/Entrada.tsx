@@ -9,7 +9,7 @@ import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
 import { festejar } from '../../ds/confete'
-import { modoNuvem } from '../../data/nuvem'
+import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
 import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
 import type { RespostasOnboarding } from '../../types'
@@ -17,7 +17,7 @@ import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, p
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Etapa = 'boas-vindas' | IdPergunta | 'montando' | 'plano' | 'conta' | 'entrar' | 'telefone' | 'codigo' | 'cadastro'
+type Etapa = 'boas-vindas' | IdPergunta | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
 const QUIZ: Etapa[] = [...ORDEM_ONBOARDING, 'plano']
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
@@ -79,6 +79,7 @@ export function Entrada() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [verSenha, setVerSenha] = useState(false)
+  const [linkPedido, setLinkPedido] = useState(false)
   const digitos = tel.replace(/\D/g, '')
   const digitosWhats = whats.replace(/\D/g, '')
 
@@ -196,7 +197,30 @@ export function Entrada() {
         <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
         <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || senha.length < 1 || enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Botao>
         <Botao type="button" variante="texto" onClick={() => irPara(ORDEM_ONBOARDING[0])}>Ainda não tenho conta</Botao>
-        <p className="ob-letras">Esqueceu a senha? A redefinição por e-mail chega em breve.</p>
+        <Botao type="button" variante="texto" onClick={() => { setLinkPedido(false); irPara('esqueci') }}>Esqueci minha senha</Botao>
+      </form>
+    )
+  else if (etapa === 'esqueci')
+    tela = linkPedido ? (
+      <div className="pilha">
+        <Pergunta titulo="Confira o seu e-mail" texto={`Se houver uma conta com ${email.trim()}, enviamos um link para criar uma nova senha. Ele vale por 1 hora.`} />
+        <Alerta tom="info">Não chegou em alguns minutos? Olhe a caixa de spam ou promoções.</Alerta>
+        <Botao type="button" onClick={voltar}>Voltar para entrar</Botao>
+        <Botao type="button" variante="texto" onClick={() => setLinkPedido(false)}>Mandar de novo</Botao>
+      </div>
+    ) : (
+      <form
+        className="pilha"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          setEnviando(true)
+          try { await pedirNovaSenha(email.trim()); setLinkPedido(true) } catch (err) { toast(mensagemErro(err)) }
+          setEnviando(false)
+        }}
+      >
+        <Pergunta titulo="Vamos criar uma nova senha" texto="Digite o e-mail da sua conta. Mandamos um link para você escolher a nova senha." />
+        <Campo icone={Mail} placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
+        <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || enviando}>{enviando ? 'Enviando…' : 'Enviar link'}</Botao>
       </form>
     )
   else if (etapa === 'telefone')

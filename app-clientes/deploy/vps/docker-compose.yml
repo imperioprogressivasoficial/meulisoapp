@@ -23,6 +23,15 @@ services:
     environment:
       PORT: "80"
       DATA_DIR: /data
+      APP_URL: https://meuliso.n8nimperio.tech
+      # E-mail de "Esqueci minha senha". Os valores ficam só nas variáveis do projeto na VPS
+      # (Hostinger: Docker Manager > meuliso > variáveis), nunca neste arquivo.
+      # Sem SMTP_HOST, o app avisa que a recuperação por e-mail ainda não está disponível.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+      SMTP_DE: ${SMTP_DE:-}
     volumes:
       - meuliso_dados:/data
     labels:

@@ -10,10 +10,12 @@ import zlib from 'node:zlib'
 import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 import { abrirBanco, copiaDoBanco } from './banco.mjs'
+import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
 
 const scrypt = promisify(crypto.scrypt)
 const COOKIE = 'ml_sessao'
 const DIAS_SESSAO = 60
+const MINUTOS_REDEFINICAO = 60
 const LIMITE_JSON = 256 * 1024
 const LIMITE_FOTO = 8 * 1024 * 1024 // corpo (base64) de uma foto
 const agora = () => new Date().toISOString()
@@ -118,13 +120,22 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
 const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
 
-export function criarServidor({ dataDir, dist }) {
+export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail }) {
   const db = abrirBanco(dataDir)
+  const smtp = configEmail(env)
+  // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
+  const urlApp = (env.APP_URL || '').replace(/\/+$/, '')
+  const limiteRedefinicao = new Limite(5, 60 * 60_000) // pedidos de link por e-mail
+  const limiteTroca = new Limite(10, 15 * 60_000) // tentativas de usar um link
   const limiteLogin = new Limite(10, 15 * 60_000)
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const q = (sql) => db.prepare(sql)
 
-  const limpar = () => { q('DELETE FROM sessoes WHERE expira_em < ?').run(agora()); limiteLogin.limpa(); limiteCadastro.limpa() }
+  const limpar = () => {
+    q('DELETE FROM sessoes WHERE expira_em < ?').run(agora())
+    q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
+    limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa()
+  }
   const copiar = () => { try { copiaDoBanco(db, dataDir) } catch (e) { console.error('Falha na cópia do banco', e) } }
   limpar(); copiar()
   const timers = [setInterval(limpar, 3_600_000), setInterval(copiar, 6 * 3_600_000)]
@@ -234,6 +245,41 @@ export function criarServidor({ dataDir, dist }) {
       if (token) q('DELETE FROM sessoes WHERE token_hash = ?').run(hash(token))
       fecharCookie(res, req)
       return resposta(res, 200, { ok: true })
+    }
+
+    /* ---------- esqueci a senha: link por e-mail, vale 1 hora, uso único ---------- */
+    if (rota === '/senha/esqueci' && m === 'POST') {
+      if (!smtp) throw new Erro(503, 'A recuperação de senha por e-mail ainda não está disponível. Fale com o suporte do Meu Liso.')
+      const b = await lerCorpo(req)
+      const e = email(b.email)
+      limiteRedefinicao.bate(`ip:${ip(req)}`); limiteRedefinicao.bate(`email:${e}`)
+      const conta = q('SELECT id, nome, email FROM usuarios WHERE email = ?').get(e)
+      if (conta) {
+        const token = crypto.randomBytes(32).toString('base64url')
+        q('DELETE FROM redefinicoes WHERE usuario_id = ?').run(conta.id) // só o link mais novo vale
+        q('INSERT INTO redefinicoes (token_hash, usuario_id, criada_em, expira_em) VALUES (?,?,?,?)')
+          .run(hash(token), conta.id, agora(), new Date(Date.now() + MINUTOS_REDEFINICAO * 60_000).toISOString())
+        const base = urlApp || `${https(req) ? 'https' : 'http'}://${req.headers.host}`
+        const msg = emailRedefinicao({ nome: conta.nome, link: `${base}/#/redefinir-senha?t=${token}` })
+        // envia sem esperar: a resposta leva o mesmo tempo com ou sem conta (não revela quem tem cadastro)
+        enviar(smtp, { para: conta.email, ...msg }).catch((err) => console.error('Falha ao enviar o e-mail de nova senha:', err.message))
+      }
+      return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/senha/redefinir' && m === 'POST') {
+      limiteTroca.bate(ip(req))
+      const b = await lerCorpo(req)
+      const token = String(b.token ?? '')
+      const r = /^[\w-]{20,100}$/.test(token)
+        ? q('SELECT * FROM redefinicoes WHERE token_hash = ? AND usada_em IS NULL AND expira_em > ?').get(hash(token), agora())
+        : null
+      if (!r) throw new Erro(400, 'Este link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".')
+      const nova = senha(b.senha)
+      q('UPDATE usuarios SET senha_hash = ? WHERE id = ?').run(await gerarHash(nova), r.usuario_id)
+      q('DELETE FROM redefinicoes WHERE usuario_id = ?').run(r.usuario_id)
+      q('DELETE FROM sessoes WHERE usuario_id = ?').run(r.usuario_id) // quem estava com a conta aberta em outro aparelho sai
+      abrirSessao(res, req, r.usuario_id)
+      return resposta(res, 200, { id: r.usuario_id })
     }
 
     // daqui para baixo, só com sessão

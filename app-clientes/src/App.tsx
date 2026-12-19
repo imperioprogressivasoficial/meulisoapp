@@ -24,6 +24,7 @@ import { Ajuda } from './screens/cliente/Ajuda'
 import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
+import { RedefinirSenha } from './screens/publico/RedefinirSenha'
 
 /** Troca de aba: entra pelo lado para onde a aba está (custom = -1, 0 ou 1). */
 const VAI_E_VEM = {
@@ -80,7 +81,7 @@ export default function App() {
 
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
   const ehDemo = raiz === 'demo' && !modoNuvem()
-  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos']
+  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha']
   const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
   if (!conhecida && !ehDemo) return null
@@ -104,6 +105,7 @@ export default function App() {
   if (raiz === 'ajuda') return publica(<Ajuda cliente={cliente} />)
   if (raiz === 'privacidade') return publica(<Privacidade />)
   if (raiz === 'termos') return publica(<Termos />)
+  if (raiz === 'redefinir-senha') return publica(<RedefinirSenha />)
 
   if (!cliente) {
     if (raiz === 'diagnostico') return publica(<Diagnostico />)

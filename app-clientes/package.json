@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node server/index.mjs",
-    "test:server": "node server/teste.mjs",
+    "test:server": "node server/teste.mjs && node server/teste-senha.mjs",
     "test:conhecimento": "node scripts/testar-conhecimento.ts"
   },
   "dependencies": {
