@@ -103,6 +103,21 @@ export const REGRAS: Regra[] = [
     titulo: 'Alguma queda diária é normal',
     texto: 'Perder algumas dezenas de fios por dia (em geral até cerca de 100) faz parte do ciclo do cabelo. Queda forte, repentina ou em falhas merece avaliação de um dermatologista.',
   },
+  {
+    id: 'fio-molhado-fragil', tema: 'reconstrucao', confianca: 'consolidada', fontes: ['robbins2012'],
+    titulo: 'Molhado, o fio estica mais e fica mais frágil',
+    texto: 'A água entra no fio e deixa a queratina mais flexível: molhado, ele estica bem mais e quebra com menos força. Por isso o teste de elasticidade é feito com o fio molhado, devagar, e o cabelo molhado pede pente de dentes largos.',
+  },
+  {
+    id: 'mecha-leitura', tema: 'reconstrucao', confianca: 'a-validar', fontes: [],
+    titulo: 'Como ler o teste da mecha',
+    texto: 'No teste de elasticidade, o fio molhado que estica um pouco e volta está equilibrado; o que estica como chiclete e não volta está pedindo reconstrução; o que quebra quase sem esticar está pedindo hidratação. É a leitura usada em salão, para orientar o cuidado em casa.',
+  },
+  {
+    id: 'pontas-duplas', tema: 'nutricao', confianca: 'consenso', fontes: ['robbins2012', 'gavazzoni2015'],
+    titulo: 'Ponta aberta não se fecha',
+    texto: 'Condicionador e óleo alinham e protegem a ponta por alguns dias, mas a ponta dupla não volta a ser inteira. Aparar as pontas evita que a abertura suba pelo fio.',
+  },
 ]
 
 export const regrasDaEtapa = (etapa: Etapa, tipo?: TipoCabelo | '') =>

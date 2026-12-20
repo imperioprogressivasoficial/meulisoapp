@@ -46,11 +46,11 @@ const ABAS = [
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
-  diagnostico: 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', 'perfil-cabelo': 'perfil',
+  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', 'perfil-cabelo': 'perfil',
 }
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
-  inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, dicas: false,
+  inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
   notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false, assistente: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
@@ -121,7 +121,6 @@ export default function App() {
   if (raiz === 'redefinir-senha') return publica(<RedefinirSenha />)
 
   if (!cliente) {
-    if (raiz === 'diagnostico') return publica(<Diagnostico />)
     return <>{lateral}<Entrada /><Toaster /><CamadaConfete /></>
   }
 
@@ -130,7 +129,7 @@ export default function App() {
     case 'cuidados': tela = sub ? <EtapaCuidado cliente={cliente} etapa={sub as 'H' | 'N' | 'R'} /> : <Cuidados cliente={cliente} />; break
     case 'diario': tela = <Diario cliente={cliente} />; break
     case 'evolucao': tela = <Evolucao cliente={cliente} />; break
-    case 'diagnostico': tela = <Diagnostico cliente={cliente} />; break
+    case 'diagnostico': case 'teste-da-mecha': tela = <Diagnostico cliente={cliente} />; break
     case 'dicas': tela = <Dicas cliente={cliente} />; break
     case 'notificacoes': tela = <Notificacoes cliente={cliente} />; break
     case 'perfil': tela = <Perfil cliente={cliente} />; break

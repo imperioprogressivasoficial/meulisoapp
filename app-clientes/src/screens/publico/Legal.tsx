@@ -46,7 +46,7 @@ export function Privacidade() {
           <li><strong>Conta:</strong> nome, e-mail e senha (guardada só em forma cifrada, ninguém da equipe consegue ler), telefone e data de aniversário (opcionais).</li>
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
-          <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e diagnóstico que você registrar.</li>
+          <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e testes da mecha que você registrar.</li>
           <li><strong>Assistente:</strong> as perguntas que você fizer e as respostas, guardadas por 90 dias para a equipe melhorar as respostas (a equipe vê sem o seu nome e e-mail).</li>
           <li><strong>Técnicos:</strong> o endereço de avisos do seu aparelho, se você ativar os lembretes no celular; relatos de erro do app (sem nome nem e-mail); e contagens de uso sem identificar você (por exemplo, quantas pessoas abriram o app no dia).</li>
         </ul>
@@ -95,7 +95,7 @@ export function Termos() {
     <Documento titulo="Termos de Uso">
       <p>Ao usar o Meu Liso, você concorda com estes termos. Leia com atenção.</p>
       <Secao titulo="1. O que é o Meu Liso">
-        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, diagnóstico, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}, CNPJ {CNPJ}.</p>
+        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, teste da mecha, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}, CNPJ {CNPJ}.</p>
       </Secao>
       <Secao titulo="2. Orientações, não tratamento">
         <p>As recomendações do app são orientações gerais de cuidado e não substituem avaliação de profissional habilitado ou de dermatologista. Em caso de queda intensa, feridas, coceira forte ou reação a produtos, procure um médico. Faça teste de mecha e de alergia antes de usar produtos novos.</p>

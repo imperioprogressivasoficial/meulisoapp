@@ -15,7 +15,7 @@ import './ajuda.css'
    ========================================================= */
 
 /** Rotas que abrem sem login; as demais levam à tela de entrada. */
-const PUBLICAS = ['/diagnostico', '/ajuda', '/privacidade', '/termos', '/conheca']
+const PUBLICAS = ['/ajuda', '/privacidade', '/termos', '/conheca']
 /** O e-mail de suporte só aparece depois de configurado em data/config.ts. */
 const emailConfigurado = /^[^\s@[\]]+@[^\s@]+\.[^\s@]+$/.test(EMAIL_SUPORTE)
 

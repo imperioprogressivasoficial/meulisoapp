@@ -1,4 +1,5 @@
 import { BarChart3, Bell, MessageSquareHeart, CircleHelp, LogOut, RotateCcw, Settings } from 'lucide-react'
+import { ultimoTesteMecha } from '../../data/testeMecha'
 import { IlCabelo, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao } from '../../ds/ilustras'
 import type { Cliente } from '../../types'
 import { Avatar, Botao, Cabecalho, Campo, CampoAniversario, Cartao, ItemLista } from '../../ds/componentes'
@@ -33,7 +34,7 @@ export function Perfil({ cliente }: { cliente: Cliente }) {
           <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo={resumoPerfil(cliente.onboarding) ?? 'Responda e deixe o app com a sua cara'} onClick={() => navegar('/perfil-cabelo')} seta />
           <ItemLista icone={IlEstrela} titulo="Diário do cabelo" onClick={() => navegar('/diario')} seta />
           <ItemLista icone={IlGaleria} titulo="Evolução" subtitulo={fotos ? `${fotos} ${fotos === 1 ? 'foto' : 'fotos'}` : 'Guarde a primeira foto'} onClick={() => navegar('/evolucao')} seta />
-          <ItemLista icone={IlDiagnostico} titulo="Diagnóstico capilar" subtitulo={cliente.diagnosticos[0] ? `Último: ${formatarData(cliente.diagnosticos[0].data, { day: '2-digit', month: 'short' })}` : 'Descubra o que seu fio pede'} onClick={() => navegar('/diagnostico')} seta />
+          <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo={ultimoTesteMecha(cliente) ? `Último: ${formatarData(ultimoTesteMecha(cliente)!.data, { day: '2-digit', month: 'short' })}` : '5 minutos, em casa'} onClick={() => navegar('/teste-da-mecha')} seta />
           <ItemLista icone={IlNutricao} titulo="Dicas de cuidado" onClick={() => navegar('/dicas')} seta />
         </Cartao>
 

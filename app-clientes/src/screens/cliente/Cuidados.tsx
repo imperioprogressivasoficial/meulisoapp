@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ultimoTesteMecha } from '../../data/testeMecha'
 import { Bell, Check, Clock, Pencil, RotateCcw } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
@@ -37,7 +38,7 @@ export function Cuidados({ cliente }: { cliente: Cliente }) {
         <div className="grade-2 cuid-atalhos">
           <Bloco icone={IlEstrela} titulo="Diário do cabelo" onClick={() => navegar('/diario')} />
           <Bloco icone={IlGaleria} titulo="Evolução" onClick={() => navegar('/evolucao')} />
-          <Bloco icone={IlDiagnostico} titulo="Diagnóstico capilar" onClick={() => navegar('/diagnostico')} />
+          <Bloco icone={IlDiagnostico} titulo="Teste da mecha" onClick={() => navegar('/teste-da-mecha')} />
           <Bloco icone={IlCabelo} titulo="Meu perfil de cabelo" onClick={() => navegar('/perfil-cabelo')} />
           <Bloco icone={IlNutricao} titulo="Dicas de cuidado" onClick={() => navegar('/dicas')} />
         </div>
@@ -60,7 +61,7 @@ function Bloco({ icone: I, titulo, onClick }: { icone: Icone; titulo: string; on
 function Configurar({ cliente }: { cliente: Cliente }) {
   const doCadastro = cronogramaDasRespostas(cliente)
   const [editar, setEditar] = useState(!doCadastro)
-  const [estado, setEstado] = useState<EstadoFio | ''>(cliente.onboarding?.estado ?? '')
+  const [estado, setEstado] = useState<EstadoFio | ''>(ultimoTesteMecha(cliente)?.estado ?? cliente.onboarding?.estado ?? '')
   const [lavagens, setLavagens] = useState<Lavagens | 0>(cliente.onboarding?.lavagens ?? 0)
   const q = quimicaRecente(cliente)
   const criar = (e: EstadoFio, l: Lavagens, lembretes: boolean) => {

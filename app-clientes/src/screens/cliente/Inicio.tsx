@@ -175,7 +175,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
 
         <TituloSecao>Mais para você</TituloSecao>
         <Cartao className="mais-lista">
-          <ItemLista icone={IlDiagnostico} titulo="Diagnóstico capilar" subtitulo="Cinco perguntas e uma foto" onClick={() => navegar('/diagnostico')} seta />
+          <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
           <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
           <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
           <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />

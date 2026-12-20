@@ -221,7 +221,7 @@ export function salvarDiagnostico(clienteId: string | undefined, d: Diagnostico)
       .then((n) => (n ? sincronizar() : undefined))
       .catch((e) => {
         console.warn('Diagnóstico não foi para a nuvem', e)
-        toast('Não foi possível salvar o diagnóstico na nuvem agora. Ele ficou guardado neste aparelho e vai ser enviado de novo.')
+        toast('Não foi possível salvar o teste na nuvem agora. Ele ficou guardado neste aparelho e vai ser enviado de novo.')
       })
   }
   mutar((b) => {

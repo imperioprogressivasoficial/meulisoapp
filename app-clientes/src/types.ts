@@ -24,6 +24,10 @@ export interface Diagnostico {
   rotina: string[]
   observacoes: string[]
   fotoId?: string
+  /** 'mecha' = teste da mecha feito em casa; ausente = diagnóstico antigo (questionário). */
+  origem?: 'mecha'
+  /** Estado do fio lido no teste da mecha (vai para o cronograma). */
+  estado?: EstadoFio
 }
 
 export interface Notificacao {

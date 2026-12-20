@@ -24,7 +24,7 @@ export interface PerguntaAjuda {
 export const CATEGORIAS_AJUDA: { id: CategoriaAjuda; nome: string }[] = [
   { id: 'cronograma', nome: 'Cronograma e cuidados' },
   { id: 'diario', nome: 'Diário do cabelo' },
-  { id: 'evolucao', nome: 'Evolução e diagnóstico' },
+  { id: 'evolucao', nome: 'Evolução e teste da mecha' },
   { id: 'conta', nome: 'Conta e acesso' },
   { id: 'privacidade', nome: 'Privacidade e dados' },
 ]
@@ -73,16 +73,16 @@ export const PERGUNTAS_AJUDA: PerguntaAjuda[] = [
     texto: ['Tudo bem: o gráfico só pula aquele dia. O diário registra o dia de hoje; se você salvar de novo no mesmo dia, o registro é atualizado.'],
     termos: 'esqueci ontem editar',
   },
-  /* ---------- evolução e diagnóstico ---------- */
+  /* ---------- evolução e teste da mecha ---------- */
   {
     id: 'evolucao-fotos', categoria: 'evolucao', pergunta: 'Onde ficam as fotos da Evolução?',
     texto: ['No modo demonstração, só neste aparelho. Com a conta conectada, numa pasta privada da sua conta, que só você vê.', 'Com duas fotos ou mais, o app compara a primeira com a mais recente.'],
     acao: { rotulo: 'Abrir a Evolução', rota: '/evolucao' }, termos: 'foto galeria antes depois comparar',
   },
   {
-    id: 'diagnostico', categoria: 'evolucao', pergunta: 'O diagnóstico capilar substitui um profissional?',
-    texto: ['Não. É uma orientação de cuidados a partir das suas respostas: tipo de fio, porosidade provável e uma rotina sugerida.', 'Queda forte ou repentina, coceira, feridas ou descamação no couro cabeludo pedem consulta com um dermatologista.'],
-    acao: { rotulo: 'Fazer o diagnóstico', rota: '/diagnostico' }, termos: 'porosidade analise teste queda dermatologista',
+    id: 'diagnostico', categoria: 'evolucao', pergunta: 'Como funciona o teste da mecha?',
+    texto: ['Você separa uma mecha da nuca e, em 5 minutos, testa o toque, a água, a elasticidade do fio molhado e as pontas. O app lê as respostas, diz o estado do fio e ajusta o cronograma.', 'É um teste caseiro: mostra sinais do fio, não substitui um profissional. Queda forte ou repentina, coceira, feridas ou descamação no couro cabeludo pedem consulta com um dermatologista.'],
+    acao: { rotulo: 'Fazer o teste da mecha', rota: '/teste-da-mecha' }, termos: 'teste mecha porosidade elasticidade diagnostico analise queda dermatologista',
   },
   /* ---------- conta ---------- */
   {
@@ -103,7 +103,7 @@ export const PERGUNTAS_AJUDA: PerguntaAjuda[] = [
   /* ---------- privacidade ---------- */
   {
     id: 'privacidade-dados', categoria: 'privacidade', pergunta: 'Quais dados o app guarda?',
-    texto: ['Seu nome, WhatsApp, data de aniversário (se informar), as respostas do perfil de cabelo, os diagnósticos e as fotos da Evolução. O cronograma e o diário ficam no próprio aparelho.', 'Nunca vendemos seus dados.'],
+    texto: ['Seu nome e e-mail, WhatsApp e aniversário (se informar), as respostas do perfil de cabelo, os testes da mecha, o cronograma, o diário e as fotos da Evolução.', 'Nunca vendemos seus dados.'],
     acao: { rotulo: 'Política de Privacidade', rota: '/privacidade' }, termos: 'lgpd dados privacidade',
   },
   {

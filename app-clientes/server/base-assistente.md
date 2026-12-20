@@ -17,6 +17,9 @@
 - Formol: irritante e regulamentado: O formaldeído (formol) irrita pele, olhos e vias aéreas, e o uso em produtos de alisamento é regulamentado pela Anvisa. Prefira produtos regularizados e aplicação por profissional.
 - O cabelo cresce devagar: Em média o cabelo cresce em torno de 1 cm por mês, com variação entre pessoas e tipos de cabelo. Cuidar do comprimento evita perder pela quebra o que cresce na raiz.
 - Alguma queda diária é normal: Perder algumas dezenas de fios por dia (em geral até cerca de 100) faz parte do ciclo do cabelo. Queda forte, repentina ou em falhas merece avaliação de um dermatologista.
+- Molhado, o fio estica mais e fica mais frágil: A água entra no fio e deixa a queratina mais flexível: molhado, ele estica bem mais e quebra com menos força. Por isso o teste de elasticidade é feito com o fio molhado, devagar, e o cabelo molhado pede pente de dentes largos.
+- Como ler o teste da mecha: No teste de elasticidade, o fio molhado que estica um pouco e volta está equilibrado; o que estica como chiclete e não volta está pedindo reconstrução; o que quebra quase sem esticar está pedindo hidratação. É a leitura usada em salão, para orientar o cuidado em casa. [prática de salão, sem estudo direto: apresente como prática comum]
+- Ponta aberta não se fecha: Condicionador e óleo alinham e protegem a ponta por alguns dias, mas a ponta dupla não volta a ser inteira. Aparar as pontas evita que a abertura suba pelo fio.
 
 ## O cronograma capilar do app
 

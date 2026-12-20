@@ -125,7 +125,6 @@ export function Entrada() {
         onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')}
         rodape={
           <div className="ob-links">
-            <button onClick={() => navegar('/diagnostico')}>Diagnóstico capilar</button>
             <button onClick={() => navegar('/conheca')}>Conheça o Meu Liso</button>
             {!modoNuvem() && <button onClick={() => { entrar('demo'); navegar('/inicio') }}>Cliente demo</button>}
           </div>
