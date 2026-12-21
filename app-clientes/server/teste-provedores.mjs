@@ -37,7 +37,22 @@ const tokGoogle = (extra = {}) => assinar(google, 'g1', { iss: 'https://accounts
 const tokApple = (extra = {}) => assinar(apple, 'a1', { iss: 'https://appleid.apple.com', aud: AID, sub: 'a-222', email: 'x1y2@privaterelay.appleid.com', email_verified: 'true', iat: agora(), exp: agora() + 600, ...extra })
 
 const env = { GOOGLE_CLIENT_ID: GID, APPLE_CLIENT_ID: AID }
-const servidor = criarServidor({ dataDir: path.join(tmp, 'dados'), dist, env, buscarChavesProvedor })
+// Google respondendo à conferência do token de acesso (botão próprio do app)
+const ACESSOS = {
+  'ya29.acesso-bom-da-lia-0001': { aud: GID, azp: GID, sub: 'g-777', email: 'lia@gmail.com', email_verified: 'true', expires_in: '3500' },
+  'ya29.acesso-de-outro-app-01': { aud: 'outro.apps.googleusercontent.com', azp: 'outro.apps.googleusercontent.com', sub: 'g-888', email: 'x@gmail.com', email_verified: 'true', expires_in: '3500' },
+  'ya29.acesso-vencido-000001': { aud: GID, azp: GID, sub: 'g-999', email: 'v@gmail.com', email_verified: 'true', expires_in: '0' },
+}
+const consultarGoogle = async (url, headers = {}) => {
+  if (url.startsWith('https://oauth2.googleapis.com/tokeninfo?access_token=')) {
+    const t = decodeURIComponent(url.split('=')[1]); if (!ACESSOS[t]) throw new Error('google 400'); return ACESSOS[t]
+  }
+  if (url === 'https://openidconnect.googleapis.com/v1/userinfo') {
+    const t = String(headers.Authorization ?? '').replace('Bearer ', ''); return { sub: ACESSOS[t]?.sub, name: 'Lia Santos' }
+  }
+  throw new Error('url inesperada ' + url)
+}
+const servidor = criarServidor({ dataDir: path.join(tmp, 'dados'), dist, env, buscarChavesProvedor, consultarGoogle })
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${servidor.address().port}`
 const desligado = criarServidor({ dataDir: path.join(tmp, 'dados2'), dist, env: {}, buscarChavesProvedor })
@@ -139,6 +154,17 @@ try {
   ok('excluir a conta apaga também o vínculo com a Apple')
   ok(`chaves públicas buscadas ${buscas}x e reaproveitadas (cache)`)
   assert.ok(buscas <= 4)
+  // botão próprio do Google (token de acesso conferido no Google)
+  const lia = aparelho()
+  const r9 = await lia('POST', '/api/entrar/provedor', { provedor: 'google', acesso: 'ya29.acesso-bom-da-lia-0001', aceite: true })
+  assert.equal(r9.status, 201)
+  const euLia = (await lia('GET', '/api/eu')).corpo
+  assert.equal(euLia.email, 'lia@gmail.com'); assert.equal(euLia.nome, 'Lia Santos')
+  assert.equal((await aparelho()('POST', '/api/entrar/provedor', { provedor: 'google', acesso: 'ya29.acesso-bom-da-lia-0001' })).corpo.id, r9.corpo.id)
+  for (const t of ['ya29.acesso-de-outro-app-01', 'ya29.acesso-vencido-000001', 'ya29.inventado-que-nao-existe', 'curto'])
+    assert.equal((await aparelho()('POST', '/api/entrar/provedor', { provedor: 'google', acesso: t, aceite: true })).status, 401, t)
+  ok('botão próprio do Google: cria e reabre a conta; token de outro app, vencido ou inventado é recusado')
+
   // o limite de tentativas vale também aqui
   const insistente = aparelho()
   let ultimo

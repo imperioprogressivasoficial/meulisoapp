@@ -184,9 +184,7 @@
 .ob-ver-senha { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: none; border: 0; padding: 4px 2px; font: inherit; font-size: var(--t-sm); color: var(--texto-suave); cursor: pointer; }
 .ob-ver-senha:hover { color: var(--texto); }
 
-/* Entrar com Google (botão oficial, desenhado pelo Google) e Apple */
-.ob-provedor-google { min-height: 44px; display: flex; justify-content: center; }
-.ob-provedor-google > div { width: 100%; display: flex; justify-content: center; }
+/* Entrar com Google e Apple: separador "ou com e-mail" */
 .ob-provedores .ob-letras { margin: 0; text-align: center; }
 .ob-ou { display: flex; align-items: center; gap: var(--e-3); color: var(--texto-suave); font-size: var(--t-sm); margin: var(--e-1) 0; }
 .ob-ou::before, .ob-ou::after { content: ''; flex: 1; height: 1px; background: var(--borda); }

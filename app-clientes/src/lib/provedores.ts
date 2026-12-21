@@ -29,25 +29,33 @@ function carregar(src: string) {
   return p
 }
 
-/* ---------- Google (Google Identity Services) ---------- */
+/* ---------- Google (Google Identity Services, botão próprio com o "G" oficial) ---------- */
 interface Gis {
-  accounts: { id: {
-    initialize(o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: 'popup'; auto_select?: boolean; itp_support?: boolean; use_fedcm_for_button?: boolean }): void
-    renderButton(el: HTMLElement, o: Record<string, unknown>): void
+  accounts: { oauth2: {
+    initTokenClient(o: {
+      client_id: string; scope: string; prompt?: string
+      callback: (r: { access_token?: string; error?: string }) => void
+      error_callback?: (e: { type?: string }) => void
+    }): { requestAccessToken(): void }
   } }
 }
 declare global { interface Window { google?: Gis; AppleID?: AppleId } }
 
-/** Desenha o botão oficial do Google em `el`; `aoEntrar` recebe o ID token. */
-export async function botaoGoogle(el: HTMLElement, clientId: string, aoEntrar: (token: string) => void) {
+/** Já deixa o script do Google pronto (a janela precisa abrir logo no toque). */
+export const prepararGoogle = () => carregar('https://accounts.google.com/gsi/client').catch(() => undefined)
+
+/** Abre a janela do Google e devolve o token de acesso (o servidor confere no Google). null = fechou. */
+export async function entrarGoogle(clientId: string): Promise<string | null> {
   await carregar('https://accounts.google.com/gsi/client')
   const g = window.google
   if (!g) throw new Error('Google indisponível')
-  g.accounts.id.initialize({ client_id: clientId, ux_mode: 'popup', auto_select: false, itp_support: true, use_fedcm_for_button: true, callback: (r) => { if (r.credential) aoEntrar(r.credential) } })
-  el.replaceChildren()
-  g.accounts.id.renderButton(el, {
-    type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center',
-    locale: 'pt-BR', width: Math.min(400, Math.max(200, Math.round(el.getBoundingClientRect().width))),
+  return new Promise((ok, falha) => {
+    const cliente = g.accounts.oauth2.initTokenClient({
+      client_id: clientId, scope: 'openid email profile', prompt: 'select_account',
+      callback: (r) => (r.access_token ? ok(r.access_token) : r.error === 'access_denied' ? ok(null) : falha(new Error(r.error ?? 'google'))),
+      error_callback: (e) => (e.type === 'popup_closed' ? ok(null) : falha(new Error(e.type ?? 'google'))),
+    })
+    cliente.requestAccessToken()
   })
 }
 

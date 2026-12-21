@@ -78,3 +78,35 @@ export async function conferirToken(provedor, token, { clientId, chaveiro, agora
     nome: typeof d.name === 'string' ? d.name : null,
   }
 }
+
+/**
+ * Google pelo botão próprio do app (com o "G" oficial): o app recebe um token de acesso
+ * (OAuth 2, escopos openid email profile). Conferimos direto no Google se ele foi emitido para
+ * o NOSSO app (aud/azp), se não venceu e se o e-mail é confirmado; o nome vem do userinfo.
+ */
+export async function conferirAcessoGoogle(acesso, { clientId, consultar = consultarGoogle }) {
+  if (!clientId) throw new Error('provedor desligado')
+  const t = String(acesso ?? '')
+  if (!/^[\w.\-~+/]{20,4096}={0,2}$/.test(t)) throw new Error('token malformado')
+  const info = await consultar(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(t)}`)
+  if (!info || (info.aud !== clientId && info.azp !== clientId)) throw new Error('destinatário inválido')
+  if (!(Number(info.expires_in) > 0)) throw new Error('token vencido')
+  if (typeof info.sub !== 'string' || !info.sub) throw new Error('sem identificador')
+  let nome = null
+  try {
+    const u = await consultar('https://openidconnect.googleapis.com/v1/userinfo', { Authorization: `Bearer ${t}` })
+    if (u?.sub === info.sub && typeof u.name === 'string') nome = u.name
+  } catch { /* sem nome: segue com o e-mail */ }
+  return {
+    sub: info.sub,
+    email: typeof info.email === 'string' ? info.email.trim().toLowerCase() : null,
+    emailVerificado: info.email_verified === true || info.email_verified === 'true',
+    nome,
+  }
+}
+
+async function consultarGoogle(url, headers = {}) {
+  const r = await fetch(url, { headers, signal: AbortSignal.timeout(8000) })
+  if (!r.ok) throw new Error(`google ${r.status}`)
+  return r.json()
+}

@@ -61,9 +61,9 @@ export const entrarNuvem = (email: string, senha: string) => chamar<{ id: string
 /** Quais formas de entrar estão ligadas no servidor (IDs públicos do Google e da Apple, ou null). */
 export const provedoresNuvem = () => chamar<{ google: string | null; apple: string | null }>('GET', '/provedores')
 export interface DadosProvedor {
-  provedor: 'google' | 'apple'; token: string; nome?: string; telefone?: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding
+  provedor: 'google' | 'apple'; token?: string; acesso?: string; nome?: string; telefone?: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding
 }
-/** Entra (ou cria a conta) com o token do Google/Apple; o servidor confere a assinatura. */
+/** Entra (ou cria a conta) com o token do Google/Apple; o servidor confere no provedor. */
 export const entrarProvedorNuvem = (d: DadosProvedor) => chamar<{ id: string; nova: boolean }>('POST', '/entrar/provedor', { ...d, aceite: true })
 export const sairNuvem = async () => { await chamar('POST', '/sair').catch(() => undefined) }
 /** Pede o link de nova senha por e-mail. A resposta é igual exista ou não a conta. */

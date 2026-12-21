@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, Eye, EyeOff, MessageCircle } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
@@ -6,7 +6,7 @@ import { Alerta, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, type Icone } from '../../ds/ilustras'
 import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, entrarComProvedor, verificarCodigo } from '../../data/acoes'
 import type { DadosProvedor } from '../../data/nuvem'
-import { botaoGoogle, entrarApple, idsProvedores } from '../../lib/provedores'
+import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../lib/provedores'
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
@@ -57,37 +57,39 @@ const TRANSICAO = { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] as const }
  * Entrar com Google ou Apple (modo conectado). Só aparece quando o servidor tem os IDs dos provedores.
  * Se ainda não existe conta, ela é criada com o que `extra` trouxer (respostas do questionário etc.).
  */
-function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | 'token'> }) {
+function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | 'token' | 'acesso'> }) {
   const [ids, setIds] = useState<{ google: string | null; apple: string | null } | null>(null)
   const [ocupado, setOcupado] = useState(false)
-  const caixaGoogle = useRef<HTMLDivElement>(null)
-  const extraAtual = useRef(extra)
-  extraAtual.current = extra
 
-  async function concluir(provedor: 'google' | 'apple', token: string, nome?: string) {
+  async function concluir(d: { provedor: 'google' | 'apple'; token?: string; acesso?: string; nome?: string }) {
     setOcupado(true)
-    const e = extraAtual.current
-    const ok = await entrarComProvedor({ ...e, nome: nome || e.nome, provedor, token })
+    const ok = await entrarComProvedor({ ...extra, ...d, nome: d.nome || extra.nome })
     setOcupado(false)
     if (ok) navegar('/inicio')
   }
 
   useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setIds(v)); return () => { vivo = false } }, [])
-  useEffect(() => {
-    if (!ids?.google || !caixaGoogle.current) return
-    botaoGoogle(caixaGoogle.current, ids.google, (t) => void concluir('google', t)).catch(() => toast('Não foi possível abrir o Google agora. Tente de novo.'))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids?.google])
+  useEffect(() => { if (ids?.google) void prepararGoogle() }, [ids?.google])
 
   if (!ids || (!ids.google && !ids.apple)) return null
   return (
     <div className="ob-provedores" aria-busy={ocupado}>
-      {ids.google && <div className="ob-provedor-google" ref={caixaGoogle} />}
+      {ids.google && (
+        <button
+          type="button" className="ob-provedor ob-provedor--google" disabled={ocupado}
+          onClick={async () => {
+            try { const acesso = await entrarGoogle(ids.google!); if (acesso) await concluir({ provedor: 'google', acesso }) }
+            catch { toast('Não foi possível entrar com o Google agora. Tente de novo.') }
+          }}
+        >
+          <LogoGoogle /> Continuar com o Google
+        </button>
+      )}
       {ids.apple && (
         <button
           type="button" className="ob-provedor ob-provedor--apple" disabled={ocupado}
           onClick={async () => {
-            try { const r = await entrarApple(ids.apple!); if (r) await concluir('apple', r.token, r.nome) }
+            try { const r = await entrarApple(ids.apple!); if (r) await concluir({ provedor: 'apple', token: r.token, nome: r.nome }) }
             catch { toast('Não foi possível entrar com a Apple agora. Tente de novo.') }
           }}
         >

@@ -14,7 +14,7 @@ import { abrirBanco, copiaDoBanco } from './banco.mjs'
 import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
 import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mjs'
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
-import { configProvedores, conferirToken, criarChaveiro } from './provedores.mjs'
+import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
 const scrypt = promisify(crypto.scrypt)
@@ -128,7 +128,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
 const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
 
-export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush, buscarChavesProvedor }) {
+export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush, buscarChavesProvedor, consultarGoogle }) {
   const db = abrirBanco(dataDir)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
@@ -338,7 +338,11 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       if (!provedor || !idsProvedor[provedor]) throw ruim('Esta forma de entrar não está disponível.')
       const marca = provedor === 'google' ? 'Google' : 'Apple'
       let dados
-      try { dados = await conferirToken(provedor, b.token, { clientId: idsProvedor[provedor], chaveiro }) }
+      try {
+        dados = provedor === 'google' && b.acesso
+          ? await conferirAcessoGoogle(b.acesso, { clientId: idsProvedor.google, consultar: consultarGoogle })
+          : await conferirToken(provedor, b.token, { clientId: idsProvedor[provedor], chaveiro })
+      }
       catch { throw new Erro(401, `Não conseguimos confirmar a sua conta ${marca}. Tente de novo.`) }
       const vinculo = q('SELECT usuario_id FROM provedores WHERE provedor = ? AND sub = ?').get(provedor, dados.sub)
       let u = vinculo ? q('SELECT id FROM usuarios WHERE id = ?').get(vinculo.usuario_id) : null
