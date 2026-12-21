@@ -184,12 +184,15 @@ export function Toaster() {
 export function Foto({ chave, className, prioridade }: { chave: ChaveFoto; className?: string; prioridade?: boolean }) {
   const [src, setSrc] = useState(urlLocal(chave))
   const [falhou, setFalhou] = useState(false)
+  const [pronta, setPronta] = useState(false)
   if (falhou) return <span className={cx('ds-foto-falta', className)} role="img" aria-label={FOTOS[chave].alt} />
   return (
     <img
       src={src}
       alt={FOTOS[chave].alt}
-      className={cx('ds-imagem', className)}
+      className={cx('ds-imagem', pronta && 'ds-imagem--pronta', className)}
+      onLoad={() => setPronta(true)}
+      ref={(el) => { if (el?.complete && el.naturalWidth) setPronta(true) }}
       loading={prioridade ? 'eager' : 'lazy'}
       decoding="async"
       onError={() => (src !== urlRemota(chave) ? setSrc(urlRemota(chave)) : setFalhou(true))}
