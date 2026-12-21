@@ -104,7 +104,7 @@ export default function App() {
 
   const lateral = (
     <aside className="lateral-marca" aria-hidden>
-      <Foto chave="retrato" />
+      <Foto chave="real-ondas" />
       <MarcaMeuLiso tamanho="md" />
       <Script>Seu cabelo, do seu jeito</Script>
       <p>Cronograma capilar, diário e evolução para todo tipo de cabelo. Instale no celular para a melhor experiência.</p>

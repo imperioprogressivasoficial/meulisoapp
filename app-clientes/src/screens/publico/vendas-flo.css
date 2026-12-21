@@ -147,8 +147,20 @@
   .vf-rodape__links { display: flex; }
 }
 
+/* clientes reais: fotos rolando devagar */
+.vf-secao--reais { background: var(--vf-tinta); }
+.vf-reais__sub { margin: var(--e-3) auto 0; max-width: 34rem; text-align: center; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.5; }
+.vf-reais { overflow: hidden; margin-top: var(--e-8); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.vf-reais__trilho { display: flex; gap: var(--e-3); width: max-content; padding-inline: var(--e-3); animation: vf-faixa 48s linear infinite; }
+.vf-reais:hover .vf-reais__trilho { animation-play-state: paused; }
+.vf-reais__foto { width: clamp(180px, 42vw, 260px); aspect-ratio: 3 / 4; border-radius: var(--r-xl); overflow: hidden; background: var(--ml-nude); flex: none; }
+.vf-reais__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+
 @media (prefers-reduced-motion: reduce) {
   .vf-faixa__trilho { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
+  .vf-reais { overflow-x: auto; mask-image: none; }
+  .vf-reais__trilho { animation: none; }
+  .vf-reais__foto[aria-hidden='true'] { display: none; }
 }
 
 /* espaço da barra de status, para a ilha do celular não cobrir a tela */

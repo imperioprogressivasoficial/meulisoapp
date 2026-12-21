@@ -37,7 +37,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'ondas', titulo: 'Ondas sem pesar', duracao: '2 min', foto: 'costas', para: ['ondulado'],
+    id: 'ondas', titulo: 'Ondas sem pesar', duracao: '2 min', foto: 'real-onda', para: ['ondulado'],
     texto: [
       'Ondulado costuma pesar com produto demais: prefira fórmulas leves.',
       'Aplique o finalizador com as mãos em concha e amasse as ondas de baixo para cima.',
@@ -45,7 +45,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'liso', titulo: 'Liso com movimento', duracao: '2 min', foto: 'splash', para: ['liso'],
+    id: 'liso', titulo: 'Liso com movimento', duracao: '2 min', foto: 'real-liso', para: ['liso'],
     texto: [
       'Raiz oleosa e pontas secas são comuns no liso: mantenha máscara e óleo longe da raiz.',
       'Se usar secador ou chapinha, o protetor térmico vem sempre antes.',
@@ -69,7 +69,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'calor', titulo: 'Secador e chapinha com segurança', duracao: '2 min', foto: 'escova', para: ['liso', 'ondulado'],
+    id: 'calor', titulo: 'Secador e chapinha com segurança', duracao: '2 min', foto: 'real-volume', para: ['liso', 'ondulado'],
     texto: [
       'Protetor térmico em todo o comprimento, com o cabelo úmido ou seco, antes de qualquer calor.',
       'Seque o cabelo até ficar só levemente úmido antes de passar a chapinha: chapinha em fio molhado danifica.',
@@ -86,7 +86,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'quebra', titulo: 'Cabelo que quebra: por onde começar', duracao: '3 min', foto: 'retrato', para: [],
+    id: 'quebra', titulo: 'Cabelo que quebra: por onde começar', duracao: '3 min', foto: 'real-cobre', para: [],
     texto: [
       'Penteie sempre das pontas para a raiz, com o cabelo úmido e produto, usando um pente de dentes largos.',
       'Evite elásticos apertados e prenda em pontos diferentes a cada vez.',
@@ -95,7 +95,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'oleosidade', titulo: 'Raiz oleosa e pontas secas', duracao: '2 min', foto: 'splash', para: ['liso', 'ondulado'],
+    id: 'oleosidade', titulo: 'Raiz oleosa e pontas secas', duracao: '2 min', foto: 'real-mechas', para: ['liso', 'ondulado'],
     texto: [
       'Lave a raiz com massagem suave, sem esfregar forte: atrito demais estimula mais oleosidade.',
       'Máscara e condicionador ficam do meio às pontas.',
