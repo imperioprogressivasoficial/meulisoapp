@@ -9,14 +9,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { CalendarCheck2, ChevronDown, ChevronRight, HeartHandshake, LockKeyhole, X } from 'lucide-react'
 import { MarcaMeuLiso, SimboloMeuLiso } from '../../ds/componentes'
-import { Foto, toast } from '../../ds/extras'
-import type { ChaveFoto } from '../../data/fotos'
+import { toast } from '../../ds/extras'
 import { navegar } from '../../lib/rotas'
 import './vendas.css'
 import './vendas-flo.css'
-
-/** Clientes reais da Império Progressivas (fotos do salão, sem o logo antigo). */
-const REAIS: ChaveFoto[] = ['real-liso', 'real-ondas', 'real-cobre', 'real-volume', 'real-mechas', 'real-onda', 'real-sorriso']
 
 const tela = (n: string) => `${import.meta.env.BASE_URL}img/telas/${n}.webp`
 
@@ -292,23 +288,6 @@ export function Vendas() {
                     <p>{r.texto}</p>
                   </Surge>
                 </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- clientes reais ---------- */}
-        <section className="vf-secao vf-secao--reais" id="clientes" aria-labelledby="vf-reais-titulo">
-          <div className="vd-container">
-            <Surge>
-              <h2 className="vf-titulo vf-titulo--secao" id="vf-reais-titulo">Clientes reais da Império</h2>
-              <p className="vf-reais__sub">Clientes atendidas nas lojas da Império Progressivas, em Salvador. Agora o cuidado continua em casa, com o Meu Liso.</p>
-            </Surge>
-          </div>
-          <div className="vf-reais" role="list">
-            <div className="vf-reais__trilho">
-              {[...REAIS, ...REAIS].map((k, i) => (
-                <div key={i} className="vf-reais__foto" role="listitem" aria-hidden={i >= REAIS.length}><Foto chave={k} /></div>
               ))}
             </div>
           </div>

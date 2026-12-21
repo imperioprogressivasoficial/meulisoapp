@@ -192,7 +192,7 @@ export function Foto({ chave, className, prioridade }: { chave: ChaveFoto; class
       className={cx('ds-imagem', className)}
       loading={prioridade ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => { const r = urlRemota(chave); if (r && src !== r) setSrc(r); else setFalhou(true) }}
+      onError={() => (src !== urlRemota(chave) ? setSrc(urlRemota(chave)) : setFalhou(true))}
     />
   )
 }
