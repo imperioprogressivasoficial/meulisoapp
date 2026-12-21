@@ -1,5 +1,5 @@
 import { mutar, clienteNo, getBanco, sincronizar } from './store'
-import { cadastrarNuvem, entrarNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro } from './nuvem'
+import { cadastrarNuvem, entrarNuvem, entrarProvedorNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro, type DadosProvedor } from './nuvem'
 import { limparCacheAssistente } from './assistente'
 import { lerImagem, apagarImagem } from '../lib/imagem'
 import { toast } from '../ds/extras'
@@ -104,6 +104,22 @@ export async function entrarComEmail(email: string, senha: string): Promise<bool
     toast(mensagemErro(e))
     return false
   }
+}
+
+/** Entra ou cria a conta com Google/Apple (modo conectado). Devolve true se entrou. */
+export async function entrarComProvedor(d: DadosProvedor): Promise<boolean> {
+  const r = await noServidor(async () => {
+    const { id, nova } = await entrarProvedorNuvem(d)
+    limparCacheAssistente()
+    // teste da mecha feito antes de criar a conta: sobe na sincronização
+    const visitante = getBanco().diagnosticoVisitante
+    if (nova && visitante) {
+      guardarDiagnosticoPendente(id, visitante)
+      mutar((b) => { b.diagnosticoVisitante = undefined })
+    }
+    return id
+  })
+  return !!r
 }
 
 export async function cadastrar(d: { nome: string; telefone: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding; email?: string; senha?: string }) {

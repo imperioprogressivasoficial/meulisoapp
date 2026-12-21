@@ -44,6 +44,7 @@ export function Privacidade() {
       <Secao titulo="2. Dados que coletamos">
         <ul>
           <li><strong>Conta:</strong> nome, e-mail e senha (guardada só em forma cifrada, ninguém da equipe consegue ler), telefone e data de aniversário (opcionais).</li>
+          <li><strong>Se você entrar com Google ou Apple:</strong> recebemos deles só o seu nome, o seu e-mail (na Apple, pode ser um e-mail escondido que encaminha para o seu) e um código que identifica a sua conta. Não recebemos a sua senha nem acesso a nada mais da sua conta Google ou Apple.</li>
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e testes da mecha que você registrar.</li>
@@ -64,7 +65,7 @@ export function Privacidade() {
         <p>Execução do serviço que você contratou ao criar a conta; consentimento (dados de saúde, fotos, lembretes e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
       </Secao>
       <Secao titulo="5. Com quem compartilhamos">
-        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger) e o provedor de e-mail que envia o link para redefinir a senha. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger) o provedor de e-mail que envia o link para redefinir a senha e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é. Fotos ficam em armazenamento privado e só você acessa.</p>
         <p>Se você ativar os lembretes no celular, o aviso passa pelo serviço de notificações do seu aparelho (Google, Apple ou o do seu navegador), cifrado: esse serviço entrega o aviso, mas não consegue ler o conteúdo.</p>
         <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail ou telefone) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta.</p>
       </Secao>

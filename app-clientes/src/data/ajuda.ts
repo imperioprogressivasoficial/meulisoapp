@@ -87,8 +87,8 @@ export const PERGUNTAS_AJUDA: PerguntaAjuda[] = [
   /* ---------- conta ---------- */
   {
     id: 'conta-entrar', categoria: 'conta', pergunta: 'Como entro na minha conta?',
-    texto: ['Na tela inicial, toque em "Já tenho conta" e escolha Google, Apple ou WhatsApp. Pelo WhatsApp, você recebe um código de 6 dígitos.'],
-    termos: 'login entrar codigo whatsapp google apple senha',
+    texto: ['Na tela inicial, toque em "Já tenho conta" e entre com Google, com Apple ou com o seu e-mail e senha. Se esqueceu a senha, toque em "Esqueci minha senha" e mandamos um link por e-mail.'],
+    termos: 'login entrar google apple email senha esqueci',
   },
   {
     id: 'conta-perfil', categoria: 'conta', pergunta: 'Como mudo minhas respostas sobre o cabelo?',

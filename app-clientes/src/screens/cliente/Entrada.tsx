@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, Eye, EyeOff, MessageCircle } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
 import { Alerta, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, type Icone } from '../../ds/ilustras'
-import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, verificarCodigo } from '../../data/acoes'
+import { cadastrar, clientePorTelefone, enviarCodigo, entrar, entrarComEmail, entrarComProvedor, verificarCodigo } from '../../data/acoes'
+import type { DadosProvedor } from '../../data/nuvem'
+import { botaoGoogle, entrarApple, idsProvedores } from '../../lib/provedores'
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
@@ -50,6 +52,53 @@ const LogoApple = () => (
 )
 
 const TRANSICAO = { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] as const }
+
+/**
+ * Entrar com Google ou Apple (modo conectado). Só aparece quando o servidor tem os IDs dos provedores.
+ * Se ainda não existe conta, ela é criada com o que `extra` trouxer (respostas do questionário etc.).
+ */
+function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | 'token'> }) {
+  const [ids, setIds] = useState<{ google: string | null; apple: string | null } | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const caixaGoogle = useRef<HTMLDivElement>(null)
+  const extraAtual = useRef(extra)
+  extraAtual.current = extra
+
+  async function concluir(provedor: 'google' | 'apple', token: string, nome?: string) {
+    setOcupado(true)
+    const e = extraAtual.current
+    const ok = await entrarComProvedor({ ...e, nome: nome || e.nome, provedor, token })
+    setOcupado(false)
+    if (ok) navegar('/inicio')
+  }
+
+  useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setIds(v)); return () => { vivo = false } }, [])
+  useEffect(() => {
+    if (!ids?.google || !caixaGoogle.current) return
+    botaoGoogle(caixaGoogle.current, ids.google, (t) => void concluir('google', t)).catch(() => toast('Não foi possível abrir o Google agora. Tente de novo.'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids?.google])
+
+  if (!ids || (!ids.google && !ids.apple)) return null
+  return (
+    <div className="ob-provedores" aria-busy={ocupado}>
+      {ids.google && <div className="ob-provedor-google" ref={caixaGoogle} />}
+      {ids.apple && (
+        <button
+          type="button" className="ob-provedor ob-provedor--apple" disabled={ocupado}
+          onClick={async () => {
+            try { const r = await entrarApple(ids.apple!); if (r) await concluir('apple', r.token, r.nome) }
+            catch { toast('Não foi possível entrar com a Apple agora. Tente de novo.') }
+          }}
+        >
+          <LogoApple /> Continuar com Apple
+        </button>
+      )}
+      <p className="ob-letras">Ao continuar com Google ou Apple, você aceita os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>. Não postamos nada nas suas redes.</p>
+      <div className="ob-ou" role="separator"><span>ou com e-mail</span></div>
+    </div>
+  )
+}
 
 /** Links legais abrem em outra aba, para não perder o que já foi respondido. */
 const LinkLegal = ({ rota, children }: { rota: string; children: ReactNode }) => (
@@ -191,6 +240,7 @@ export function Entrada() {
         }}
       >
         <Pergunta titulo="Que bom te ver" texto="Entre na sua conta do Meu Liso." />
+        <BotoesProvedores extra={{}} />
         <Campo rotulo="E-mail" placeholder="Seu e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus />
         <Campo rotulo="Senha" placeholder="Sua senha" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" aria-label="Senha" />
         <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
@@ -280,7 +330,8 @@ export function Entrada() {
           navegar('/inicio')
         }}
       >
-        <Pergunta titulo="Faça seu cadastro" texto="Só o essencial para guardar o seu plano." />
+        <Pergunta titulo="Faça seu cadastro" texto={online ? 'Entre com Google ou Apple, ou crie com e-mail e senha.' : 'Só o essencial para guardar o seu plano.'} />
+        {online && <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing }} />}
         <Campo rotulo="Nome completo" placeholder="Como você quer ser chamada" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
         {online && (
           <>

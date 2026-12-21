@@ -14,6 +14,7 @@ import { abrirBanco, copiaDoBanco } from './banco.mjs'
 import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
 import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mjs'
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
+import { configProvedores, conferirToken, criarChaveiro } from './provedores.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
 const scrypt = promisify(crypto.scrypt)
@@ -127,7 +128,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const COMPRIMIVEL = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '.svg', '.txt', '.xml'])
 const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' }
 
-export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush }) {
+export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush, buscarChavesProvedor }) {
   const db = abrirBanco(dataDir)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
@@ -145,6 +146,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const limitePush = new Limite(30, 60 * 60_000) // aparelhos ativando avisos
   const q = (sql) => db.prepare(sql)
+  /* ---------- entrar com Google / Apple (só com GOOGLE_CLIENT_ID / APPLE_CLIENT_ID na VPS) ---------- */
+  const idsProvedor = configProvedores(env)
+  const chaveiro = criarChaveiro(buscarChavesProvedor)
 
   /* ---------- assistente (só com ANTHROPIC_API_KEY na VPS) ---------- */
   const ia = criarAssistente({ apiKey: env.ANTHROPIC_API_KEY, opcoesCliente: opcoesAssistente })
@@ -323,6 +327,49 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       abrirSessao(res, req, u.id)
       contar('entrada')
       return resposta(res, 200, { id: u.id })
+    }
+
+    if (rota === '/provedores' && m === 'GET') return resposta(res, 200, idsProvedor)
+
+    if (rota === '/entrar/provedor' && m === 'POST') {
+      limiteLogin.bate(`ip:${ip(req)}`)
+      const b = await lerCorpo(req)
+      const provedor = b.provedor === 'google' || b.provedor === 'apple' ? b.provedor : null
+      if (!provedor || !idsProvedor[provedor]) throw ruim('Esta forma de entrar não está disponível.')
+      const marca = provedor === 'google' ? 'Google' : 'Apple'
+      let dados
+      try { dados = await conferirToken(provedor, b.token, { clientId: idsProvedor[provedor], chaveiro }) }
+      catch { throw new Erro(401, `Não conseguimos confirmar a sua conta ${marca}. Tente de novo.`) }
+      const vinculo = q('SELECT usuario_id FROM provedores WHERE provedor = ? AND sub = ?').get(provedor, dados.sub)
+      let u = vinculo ? q('SELECT id FROM usuarios WHERE id = ?').get(vinculo.usuario_id) : null
+      // conta que já existe com o mesmo e-mail (confirmado pelo provedor): liga as duas
+      if (!u && dados.email && dados.emailVerificado) {
+        u = q('SELECT id FROM usuarios WHERE email = ?').get(dados.email) ?? null
+        if (u) q('INSERT OR IGNORE INTO provedores (provedor, sub, usuario_id, criado_em) VALUES (?,?,?,?)').run(provedor, dados.sub, u.id, agora())
+      }
+      if (u) {
+        abrirSessao(res, req, u.id)
+        contar('entrada')
+        return resposta(res, 200, { id: u.id, nova: false })
+      }
+      // conta nova
+      limiteCadastro.bate(ip(req))
+      if (b.aceite !== true) throw ruim('É preciso aceitar os Termos de Uso e a Política de Privacidade.')
+      if (!dados.email || !dados.emailVerificado) throw ruim(`A sua conta ${marca} não informou um e-mail confirmado. Crie a conta com e-mail e senha.`)
+      const e = email(dados.email)
+      let n
+      try { n = nome(b.nome || dados.nome || '') } catch { n = e.split('@')[0].slice(0, 100).padEnd(2, '.') }
+      const onboarding = objeto(b.onboarding, 'Respostas', 20_000)
+      const id = crypto.randomUUID()
+      // senha aleatória que ninguém sabe: dá para criar uma depois em "Esqueci minha senha"
+      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .run(id, e, await gerarHash(crypto.randomBytes(32).toString('base64url')), n, telefone(b.telefone), aniversario(b.aniversario), b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora())
+      q('INSERT INTO provedores (provedor, sub, usuario_id, criado_em) VALUES (?,?,?,?)').run(provedor, dados.sub, id, agora())
+      q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
+        .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Seu cronograma, seu diário e sua evolução ficam todos aqui.', '/cuidados', 'boas-vindas', agora())
+      abrirSessao(res, req, id)
+      contar('cadastro')
+      return resposta(res, 201, { id, nova: true })
     }
 
     if (rota === '/sair' && m === 'POST') {

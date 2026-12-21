@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS usuarios (
   onboarding TEXT,
   criado_em TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS provedores (
+  provedor TEXT NOT NULL,
+  sub TEXT NOT NULL,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  criado_em TEXT NOT NULL,
+  PRIMARY KEY (provedor, sub)
+);
 CREATE TABLE IF NOT EXISTS sessoes (
   token_hash TEXT PRIMARY KEY,
   usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
