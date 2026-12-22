@@ -172,12 +172,16 @@ a { color: inherit; }
 @keyframes ds-sobe { from { transform: translateY(40px) } }
 
 /* ---------- Barra de abas (mínima; ativa em champagne) ---------- */
-.ds-abas { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--largura-app); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--fundo); border-top: 1px solid var(--borda); box-shadow: 0 -6px 20px rgba(58, 49, 40, .04); padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); z-index: 10; }
-.ds-abas button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--texto-fraco); }
-.ds-abas button.ativa { color: var(--acento-texto); font-weight: 700; }
-.ds-abas button.ativa svg { color: var(--ml-dourado-icone); }
+/* Barra de abas do celular, no estilo do app do Claude: só ícones, a aba ativa dentro de uma pílula que desliza. */
+.ds-abas { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--largura-app); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; background: var(--fundo); padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); z-index: 10; }
+.ds-abas::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; pointer-events: none; background: linear-gradient(to top, var(--fundo), transparent); }
+.ds-abas button { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 54px; padding: 0; color: var(--texto-fraco); -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.ds-abas button.ativa { color: var(--texto); }
+.ds-abas button.ativa svg { color: var(--texto); }
 .ds-abas button.ativa::before { display: none; }
-.ds-abas__indicador { position: absolute; top: -8px; left: 50%; margin-left: -12px; width: 24px; height: 2px; border-radius: 0 0 2px 2px; background: var(--ml-dourado); }
+.ds-abas__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ds-abas__indicador { position: absolute; top: 50%; left: 50%; width: 64px; height: 46px; margin: -23px 0 0 -32px; border-radius: 16px; background: var(--ml-nude-medio); z-index: -1; }
+[data-tema='escuro'] .ds-abas__indicador { background: rgba(255, 255, 255, .12); }
 
 /* ---------- Segmento ---------- */
 .ds-segmento { display: flex; gap: 0; padding: 4px; border-radius: var(--r-pill); background: var(--ml-nude); }
@@ -287,10 +291,12 @@ a { color: inherit; }
     grid-auto-flow: row; grid-auto-rows: min-content; align-content: start; gap: 2px;
     padding: 28px 16px; border-top: 0; border-right: 1px solid var(--borda); box-shadow: none; background: var(--ml-nude);
   }
+  .layout-app .ds-abas::before { display: none; }
+  .layout-app .ds-abas__rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .layout-app .ds-abas__topo { display: block; padding: 0 12px 28px; }
   .layout-app .ds-abas .ds-abas__so-pc { display: flex; }
   .layout-app .ds-abas button {
-    flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; border-radius: 12px;
+    height: auto; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; border-radius: 12px;
     font-size: 15px; font-weight: 500; color: var(--texto-suave); isolation: isolate; text-align: left;
   }
   .layout-app .ds-abas button:hover { background: rgba(255, 255, 255, .6); color: var(--texto); }

@@ -244,10 +244,10 @@ export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { 
     <nav className="ds-abas" aria-label="Menu principal">
       {topo && <div className="ds-abas__topo">{topo}</div>}
       {itens.map(({ id, rotulo, icone: Icone, soPc }) => (
-        <motion.button key={id} className={cx(ativa === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} whileTap={{ scale: 0.9 }}>
-          {ativa === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
-          <Icone size={24} strokeWidth={ativa === id ? 2 : 1.6} {...({ ativo: ativa === id } as object)} />
-          {rotulo}
+        <motion.button key={id} className={cx(ativa === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} aria-label={rotulo} title={rotulo} whileTap={{ scale: 0.92 }}>
+          {ativa === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          <Icone size={26} strokeWidth={ativa === id ? 1.9 : 1.6} {...({ ativo: ativa === id } as object)} />
+          <span className="ds-abas__rotulo">{rotulo}</span>
         </motion.button>
       ))}
     </nav>
