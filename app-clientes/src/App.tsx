@@ -7,7 +7,7 @@ import { CamadaConfete } from './ds/confete'
 import { avisarCronograma, enviarAgenda, useCronograma } from './data/cronograma'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
-import { entrar, verificarEventos } from './data/acoes'
+import { entrar, entrarDemo, verificarEventos } from './data/acoes'
 import { navegar, substituir, useRota } from './lib/rotas'
 import { Entrada } from './screens/cliente/Entrada'
 import { Inicio } from './screens/cliente/Inicio'
@@ -65,6 +65,10 @@ export default function App() {
 
   // Demonstração: só entra como cliente de exemplo quando pedida (#/demo ou o botão "Cliente demo").
   // Quem abre o link vê o onboarding e o cadastro, como a cliente de verdade.
+  useEffect(() => {
+    if (raiz !== 'demo' || !modoNuvem()) return
+    void entrarDemo().then((ok) => substituir(ok ? '/inicio' : '/'))
+  }, [raiz])
   useLayoutEffect(() => {
     if (raiz !== 'demo' || modoNuvem()) return
     try { sessionStorage.removeItem('imperio-demo-saiu') } catch { /* sem sessionStorage */ }
@@ -93,19 +97,19 @@ export default function App() {
   }, [])
 
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
-  const ehDemo = raiz === 'demo' && !modoNuvem()
+  const ehDemo = raiz === 'demo'
   const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha']
   const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3'))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
   if (!conhecida && !ehDemo) return null
 
-  if (estaCarregando())
+  if (estaCarregando() || (raiz === 'demo' && modoNuvem()))
     return <div className="carregando-tela"><MarcaMeuLiso tamanho="md" /><Carregando /></div>
 
   const lateral = (
     <aside className="lateral-marca" aria-hidden>
       <Foto chave="retrato" />
-      <MarcaMeuLiso tamanho="md" />
+      <MarcaMeuLiso tamanho="sm" horizontal />
       <Script>Seu cabelo, do seu jeito</Script>
       <p>Cronograma capilar, diário e evolução para todo tipo de cabelo. Instale no celular para a melhor experiência.</p>
     </aside>
@@ -148,8 +152,7 @@ export default function App() {
   indiceAbaAnterior.current = indiceAba
 
   return (
-    <>
-    {lateral}
+    <div className="layout-app">
     <div className="app">
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
       <AnimatePresence mode="wait" initial={false} custom={direcaoAba}>
@@ -165,10 +168,10 @@ export default function App() {
           {tela}
         </motion.main>
       </AnimatePresence>
-      <BarraAbas itens={ABAS} ativa={aba} onTrocar={(id) => navegar(`/${id}`)} />
+      <BarraAbas itens={ABAS} ativa={aba} onTrocar={(id) => navegar(`/${id}`)} topo={<MarcaMeuLiso tamanho="sm" horizontal />} />
       <Toaster />
       <CamadaConfete />
     </div>
-    </>
+    </div>
   )
 }

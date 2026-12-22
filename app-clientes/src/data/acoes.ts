@@ -1,5 +1,5 @@
 import { mutar, clienteNo, getBanco, sincronizar } from './store'
-import { cadastrarNuvem, entrarNuvem, entrarProvedorNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro, type DadosProvedor } from './nuvem'
+import { cadastrarNuvem, entrarNuvem, entrarProvedorNuvem, entrarDemoNuvem, modoNuvem, nuvem, sairNuvem, mensagemErro, type DadosProvedor } from './nuvem'
 import { limparCacheAssistente } from './assistente'
 import { lerImagem, apagarImagem } from '../lib/imagem'
 import { toast } from '../ds/extras'
@@ -119,6 +119,12 @@ export async function entrarComProvedor(d: DadosProvedor): Promise<boolean> {
     }
     return id
   })
+  return !!r
+}
+
+/** Demonstração no app de verdade: conta de exemplo nova a cada visita. */
+export async function entrarDemo(): Promise<boolean> {
+  const r = await noServidor(async () => { const { id } = await entrarDemoNuvem(); limparCacheAssistente(); return id })
   return !!r
 }
 

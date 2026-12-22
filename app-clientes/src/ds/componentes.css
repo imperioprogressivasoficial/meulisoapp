@@ -257,16 +257,44 @@ a { color: inherit; }
 .interruptor input { background: var(--ml-nude-medio); box-shadow: inset 0 0 0 1px rgba(58, 49, 40, .08); }
 .interruptor input:checked { background: var(--ml-dourado); }
 
-/* ---------- Desktop: o app fica numa coluna, com a marca ao lado ---------- */
+/* ---------- Desktop ----------
+   Sem login: foto da marca à esquerda e a entrada centralizada à direita.
+   Com login: menu fixo à esquerda (como um app de computador) e o conteúdo no centro. */
+.ds-abas__topo { display: none; }
 @media (min-width: 1024px) {
-  body.app-cliente { background: var(--ml-nude); }
-  body.app-cliente #root { display: grid; grid-template-columns: 1fr var(--largura-app); min-height: 100dvh; }
+  body.app-cliente { background: var(--fundo); }
+  body.app-cliente #root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(520px, 46vw); min-height: 100dvh; }
+  body.app-cliente #root:has(> .layout-app) { display: block; }
   body.app-cliente .lateral-marca { display: flex; }
-  body.app-cliente .app, body.app-cliente .splash, body.app-cliente .cadastro { background: var(--fundo); margin: 0; }
-  body.app-cliente .ds-abas { left: auto; right: 0; transform: none; }
+  body.app-cliente .app, body.app-cliente .splash, body.app-cliente .cadastro { background: var(--fundo); }
+  body.app-cliente #root > .app, body.app-cliente #root > .ob, body.app-cliente #root > .splash, body.app-cliente #root > .cadastro { width: 100%; max-width: 480px; margin: 0 auto; }
+  body.app-cliente .ob-tela { padding-left: 0; padding-right: 0; }
+  body.app-cliente .ob-topo { padding-left: 0; padding-right: 0; padding-top: 32px; }
+
+  /* área logada */
+  .layout-app { --largura-menu: 256px; --largura-app: 720px; padding-left: var(--largura-menu); min-height: 100dvh; }
+  .layout-app .app { max-width: var(--largura-app); margin: 0 auto; padding: 24px 40px 64px; }
+  .layout-app .ds-abas {
+    top: 0; bottom: 0; left: 0; right: auto; transform: none; width: var(--largura-menu); max-width: none;
+    grid-auto-flow: row; grid-auto-rows: min-content; align-content: start; gap: 2px;
+    padding: 28px 16px; border-top: 0; border-right: 1px solid var(--borda); box-shadow: none; background: var(--ml-nude);
+  }
+  .layout-app .ds-abas__topo { display: block; padding: 0 12px 28px; }
+  .layout-app .ds-abas button {
+    flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; border-radius: 12px;
+    font-size: 15px; font-weight: 500; color: var(--texto-suave); isolation: isolate; text-align: left;
+  }
+  .layout-app .ds-abas button:hover { background: rgba(255, 255, 255, .6); color: var(--texto); }
+  .layout-app .ds-abas button.ativa { color: var(--texto); font-weight: 700; }
+  .layout-app .ds-abas button svg { width: 22px; height: 22px; }
+  .layout-app .ds-abas__indicador { inset: 0; top: 0; left: 0; margin: 0; width: auto; height: auto; border-radius: 12px; background: var(--branco); box-shadow: var(--sombra-1); z-index: -1; }
+  .layout-app .ds-toast { bottom: 32px; left: calc(50% + var(--largura-menu) / 2); }
+  .layout-app .fab { right: 40px; bottom: 40px; }
 }
 .lateral-marca { display: none; position: sticky; top: 0; height: 100dvh; overflow: hidden; color: var(--texto-inverso); isolation: isolate; flex-direction: column; justify-content: flex-end; padding: 56px; gap: 16px; }
 .lateral-marca > img { position: absolute; inset: 0; z-index: -2; }
+.lateral-marca > .ml-marca { position: absolute; top: 40px; left: 56px; }
+.lateral-marca .ml-marca__by { color: rgba(255, 255, 255, .82); }
 .lateral-marca::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(46, 38, 30, .12), var(--veu-foto)); }
 .lateral-marca p { max-width: 36ch; font-size: var(--t-lg); line-height: 1.5; color: var(--ml-branco); }
 .lateral-marca .ds-script { color: var(--ml-branco); font-size: var(--t-2xl); }

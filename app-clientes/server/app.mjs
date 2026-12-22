@@ -27,6 +27,8 @@ const agora = () => new Date().toISOString()
 // dias no fuso de Salvador (UTC-3), para as contagens baterem com o dia da cliente
 const diaHa = (n) => new Date(Date.now() - 3 * 3_600_000 - n * 86_400_000).toISOString().slice(0, 10)
 const hoje = () => diaHa(0)
+/** Contas de demonstração usam este domínio, que não recebe e-mail; são apagadas 24 h depois. */
+const DOMINIO_DEMO = 'demo.meuliso.invalid'
 const hash = (t) => crypto.createHash('sha256').update(t).digest('hex')
 
 class Erro extends Error {
@@ -157,7 +159,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const IA_LIMITE_DIA = Math.max(1, Number(env.ASSISTENTE_LIMITE_DIA) || 5) // perguntas por cliente por dia
   const IA_LIMITE_TOTAL = Math.max(1, Number(env.ASSISTENTE_LIMITE_TOTAL) || 500) // teto do app por dia (custo)
   const limiteIaRajada = new Limite(6, 60_000)
-  const iaDisponivel = (u) => !!ia && (iaLiberada || ehAdmin(u))
+  const iaDisponivel = (u) => !!ia && !String(u.email).endsWith(`@${DOMINIO_DEMO}`) && (iaLiberada || ehAdmin(u))
   const inicioDoDia = () => `${hoje()}T03:00:00.000Z` // meia-noite em Salvador
   const iaUsadasHoje = (u) => q('SELECT COUNT(*) AS n FROM assistente WHERE usuario_id = ? AND criado_em >= ?').get(u.id, inicioDoDia()).n
   const iaRestantes = (u) => (ehAdmin(u) ? 99 : Math.max(0, IA_LIMITE_DIA - iaUsadasHoje(u)))
@@ -165,6 +167,10 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
 
   const limpar = () => {
     q('DELETE FROM sessoes WHERE expira_em < ?').run(agora())
+    for (const d of q('SELECT id FROM usuarios WHERE email LIKE ? AND consentimento_lgpd_em < ?').all(`%@${DOMINIO_DEMO}`, new Date(Date.now() - 86_400_000).toISOString())) {
+      q('DELETE FROM usuarios WHERE id = ?').run(d.id)
+      fs.rmSync(path.join(dataDir, 'fotos', d.id), { recursive: true, force: true })
+    }
     q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
     q('DELETE FROM uso_ativos WHERE dia < ?').run(diaHa(90))
     limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa(); limiteOpiniao.limpa(); limiteErro.limpa()
@@ -317,6 +323,35 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       return resposta(res, 201, { id })
     }
 
+    /* Demonstração: cada visita ganha uma conta de exemplo já preenchida, que some sozinha em 24 h. */
+    if (rota === '/demo' && m === 'POST') {
+      limiteCadastro.bate(ip(req))
+      const id = crypto.randomUUID()
+      const dia = (n) => diaHa(-n)
+      const quando = (n) => new Date(Date.now() + n * 86_400_000).toISOString()
+      const onboarding = {
+        objetivos: ['hidratar', 'frizz'], ultimaProgressiva: '1-3-meses', tipoCabelo: 'ondulado', apelido: 'Linda',
+        comprimento: 'longo', quimicas: ['coloracao'], estado: 'ressecado', incomodos: ['frizz', 'pontas'], lavagens: 3,
+        calor: 'as-vezes', lembretes: true, atualizadoEm: dia(-45),
+      }
+      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .run(id, `demo-${id}@${DOMINIO_DEMO}`, await gerarHash(crypto.randomBytes(32).toString('base64url')), 'Linda Souza', null, null, 0, agora(), JSON.stringify(onboarding), quando(-45))
+      const ins = q('INSERT INTO diario (usuario_id, dia, frizz, brilho, maciez, atualizado_em) VALUES (?,?,?,?,?,?)')
+      for (const [d, frizz, brilho, maciez] of [[-12, 4, 2, 2], [-11, 4, 3, 2], [-9, 4, 3, 3], [-8, 3, 3, 3], [-6, 3, 3, 3], [-5, 3, 4, 3], [-4, 2, 4, 4], [-2, 2, 4, 4], [-1, 2, 4, 4]])
+        ins.run(id, dia(d), frizz, brilho, maciez, agora())
+      const resultado = {
+        data: dia(-44), fio: 'Ondulado, médio', porosidade: 'Média', danos: 'Médio', foco: 'H',
+        rotina: ['Hidratação toda semana', 'Nutrição a cada 10 dias', 'Finalizador leve com o cabelo úmido'],
+        observacoes: ['Fio com coloração perde água mais rápido: a hidratação é a base do seu cronograma.'],
+      }
+      q('INSERT INTO diagnosticos (id, usuario_id, respostas, resultado, foto_id, criado_em) VALUES (?,?,?,?,?,?)')
+        .run(crypto.randomUUID(), id, JSON.stringify({ tipo: 'ondulado', espessura: 'medio', quimica: 'coloracao', sensacao: 'ressecado', objetivo: 'hidratar' }), JSON.stringify(resultado), null, quando(-44))
+      q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, lida, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?,?)')
+        .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Esta é uma conta de demonstração: mexa à vontade, ela some sozinha amanhã.', 0, '/cuidados', 'boas-vindas', agora())
+      abrirSessao(res, req, id)
+      return resposta(res, 201, { id })
+    }
+
     if (rota === '/entrar' && m === 'POST') {
       const b = await lerCorpo(req)
       const e = String(b.email ?? '').trim().toLowerCase()
@@ -435,7 +470,11 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
 
     // daqui para baixo, só com sessão
     const u = logada(req)
-    marcarAtiva(u)
+    const demo = String(u.email).endsWith(`@${DOMINIO_DEMO}`)
+    if (!demo) marcarAtiva(u)
+    // demonstração: opinião e pesquisa não entram nos números das clientes; assistente e avisos no celular ficam de fora
+    if (demo && m === 'POST' && (rota === '/opiniao' || rota === '/pesquisa' || rota === '/push/inscricao')) return resposta(res, 201, { ok: true })
+    if (demo && rota === '/assistente' && m === 'POST') throw new Erro(403, 'A assistente fica de fora da demonstração. Crie sua conta para conversar com ela.')
 
     if (rota === '/eu' && m === 'GET') return resposta(res, 200, { ...clienteDoApp(u), ...(ehAdmin(u) ? { admin: true } : {}) })
     if (rota === '/opiniao' && m === 'POST') {

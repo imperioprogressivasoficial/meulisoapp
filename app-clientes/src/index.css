@@ -305,7 +305,6 @@
 .kpi strong { font-family: var(--fonte-marca); font-weight: 600; letter-spacing: -.03em; font-size: var(--t-xl); }
 
 .lateral-marca .ds-marca__nome, .lateral-marca .ds-marca__sub, .lateral-marca .ml-marca__nome { color: var(--ml-branco); }
-@media (min-width: 1024px) { body.app-cliente { background: var(--ml-nude); } body.app-cliente .app, body.app-cliente .cadastro, body.app-cliente .splash { background: var(--fundo); } }
 .club-topo--foto:has(.ds-foto-falta)::before { background: linear-gradient(180deg, var(--ml-dourado-veu), var(--ml-nude)); }
 .club-topo--foto:has(.ds-foto-falta) { color: var(--texto); }
 .club-topo--foto:has(.ds-foto-falta) .suave { color: var(--texto-suave); }

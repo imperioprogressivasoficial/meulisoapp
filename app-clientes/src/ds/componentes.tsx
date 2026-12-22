@@ -239,9 +239,10 @@ export function Folha({ aberta, onFechar, children }: { aberta: boolean; onFecha
 }
 
 /* ---------- Barra de abas ---------- */
-export function BarraAbas<T extends string>({ itens, ativa, onTrocar }: { itens: { id: T; rotulo: string; icone: QualquerIcone }[]; ativa: T; onTrocar: (id: T) => void }) {
+export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { itens: { id: T; rotulo: string; icone: QualquerIcone }[]; ativa: T; onTrocar: (id: T) => void; topo?: ReactNode }) {
   return (
-    <nav className="ds-abas">
+    <nav className="ds-abas" aria-label="Menu principal">
+      {topo && <div className="ds-abas__topo">{topo}</div>}
       {itens.map(({ id, rotulo, icone: Icone }) => (
         <motion.button key={id} className={cx(ativa === id && 'ativa')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} whileTap={{ scale: 0.9 }}>
           {ativa === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}

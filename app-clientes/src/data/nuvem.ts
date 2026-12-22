@@ -65,6 +65,8 @@ export interface DadosProvedor {
 }
 /** Entra (ou cria a conta) com o token do Google/Apple; o servidor confere no provedor. */
 export const entrarProvedorNuvem = (d: DadosProvedor) => chamar<{ id: string; nova: boolean }>('POST', '/entrar/provedor', { ...d, aceite: true })
+/** Abre uma conta de demonstração nova, já preenchida (some em 24 h). */
+export const entrarDemoNuvem = () => chamar<{ id: string }>('POST', '/demo')
 export const sairNuvem = async () => { await chamar('POST', '/sair').catch(() => undefined) }
 /** Pede o link de nova senha por e-mail. A resposta é igual exista ou não a conta. */
 export const pedirNovaSenha = (email: string) => chamar<{ ok: true }>('POST', '/senha/esqueci', { email })
