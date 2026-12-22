@@ -5,7 +5,8 @@
 import { DicaCientifica } from './BaseCientifica'
 import { dicaLavagem } from '../../conhecimento/regras'
 import { useState } from 'react'
-import { Bell, Check } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Bell, Check, ChevronDown, Lock } from 'lucide-react'
 import { Botao, Campo } from '../../ds/componentes'
 import { toast } from '../../ds/extras'
 import { IlAgendar, IlCabelo, IlCronograma, IlDiagnostico, IlHidratacao, IlNutricao, IlPrancha, IlRaiz, IlReconstrucao, type Icone } from '../../ds/ilustras'
@@ -28,6 +29,21 @@ export const ORDEM_PERFIL: IdPergunta[] = ['objetivos', 'cabelo', 'quimicas', 'u
 export const OPCIONAL: Record<IdPergunta, boolean> = {
   nome: true, objetivos: false, cabelo: false, quimicas: false, ultima: true, comprimento: true,
   estado: true, incomodos: true, lavagens: true, calor: true, lembretes: true,
+}
+
+/** "Por que perguntamos?": o que cada resposta muda no app (padrão dos apps de rotina, para a cliente confiar). */
+const PORQUE: Record<IdPergunta, string> = {
+  nome: 'Para o app falar com você pelo nome. Pode ser só um apelido.',
+  objetivos: 'Seus objetivos decidem o que aparece primeiro no Início e quais capítulos da Jornada do fio sugerimos para você.',
+  cabelo: 'Cada curvatura tem pontos frágeis diferentes. O tipo muda a frequência de lavagem, as dicas e o capítulo da Jornada que sugerimos.',
+  quimicas: 'Química muda a estrutura interna do fio. Isso muda a ordem das etapas do cronograma e os cuidados com o calor.',
+  ultima: 'Nas primeiras semanas depois de uma química o fio está mais sensível: o plano começa com mais hidratação e menos calor.',
+  comprimento: 'Para calcular a quantidade de produto e o tempo de cada etapa do cronograma.',
+  estado: 'É o principal dado do cronograma: decide quantas hidratações, nutrições e reconstruções entram no mês.',
+  incomodos: 'Usamos para escolher as dicas e o que o diário acompanha com mais atenção.',
+  lavagens: 'Cada lavagem é um momento de cuidado: o cronograma é montado em cima delas.',
+  calor: 'O calor é o que mais desgasta o fio no dia a dia. Com isso ajustamos a proteção e as dicas.',
+  lembretes: 'Só para lembrar do que você escolheu, nunca propaganda. Dá para mudar cada lembrete depois.',
 }
 
 /** "Quando foi a última química?" só aparece para quem tem química. */
@@ -86,7 +102,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'nome':
       return (
         <form className="ob-form" onSubmit={(e) => { e.preventDefault(); if (r.apelido?.trim()) avancar() }}>
-          <Pergunta titulo="Como podemos te chamar?" texto="Seu primeiro nome ou apelido. É assim que o app vai falar com você." />
+          <Pergunta porque={PORQUE[id]} titulo="Como podemos te chamar?" texto="Seu primeiro nome ou apelido. É assim que o app vai falar com você." />
           <Campo placeholder="Seu nome" value={r.apelido ?? ''} onChange={(e) => mudar({ apelido: e.target.value.slice(0, 40) })} autoComplete="given-name" aria-label="Como podemos te chamar" autoFocus />
           <div className="ob-rodape"><Botao type="submit" disabled={!r.apelido?.trim()}>{rotuloAvancar}</Botao></div>
         </form>
@@ -94,7 +110,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'objetivos':
       return (
         <>
-          <Pergunta titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, o que você quer agora?` : 'O que você quer agora?'} texto="Escolha quantas quiser. Assim o app fica com a sua cara." />
+          <Pergunta porque={PORQUE[id]} titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, o que você quer agora?` : 'O que você quer agora?'} texto="Escolha quantas quiser. Assim o app fica com a sua cara." />
           <div className="ob-tiles" role="group" aria-label="Objetivos">
             {OBJETIVOS.map((o) => {
               const sel = r.objetivos.includes(o.id)
@@ -114,7 +130,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'ultima':
       return (
         <>
-          <Pergunta titulo="Quando foi a última química?" texto="Fio com química recente pede mais hidratação e menos calor nas primeiras semanas." />
+          <Pergunta porque={PORQUE[id]} titulo="Quando foi a última química?" texto="Fio com química recente pede mais hidratação e menos calor nas primeiras semanas." />
           <div className="ob-lista" role="radiogroup" aria-label="Última química">
             {ULTIMA.map((o) => <Escolha key={o.id} rotulo={o.rotulo} selecionada={r.ultimaProgressiva === o.id} onClick={() => escolher({ ultimaProgressiva: o.id })} />)}
           </div>
@@ -123,7 +139,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'cabelo':
       return (
         <>
-          <Pergunta titulo="Como é o seu cabelo hoje?" texto="Se ele tem alisamento, escolha como ele está agora. Dá para mudar depois." />
+          <Pergunta porque={PORQUE[id]} titulo="Como é o seu cabelo hoje?" texto="Se ele tem alisamento, escolha como ele está agora. Dá para mudar depois." />
           <div className="ob-cabelos" role="radiogroup" aria-label="Tipo de cabelo">
             {TIPOS.map((o) => (
               <button key={o.id} role="radio" aria-checked={r.tipoCabelo === o.id} className={`ob-cabelo${r.tipoCabelo === o.id ? ' ob-cabelo--sel' : ''}`} onClick={() => escolher({ tipoCabelo: o.id })}>
@@ -139,7 +155,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'comprimento':
       return (
         <>
-          <Pergunta titulo="Qual o comprimento do seu cabelo?" texto="Ajuda a saber quanto produto usar em cada etapa." />
+          <Pergunta porque={PORQUE[id]} titulo="Qual o comprimento do seu cabelo?" texto="Ajuda a saber quanto produto usar em cada etapa." />
           <div className="ob-lista" role="radiogroup" aria-label="Comprimento">
             {COMPRIMENTOS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.comprimento === o.id} onClick={() => escolher({ comprimento: o.id })} />)}
           </div>
@@ -148,7 +164,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'quimicas':
       return (
         <>
-          <Pergunta titulo="Tem química no cabelo?" texto="Pode marcar mais de uma. Isso muda o cuidado com o seu fio." />
+          <Pergunta porque={PORQUE[id]} titulo="Tem química no cabelo?" texto="Pode marcar mais de uma. Isso muda o cuidado com o seu fio." />
           <div className="ob-lista" role="group" aria-label="Química no cabelo">
             {QUIMICAS_ATUAIS.map((o) => {
               const sel = !!r.quimicas?.includes(o.id)
@@ -162,7 +178,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'estado':
       return (
         <>
-          <Pergunta titulo="Como está seu fio hoje?" texto="Com isso o cronograma capilar já sai pronto." />
+          <Pergunta porque={PORQUE[id]} titulo="Como está seu fio hoje?" texto="Com isso o cronograma capilar já sai pronto." />
           <div className="ob-lista" role="radiogroup" aria-label="Estado do fio">
             {ESTADOS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.estado === o.id} onClick={() => escolher({ estado: o.id })} />)}
           </div>
@@ -172,7 +188,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       const marcados = r.incomodos ?? []
       return (
         <>
-          <Pergunta titulo="O que mais te incomoda?" texto="Marque na ordem: o primeiro é o que mais pesa para você." />
+          <Pergunta porque={PORQUE[id]} titulo="O que mais te incomoda?" texto="Marque na ordem: o primeiro é o que mais pesa para você." />
           <div className="ob-chips" role="group" aria-label="O que mais incomoda">
             {INCOMODOS.map((o) => {
               const ordem = marcados.indexOf(o.id)
@@ -191,7 +207,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'lavagens':
       return (
         <>
-          <Pergunta titulo="Quantas vezes você lava o cabelo por semana?" texto="Cada lavagem vira uma etapa do cronograma." />
+          <Pergunta porque={PORQUE[id]} titulo="Quantas vezes você lava o cabelo por semana?" texto="Cada lavagem vira uma etapa do cronograma." />
           <div className="ob-lista" role="radiogroup" aria-label="Lavagens por semana">
             {LAVAGENS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} selecionada={r.lavagens === o.id} onClick={() => escolher({ lavagens: o.id })} />)}
           </div>
@@ -201,7 +217,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'calor':
       return (
         <>
-          <Pergunta titulo="Usa secador, difusor ou chapinha?" texto="O calor pede proteção extra para o fio." />
+          <Pergunta porque={PORQUE[id]} titulo="Usa secador, difusor ou chapinha?" texto="O calor pede proteção extra para o fio." />
           <div className="ob-lista" role="radiogroup" aria-label="Uso de calor">
             {CALOR.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.calor === o.id} onClick={() => escolher({ calor: o.id })} />)}
           </div>
@@ -211,7 +227,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       return (
         <>
           <div className="ob-lembrete__icone"><IlAgendar size={96} /></div>
-          <Pergunta titulo="Quer receber lembretes?" texto="A gente avisa só o que importa para o seu cabelo:" />
+          <Pergunta porque={PORQUE[id]} titulo="Quer receber lembretes?" texto="A gente avisa só o que importa para o seu cabelo:" />
           <ul className="ob-lembrete__lista">
             <li><Check size={16} strokeWidth={3} /> No dia de cada etapa do cronograma</li>
             <li><Check size={16} strokeWidth={3} /> Cuidados extras depois de uma química</li>
@@ -234,11 +250,27 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
   }
 }
 
-export function Pergunta({ titulo, texto }: { titulo: string; texto?: string }) {
+export function Pergunta({ titulo, texto, porque }: { titulo: string; texto?: string; porque?: string }) {
+  const [aberto, setAberto] = useState(false)
   return (
     <div className="ob-pergunta">
       <h1>{titulo}</h1>
       {texto && <p>{texto}</p>}
+      {porque && (
+        <div className="ob-porque">
+          <button type="button" className="ob-porque__botao" aria-expanded={aberto} onClick={() => setAberto((v) => !v)}>
+            Por que perguntamos? <ChevronDown size={15} className={aberto ? 'virado' : ''} aria-hidden />
+          </button>
+          <AnimatePresence initial={false}>
+            {aberto && (
+              <motion.div className="ob-porque__texto" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}>
+                <p>{porque}</p>
+                <small><Lock size={12} aria-hidden /> Suas respostas ficam só na sua conta. Nunca vendemos dados.</small>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }

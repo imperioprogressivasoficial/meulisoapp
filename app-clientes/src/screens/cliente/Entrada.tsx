@@ -10,6 +10,7 @@ import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
+import { VoceSabia, type IdSaiba } from './VoceSabia'
 import { festejar } from '../../ds/confete'
 import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
 import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../data/perfilCabelo'
@@ -19,8 +20,10 @@ import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, p
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Etapa = 'boas-vindas' | IdPergunta | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
-const QUIZ: Etapa[] = [...ORDEM_ONBOARDING, 'plano']
+type Etapa = 'boas-vindas' | IdPergunta | IdSaiba | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
+/** Questionário com duas telas "Você sabia?" no meio: depois do tipo de cabelo e depois do estado do fio. */
+const QUIZ: Etapa[] = ORDEM_ONBOARDING.flatMap((id): Etapa[] => (id === 'cabelo' ? [id, 'saber-formato'] : id === 'estado' ? [id, 'saber-dano'] : [id])).concat('plano')
+const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
 const ILUSTRA: Record<IlustraPlano, Icone> = {
@@ -184,6 +187,8 @@ export function Entrada() {
     )
   else if (ehPergunta(etapa))
     tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
+  else if (ehSaiba(etapa))
+    tela = <VoceSabia id={etapa} r={r} avancar={() => avancarDe(etapa)} />
   else if (etapa === 'montando')
     tela = <Montando nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} aoTerminar={() => { setDirecao(1); setHistorico((h) => (h[h.length - 1] === 'montando' ? [...h, 'plano'] : h)); setTimeout(() => festejar(), 350) }} />
   else if (etapa === 'plano') {
