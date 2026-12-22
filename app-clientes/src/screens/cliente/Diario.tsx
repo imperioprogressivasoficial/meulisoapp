@@ -106,7 +106,7 @@ const G = { w: 320, h: 170, l: 22, r: 10, t: 12, b: 24 }
 const gx = (i: number, n: number) => G.l + (i * (G.w - G.l - G.r)) / (n - 1)
 const gy = (v: number) => G.t + ((5 - v) * (G.h - G.t - G.b)) / 4
 
-function Grafico({ registros, hoje }: { registros: RegistroDiario[]; hoje: string }) {
+export function Grafico({ registros, hoje }: { registros: RegistroDiario[]; hoje: string }) {
   const diasG = ultimosDias(registros, 14, hoje)
   const n = diasG.length
   const ultimoComDado = diasG.map((d, i) => (d.registro ? i : -1)).filter((i) => i >= 0).pop()

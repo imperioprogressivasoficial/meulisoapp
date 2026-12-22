@@ -13,6 +13,7 @@ import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
 import { useAssistente } from '../../data/assistente'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
+import { JornadaDestaque, PainelFio, ResumoPerfil } from './PainelFio'
 import './inicio.css'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -137,6 +138,7 @@ function SeuDia({ cliente }: { cliente: Cliente }) {
       {semana && <CartaoDia icone={<MessageSquareHeart size={24} />} sobre="3 perguntas rápidas" titulo={semana === 1 ? 'Como foi a sua primeira semana?' : 'Três semanas de Meu Liso: conta pra gente?'} rodape="Responder" onClick={() => navegar(`/pesquisa/${semana}`)} />}
       {assistente?.disponivel && <CartaoDia icone={<MessageCircleQuestion size={24} />} sobre="Dúvida rápida" titulo="Pergunte sobre o seu cabelo" rodape="Perguntar" onClick={() => navegar('/assistente')} />}
       <CartaoDia icone={<IlGaleria size={40} />} sobre="Evolução" titulo="A foto da semana" rodape="Comparar o antes e depois" onClick={() => navegar('/evolucao')} />
+      <CartaoDia tom="areia" icone={<IlCabelo size={40} />} sobre="Jornada do fio" titulo="Entenda o seu cabelo, da raiz às pontas" rodape="Com animações" onClick={() => navegar('/jornada')} />
       <CartaoDia icone={<BookOpen size={24} />} sobre="Leituras de 2 minutos" titulo="Dicas para o seu cabelo" rodape="Ler" onClick={() => navegar('/dicas')} />
     </div>
   )
@@ -149,7 +151,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
   const diasDeCuidado = new Set((r?.plano ?? []).map((s) => s.data))
 
   return (
-    <>
+    <div className="painel-largo inicio">
       <section className="hoje">
         <header className="linha">
           <span className="hoje__ola">Olá, {comoChamar(cliente)}</span>
@@ -159,9 +161,11 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
         <CirculoDoDia cliente={cliente} />
       </section>
 
-      <div className="tela">
-        <TituloSecao>Seu dia</TituloSecao>
-        <SeuDia cliente={cliente} />
+      <div className="tela inicio__conteudo">
+        <div className="inicio__dia">
+          <TituloSecao>Seu dia</TituloSecao>
+          <SeuDia cliente={cliente} />
+        </div>
 
         {q && (
           <Cartao className="cuidado-quimica">
@@ -173,16 +177,24 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           </Cartao>
         )}
 
-        <TituloSecao>Mais para você</TituloSecao>
-        <Cartao className="mais-lista">
-          <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
-          <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
-          <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
-          <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />
-        </Cartao>
+        <PainelFio cliente={cliente} />
+        <JornadaDestaque />
+
+        <div className="inicio__rodape">
+          <ResumoPerfil cliente={cliente} />
+          <div className="inicio__mais">
+            <TituloSecao>Mais para você</TituloSecao>
+            <Cartao className="mais-lista">
+              <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
+              <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
+              <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
+              <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />
+            </Cartao>
+          </div>
+        </div>
 
         <InstalarApp />
       </div>
-    </>
+    </div>
   )
 }

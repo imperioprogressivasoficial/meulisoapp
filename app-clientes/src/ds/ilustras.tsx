@@ -204,6 +204,10 @@ export const AbaInicio = aba('AbaInicio', () => <>
   <path d="M4 10.5 12 4l8 6.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8.5Z" />
   <path d="M10 21v-5.5h4V21" />
 </>)
+export const AbaJornada = aba('AbaJornada', () => <>
+  <path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2Z" />
+  <path d="M12 6.5v13" />
+</>)
 export const AbaAgenda = aba('AbaAgenda', () => <>
   <rect x="3.5" y="5" width="17" height="15.5" rx="4" />
   <path d="M8 3v4M16 3v4M3.5 10h17" />

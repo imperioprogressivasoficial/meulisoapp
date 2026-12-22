@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict'
 import { REGRAS, regrasDaEtapa, dicaLavagem } from '../src/conhecimento/regras.ts'
 import { FONTES } from '../src/conhecimento/fontes.ts'
+import { CAPITULOS } from '../src/conhecimento/jornada.ts'
 
 let n = 0
 const caso = (nome: string, fn: () => void) => { fn(); n++; console.log('ok ', nome) }
@@ -29,5 +30,14 @@ caso('todo tipo de cabelo tem dica de lavagem', () => {
 })
 caso('textos sem promessa de resultado', () => {
   for (const r of REGRAS) assert.doesNotMatch(r.texto, /garant|cura|100% |milagr/i, r.id)
+})
+caso('Jornada do fio: todo fato cita fonte que existe', () => {
+  const ids = new Set(FONTES.map((f) => f.id))
+  assert.equal(new Set(CAPITULOS.map((c) => c.id)).size, CAPITULOS.length)
+  for (const c of CAPITULOS) for (const f of c.fatos) {
+    assert.ok(f.fontes.length > 0, `${c.id}: fato sem fonte`)
+    for (const id of f.fontes) assert.ok(ids.has(id), `${c.id} cita fonte inexistente: ${id}`)
+    assert.doesNotMatch(f.texto, /garant|100% |milagr/i, c.id)
+  }
 })
 console.log(`\n${n} verificações passaram`)

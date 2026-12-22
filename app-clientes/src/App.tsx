@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaPerfil } from './ds/ilustras'
+import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaJornada, AbaPerfil } from './ds/ilustras'
 import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
 import { Carregando, Foto, Toaster } from './ds/extras'
 import { CamadaConfete } from './ds/confete'
@@ -25,6 +25,8 @@ import { Numeros } from './screens/cliente/Numeros'
 import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
 import { Assistente } from './screens/cliente/Assistente'
+import { Jornada } from './screens/cliente/Jornada'
+import { capituloPorId } from './conhecimento/jornada'
 import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
@@ -43,6 +45,7 @@ const ABAS = [
   { id: 'cuidados', rotulo: 'Cronograma', icone: AbaCuidados },
   { id: 'diario', rotulo: 'Diário', icone: AbaAgenda },
   { id: 'evolucao', rotulo: 'Evolução', icone: AbaClub },
+  { id: 'jornada', rotulo: 'Jornada do fio', icone: AbaJornada, soPc: true },
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
@@ -51,7 +54,7 @@ const ABA_DA_ROTA: Record<string, string> = {
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false, assistente: false,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
@@ -99,7 +102,7 @@ export default function App() {
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
   const ehDemo = raiz === 'demo'
   const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha']
-  const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3'))))
+  const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3')) || (raiz === 'jornada' && !!capituloPorId(sub))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
   if (!conhecida && !ehDemo) return null
 
@@ -143,6 +146,7 @@ export default function App() {
     case 'opiniao': tela = <Opiniao />; break
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break
     case 'assistente': tela = <Assistente cliente={cliente} />; break
+    case 'jornada': tela = <Jornada cliente={cliente} capitulo={sub} />; break
     default: tela = <Inicio cliente={cliente} />
   }
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')

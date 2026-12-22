@@ -1,0 +1,60 @@
+/* =========================================================
+   Painel "Como está o seu fio" + perfil + chamada da Jornada.
+   ========================================================= */
+.pf, .pf-perfil, .pf-jornada { background: var(--branco); border: 1px solid var(--borda); border-radius: 24px; padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-4); }
+.pf__sobre { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+.pf h2, .pf-perfil h2, .pf-jornada h2 { font-size: var(--t-xl); letter-spacing: -.02em; line-height: 1.15; margin-top: 4px; }
+.pf h3 { font-size: var(--t-md); font-weight: 700; margin-bottom: var(--e-2); }
+.pf__topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e-3); }
+.pf__topo p { margin-top: 6px; max-width: 56ch; font-size: var(--t-sm); }
+.pf__registrar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--ml-dourado); color: var(--ml-sobre-dourado); font: inherit; font-weight: 700; cursor: pointer; }
+.pf__metricas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); }
+.pf-metrica { background: var(--ml-nude); border-radius: 18px; padding: var(--e-3) var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pf-metrica__nome { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--texto-suave); }
+.pf-metrica__nome i { width: 10px; height: 10px; border-radius: 50%; }
+.pf-metrica strong { font-size: clamp(26px, 5vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.pf-metrica strong small { font-size: 14px; font-weight: 600; color: var(--texto-suave); margin-left: 2px; }
+.pf-metrica__barra { height: 6px; border-radius: 3px; background: var(--ml-nude-medio); overflow: hidden; }
+.pf-metrica__barra span { display: block; height: 100%; border-radius: 3px; }
+.pf-tend { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; }
+.pf-tend--boa { color: #3E6B2E; }
+.pf-tend--atencao { color: #9A4F2A; }
+.pf-tend--neutra { color: var(--texto-suave); font-weight: 600; }
+:root[data-tema='escuro'] .pf-tend--boa { color: #A9D18E; }
+:root[data-tema='escuro'] .pf-tend--atencao { color: #E9A77F; }
+.pf__corpo { display: grid; gap: var(--e-5); }
+.pf__lado { display: grid; gap: var(--e-4); }
+.pf__retrato { background: #FBF7F0; border-radius: 18px; padding: var(--e-4); color: #3A3128; }
+.pf__retrato p { font-size: 12.5px; color: #756653; }
+.pf-retrato { width: 100%; height: auto; display: block; margin: 4px 0 8px; }
+.pf__leitura { background: var(--ml-dourado-veu); border-radius: 18px; padding: var(--e-4); display: flex; flex-direction: column; gap: 8px; }
+.pf__leitura p { font-size: var(--t-md); line-height: 1.5; }
+.pf__link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; color: var(--acento-texto); font: inherit; font-weight: 700; cursor: pointer; align-self: flex-start; }
+
+.pf-perfil dl { display: grid; gap: 10px; margin: 0; }
+.pf-perfil dl div { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--borda); }
+.pf-perfil dt { font-size: var(--t-xs); color: var(--texto-suave); font-weight: 600; }
+.pf-perfil dd { margin: 0; font-weight: 600; }
+.pf-perfil__aviso { font-size: var(--t-sm); background: var(--ml-dourado-veu); padding: 10px 12px; border-radius: 12px; }
+
+.pf-jornada header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--e-2); }
+.pf-jornada__lista { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: var(--e-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--e-5)); padding: 2px var(--e-5); }
+.pf-jornada__lista::-webkit-scrollbar { display: none; }
+.pf-jcap { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 0 0 12px; border: 0; border-radius: 18px; background: var(--ml-nude); color: var(--texto); font: inherit; text-align: left; overflow: hidden; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+.pf-jcap:hover { transform: translateY(-2px); box-shadow: var(--sombra-1); }
+.pf-jcap img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.pf-jcap span { display: flex; flex-direction: column; gap: 2px; padding: 0 14px; }
+.pf-jcap small { font-size: var(--t-xs); color: var(--acento-texto); font-weight: 700; }
+.pf-jcap strong { font-size: var(--t-md); line-height: 1.25; }
+
+@media (max-width: 420px) {
+  .pf__metricas { gap: 8px; }
+  .pf-metrica { padding: 12px 10px; }
+}
+@media (min-width: 760px) {
+  .pf-jornada__lista { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; }
+  .pf__corpo { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+}
+@media (min-width: 1280px) {
+  .pf-jornada__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

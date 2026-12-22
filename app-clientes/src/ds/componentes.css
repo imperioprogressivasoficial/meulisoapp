@@ -260,7 +260,13 @@ a { color: inherit; }
 /* ---------- Desktop ----------
    Sem login: foto da marca à esquerda e a entrada centralizada à direita.
    Com login: menu fixo à esquerda (como um app de computador) e o conteúdo no centro. */
-.ds-abas__topo { display: none; }
+.ds-abas__topo, .ds-abas .ds-abas__so-pc { display: none; }
+/* Tablet (iPad em pé): conteúdo mais largo, abas embaixo; os painéis ocupam a tela toda. */
+@media (min-width: 760px) and (max-width: 1023.98px) {
+  .layout-app { --largura-app: 720px; }
+  .layout-app .app:has(.painel-largo) { max-width: 100%; }
+  .layout-app .app:has(.painel-largo) .ds-abas { max-width: 720px; }
+}
 @media (min-width: 1024px) {
   body.app-cliente { background: var(--fundo); }
   body.app-cliente #root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(520px, 46vw); min-height: 100dvh; }
@@ -274,12 +280,15 @@ a { color: inherit; }
   /* área logada */
   .layout-app { --largura-menu: 256px; --largura-app: 720px; padding-left: var(--largura-menu); min-height: 100dvh; }
   .layout-app .app { max-width: var(--largura-app); margin: 0 auto; padding: 24px 40px 64px; }
+  /* telas de painel (Início, Jornada) usam a largura toda */
+  .layout-app .app:has(.painel-largo) { max-width: 1320px; padding-top: 0; }
   .layout-app .ds-abas {
     top: 0; bottom: 0; left: 0; right: auto; transform: none; width: var(--largura-menu); max-width: none;
     grid-auto-flow: row; grid-auto-rows: min-content; align-content: start; gap: 2px;
     padding: 28px 16px; border-top: 0; border-right: 1px solid var(--borda); box-shadow: none; background: var(--ml-nude);
   }
   .layout-app .ds-abas__topo { display: block; padding: 0 12px 28px; }
+  .layout-app .ds-abas .ds-abas__so-pc { display: flex; }
   .layout-app .ds-abas button {
     flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 12px; border-radius: 12px;
     font-size: 15px; font-weight: 500; color: var(--texto-suave); isolation: isolate; text-align: left;

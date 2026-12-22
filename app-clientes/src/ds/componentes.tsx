@@ -239,12 +239,12 @@ export function Folha({ aberta, onFechar, children }: { aberta: boolean; onFecha
 }
 
 /* ---------- Barra de abas ---------- */
-export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { itens: { id: T; rotulo: string; icone: QualquerIcone }[]; ativa: T; onTrocar: (id: T) => void; topo?: ReactNode }) {
+export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { itens: { id: T; rotulo: string; icone: QualquerIcone; /** só no menu lateral do computador */ soPc?: boolean }[]; ativa: T; onTrocar: (id: T) => void; topo?: ReactNode }) {
   return (
     <nav className="ds-abas" aria-label="Menu principal">
       {topo && <div className="ds-abas__topo">{topo}</div>}
-      {itens.map(({ id, rotulo, icone: Icone }) => (
-        <motion.button key={id} className={cx(ativa === id && 'ativa')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} whileTap={{ scale: 0.9 }}>
+      {itens.map(({ id, rotulo, icone: Icone, soPc }) => (
+        <motion.button key={id} className={cx(ativa === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} whileTap={{ scale: 0.9 }}>
           {ativa === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
           <Icone size={24} strokeWidth={ativa === id ? 2 : 1.6} {...({ ativo: ativa === id } as object)} />
           {rotulo}
