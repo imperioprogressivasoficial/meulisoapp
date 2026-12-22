@@ -9,6 +9,8 @@ import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
 import { entrar, entrarDemo, verificarEventos } from './data/acoes'
 import { navegar, substituir, useRota } from './lib/rotas'
+import { registrarVisita } from './data/descoberta'
+import { DicaDeTela } from './screens/cliente/descoberta/DicaDeTela'
 import { Entrada } from './screens/cliente/Entrada'
 import { Inicio } from './screens/cliente/Inicio'
 import { Cuidados, EtapaCuidado } from './screens/cliente/Cuidados'
@@ -67,6 +69,7 @@ export default function App() {
   const cliente = useClienteLogada()
   const raiz = partes[0] ?? ''
   const sub = partes[1]
+  useEffect(() => { if (cliente) registrarVisita(raiz) }, [raiz, cliente])
 
   // Demonstração: só entra como cliente de exemplo quando pedida (#/demo ou o botão "Cliente demo").
   // Quem abre o link vê o onboarding e o cadastro, como a cliente de verdade.
@@ -176,6 +179,7 @@ export default function App() {
           {tela}
         </motion.main>
       </AnimatePresence>
+      {!sub && <DicaDeTela key={raiz} tela={raiz} />}
       <BarraAbas itens={ABAS} ativa={aba} onTrocar={(id) => navegar(`/${id}`)} topo={<MarcaMeuLiso tamanho="sm" horizontal />} />
       <Toaster />
       <CamadaConfete />

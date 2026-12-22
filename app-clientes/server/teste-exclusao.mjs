@@ -56,8 +56,8 @@ try {
   assert.equal((await anonimo('POST', '/api/conta/exclusao/confirmar', { token: link[1] })).status, 200)
   assert.equal((await ana('GET', '/api/eu')).status, 401)
   const db = new DatabaseSync(path.join(dataDir, 'meuliso.db'))
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM usuarios').get().n, 0)
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM diario').get().n, 0)
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM usuarios WHERE email <> 'demo@meuliso.app'").get().n, 0) // a conta de vitrine fica
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM diario WHERE usuario_id IN (SELECT id FROM usuarios WHERE email <> 'demo@meuliso.app')").get().n, 0)
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM exclusoes').get().n, 0)
   db.close()
   assert.equal((await anonimo('POST', '/api/conta/exclusao/confirmar', { token: link[1] })).status, 400)

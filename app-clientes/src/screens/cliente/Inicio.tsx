@@ -14,6 +14,8 @@ import { pesquisaPendente } from '../../data/pesquisa'
 import { useAssistente } from '../../data/assistente'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 import { JornadaDestaque, PainelFio, ResumoPerfil } from './PainelFio'
+import { Historias } from './descoberta/Historias'
+import { PrimeirosPassos } from './descoberta/PrimeirosPassos'
 import './inicio.css'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -162,6 +164,11 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
       </section>
 
       <div className="tela inicio__conteudo">
+        <div className="inicio__historias">
+          <TituloSecao>Para você</TituloSecao>
+          <Historias cliente={cliente} />
+        </div>
+        <PrimeirosPassos cliente={cliente} />
         <div className="inicio__dia">
           <TituloSecao>Seu dia</TituloSecao>
           <SeuDia cliente={cliente} />
