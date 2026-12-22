@@ -168,6 +168,40 @@ CREATE TABLE IF NOT EXISTS lembretes (
   enviado_dia TEXT,
   atualizado_em TEXT NOT NULL
 );
+-- preferências dos avisos (quais tipos e em que hora) e o que já saiu em cada dia
+-- consentimentos dados dentro do app (ex.: enviar a pergunta à IA), com data; revogar apaga a linha
+CREATE TABLE IF NOT EXISTS consentimentos (
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL,
+  aceito_em TEXT NOT NULL,
+  PRIMARY KEY (usuario_id, tipo)
+);
+-- respostas da assistente que a cliente denunciou (exigência das lojas para IA generativa)
+CREATE TABLE IF NOT EXISTS denuncias_ia (
+  assistente_id TEXT NOT NULL REFERENCES assistente(id) ON DELETE CASCADE,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  motivo TEXT NOT NULL,
+  criado_em TEXT NOT NULL,
+  PRIMARY KEY (assistente_id, usuario_id)
+);
+-- pedidos de exclusão feitos pela página pública (link por e-mail, uso único)
+CREATE TABLE IF NOT EXISTS exclusoes (
+  token_hash TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  criada_em TEXT NOT NULL,
+  expira_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS avisos_prefs (
+  usuario_id TEXT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  preferencias TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS avisos_enviados (
+  usuario_id TEXT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  PRIMARY KEY (usuario_id, tipo, dia)
+);
 `
 
 export function abrirBanco(dataDir) {

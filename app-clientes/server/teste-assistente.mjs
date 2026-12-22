@@ -114,7 +114,15 @@ try {
   await eq('POST', '/api/cadastro', conta('equipe@exemplo.com'))
   await ana('PUT', '/api/onboarding', { onboarding: { tipoCabelo: 'cacheado', estado: 'ressecado', lavagens: 3 } })
 
-  assert.deepEqual((await ana('GET', '/api/assistente')).corpo, { disponivel: true, limite: 3, restantes: 3 })
+  assert.deepEqual((await ana('GET', '/api/assistente')).corpo, { disponivel: true, limite: 3, restantes: 3, consentido: false })
+  pedidos.length = 0
+  assert.equal((await ana('POST', '/api/assistente', { pergunta: 'Como hidratar?' })).status, 403)
+  assert.equal(pedidos.length, 0)
+  assert.equal((await ana('PUT', '/api/consentimento/ia', { aceito: 'sim' })).status, 400)
+  assert.deepEqual((await ana('PUT', '/api/consentimento/ia', { aceito: true })).corpo, { consentido: true })
+  assert.equal((await ana('GET', '/api/assistente')).corpo.consentido, true)
+  await bia('PUT', '/api/consentimento/ia', { aceito: true }); await eq('PUT', '/api/consentimento/ia', { aceito: true })
+  ok('nada vai para a IA antes de a cliente aceitar; o aceite fica guardado')
   assert.equal((await aparelho(B)('POST', '/api/assistente', { pergunta: 'Como hidratar?' })).status, 401)
   assert.equal((await ana('POST', '/api/assistente', { pergunta: '' })).status, 400)
   assert.equal((await ana('POST', '/api/assistente', { pergunta: 'x'.repeat(501) })).status, 400)
@@ -165,7 +173,10 @@ try {
 
   assert.equal((await ana('POST', '/api/assistente/util', { id: r1.corpo.id, util: true })).status, 200)
   assert.equal((await bia('POST', '/api/assistente/util', { id: r1.corpo.id, util: false })).status, 404)
-  ok('"ajudou?" só vale para a própria resposta')
+  assert.equal((await ana('POST', '/api/assistente/denunciar', { id: r1.corpo.id, motivo: 'qualquer' })).status, 400)
+  assert.equal((await bia('POST', '/api/assistente/denunciar', { id: r1.corpo.id, motivo: 'incorreta' })).status, 404)
+  assert.equal((await ana('POST', '/api/assistente/denunciar', { id: r1.corpo.id, motivo: 'perigosa' })).status, 200)
+  ok('"ajudou?" e "denunciar resposta" só valem para a própria resposta')
 
   modo = 'quimica'
   assert.equal((await bia('POST', '/api/assistente', { pergunta: 'Posso fazer progressiva em cabelo descolorido?' })).corpo.encaminhar, 'loja')

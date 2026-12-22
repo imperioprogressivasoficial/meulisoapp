@@ -162,3 +162,32 @@ export function emailRedefinicao({ nome, link }) {
 </table></td></tr></table></body></html>`
   return { assunto, texto, html }
 }
+
+/** Confirmação do pedido de exclusão feito pela página pública (sem entrar no app). */
+export function emailExclusao({ nome, link }) {
+  const primeiro = String(nome || '').split(' ')[0] || 'Oi'
+  const assunto = 'Confirme a exclusão da sua conta do Meu Liso'
+  const texto = [
+    `${primeiro}, recebemos um pedido para excluir a sua conta do Meu Liso.`,
+    '',
+    'Abra este link para confirmar. Ele vale por 1 hora:',
+    link,
+    '',
+    'Ao confirmar, apagamos o seu perfil, as respostas sobre o cabelo, o diário, o cronograma, as fotos e as conversas com a assistente. Isso não pode ser desfeito.',
+    'Se não foi você, ignore este e-mail: nada será apagado.',
+    '',
+    'Meu Liso, by Império Progressivas',
+  ].join('\n')
+  const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#F3EEE5;font-family:Helvetica,Arial,sans-serif;color:#3A3128">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3EEE5;padding:32px 16px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFDF8;border-radius:20px;padding:32px">
+<tr><td style="font-size:20px;font-weight:600;padding-bottom:4px">Meu Liso</td></tr>
+<tr><td style="font-size:11px;letter-spacing:3px;color:#756653;padding-bottom:24px">BY IMPÉRIO PROGRESSIVAS</td></tr>
+<tr><td style="font-size:16px;line-height:24px;padding-bottom:16px">${escapar(primeiro)}, recebemos um pedido para excluir a sua conta do Meu Liso.</td></tr>
+<tr><td style="font-size:14px;line-height:21px;color:#756653;padding-bottom:16px">Ao confirmar, apagamos o perfil, as respostas sobre o cabelo, o diário, o cronograma, as fotos e as conversas com a assistente. Isso não pode ser desfeito.</td></tr>
+<tr><td style="padding:8px 0 24px"><a href="${escapar(link)}" style="display:inline-block;background:#3A3128;color:#FFFDF8;text-decoration:none;font-weight:600;font-size:16px;padding:14px 28px;border-radius:999px">Confirmar exclusão</a></td></tr>
+<tr><td style="font-size:14px;line-height:21px;color:#756653;padding-bottom:16px">O link vale por 1 hora. Se não foi você, ignore este e-mail: nada será apagado.</td></tr>
+<tr><td style="font-size:12px;line-height:18px;color:#756653;word-break:break-all">Se o botão não abrir, copie este endereço no navegador:<br>${escapar(link)}</td></tr>
+</table></td></tr></table></body></html>`
+  return { assunto, texto, html }
+}

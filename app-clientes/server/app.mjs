@@ -11,10 +11,11 @@ import zlib from 'node:zlib'
 import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 import { abrirBanco, copiaDoBanco } from './banco.mjs'
-import { configEmail, emailRedefinicao, enviarEmail } from './email.mjs'
+import { configEmail, emailExclusao, emailRedefinicao, enviarEmail } from './email.mjs'
 import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mjs'
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
+import { conteudoDoAviso, enviarParaAparelhos, guardarPreferencias, lerPreferencias, rodarAvisos, validarPreferencias } from './avisos.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
 const scrypt = promisify(crypto.scrypt)
@@ -29,6 +30,7 @@ const diaHa = (n) => new Date(Date.now() - 3 * 3_600_000 - n * 86_400_000).toISO
 const hoje = () => diaHa(0)
 /** Contas de demonstração usam este domínio, que não recebe e-mail; são apagadas 24 h depois. */
 const DOMINIO_DEMO = 'demo.meuliso.invalid'
+const ATALHOS_PUBLICOS = new Set(['/privacidade', '/termos', '/excluir-conta'])
 const hash = (t) => crypto.createHash('sha256').update(t).digest('hex')
 
 class Erro extends Error {
@@ -172,6 +174,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       fs.rmSync(path.join(dataDir, 'fotos', d.id), { recursive: true, force: true })
     }
     q('DELETE FROM redefinicoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
+    q('DELETE FROM exclusoes WHERE expira_em < ?').run(new Date(Date.now() - 86_400_000).toISOString())
     q('DELETE FROM uso_ativos WHERE dia < ?').run(diaHa(90))
     limiteLogin.limpa(); limiteCadastro.limpa(); limiteRedefinicao.limpa(); limiteTroca.limpa(); limiteOpiniao.limpa(); limiteErro.limpa()
     q('DELETE FROM erros_app WHERE criado_em < ?').run(diaHa(60))
@@ -188,11 +191,19 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const lembrar = async () => {
     if (lembrando) return
     lembrando = true
-    try { await rodarLembretes(db, empurrar) } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
+    try { await rodarLembretes(db, empurrar); await rodarAvisos(db, empurrar) } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
   }
 
   const timers = [setInterval(limpar, 3_600_000), setInterval(copiar, 6 * 3_600_000), setInterval(lembrar, 5 * 60_000)]
   timers.forEach((t) => t.unref())
+
+  /** Apaga a conta e tudo dela (em cascata: sessões, cronograma, diário, fotos, diagnósticos, avisos, aparelhos) e a pasta de fotos. */
+  function apagarConta(id) {
+    q('DELETE FROM uso_ativos WHERE chave = ?').run(chaveUso(id))
+    contar('exclusao')
+    q('DELETE FROM usuarios WHERE id = ?').run(id)
+    fs.rmSync(path.join(dataDir, 'fotos', id), { recursive: true, force: true })
+  }
 
   /* ---------- sessão ---------- */
   function abrirSessao(res, req, usuarioId) {
@@ -455,6 +466,34 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       return resposta(res, 200, { id: r.usuario_id })
     }
 
+    /* ---------- exclusão pela página pública (exigência das lojas): link por e-mail, vale 1 hora ---------- */
+    if (rota === '/conta/exclusao/pedir' && m === 'POST') {
+      if (!smtp) throw new Erro(503, 'O pedido por e-mail ainda não está disponível. Entre no app e exclua em Perfil > Configurações e privacidade, ou fale com o suporte.')
+      const e = email((await lerCorpo(req)).email)
+      limiteRedefinicao.bate(`ip:${ip(req)}`); limiteRedefinicao.bate(`exclusao:${e}`)
+      const conta = q('SELECT id, nome, email FROM usuarios WHERE email = ?').get(e)
+      if (conta && !String(conta.email).endsWith(`@${DOMINIO_DEMO}`)) {
+        const token = crypto.randomBytes(32).toString('base64url')
+        q('DELETE FROM exclusoes WHERE usuario_id = ?').run(conta.id)
+        q('INSERT INTO exclusoes (token_hash, usuario_id, criada_em, expira_em) VALUES (?,?,?,?)')
+          .run(hash(token), conta.id, agora(), new Date(Date.now() + MINUTOS_REDEFINICAO * 60_000).toISOString())
+        const base = urlApp || `${https(req) ? 'https' : 'http'}://${req.headers.host}`
+        contar('pedido_exclusao')
+        enviar(smtp, { para: conta.email, ...emailExclusao({ nome: conta.nome, link: `${base}/#/excluir-conta?t=${token}` }) })
+          .catch((err) => console.error('Falha ao enviar o e-mail de exclusão:', err.message))
+      }
+      return resposta(res, 200, { ok: true }) // mesma resposta com ou sem conta
+    }
+    if (rota === '/conta/exclusao/confirmar' && m === 'POST') {
+      limiteTroca.bate(ip(req))
+      const token = String((await lerCorpo(req)).token ?? '')
+      const r = /^[\w-]{20,100}$/.test(token) ? q('SELECT * FROM exclusoes WHERE token_hash = ? AND expira_em > ?').get(hash(token), agora()) : null
+      if (!r) throw new Erro(400, 'Este link expirou ou já foi usado. Peça de novo na página de exclusão.')
+      apagarConta(r.usuario_id)
+      fecharCookie(res, req)
+      return resposta(res, 200, { ok: true })
+    }
+
     /* ---------- erro no app: chega até sem login (o erro pode ser antes de entrar) ---------- */
     if (rota === '/erro' && m === 'POST') {
       limiteErro.bate(ip(req))
@@ -520,10 +559,30 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       return resposta(res, 200, { media: media.m ? Math.round(media.m * 10) / 10 : null, total: media.n, opinioes, erros: unicos.slice(0, 30) })
     }
     /* ---------- assistente ---------- */
+    const consentiuIa = () => !!q("SELECT 1 FROM consentimentos WHERE usuario_id = ? AND tipo = 'ia'").get(u.id)
     if (rota === '/assistente' && m === 'GET')
-      return resposta(res, 200, iaDisponivel(u) ? { disponivel: true, limite: IA_LIMITE_DIA, restantes: iaRestantes(u) } : { disponivel: false })
+      return resposta(res, 200, iaDisponivel(u) ? { disponivel: true, limite: IA_LIMITE_DIA, restantes: iaRestantes(u), consentido: consentiuIa() } : { disponivel: false })
+    if (rota === '/consentimento/ia' && m === 'PUT') {
+      const b = await lerCorpo(req)
+      if (typeof b.aceito !== 'boolean') throw ruim('Diga se aceita ou não.')
+      if (b.aceito) q("INSERT OR IGNORE INTO consentimentos (usuario_id, tipo, aceito_em) VALUES (?, 'ia', ?)").run(u.id, agora())
+      else q("DELETE FROM consentimentos WHERE usuario_id = ? AND tipo = 'ia'").run(u.id)
+      return resposta(res, 200, { consentido: b.aceito })
+    }
+    if (rota === '/assistente/denunciar' && m === 'POST') {
+      limiteOpiniao.bate(`denuncia:${u.id}`)
+      const b = await lerCorpo(req)
+      const motivo = ['incorreta', 'perigosa', 'ofensiva', 'outro'].includes(b.motivo) ? b.motivo : null
+      if (!motivo) throw ruim('Escolha o motivo.')
+      const r = q('SELECT id FROM assistente WHERE id = ? AND usuario_id = ?').get(String(b.id ?? ''), u.id)
+      if (!r) throw new Erro(404, 'Resposta não encontrada.')
+      q('INSERT OR REPLACE INTO denuncias_ia (assistente_id, usuario_id, motivo, criado_em) VALUES (?,?,?,?)').run(r.id, u.id, motivo, agora())
+      contar('denuncia_ia')
+      return resposta(res, 200, { ok: true })
+    }
     if (rota === '/assistente' && m === 'POST') {
       if (!iaDisponivel(u)) throw new Erro(404, 'A assistente ainda não está disponível.')
+      if (!consentiuIa()) throw new Erro(403, 'Antes da primeira pergunta, confirme que aceita enviar a pergunta à assistente.')
       let pedido
       try { pedido = validarPedido(await lerCorpo(req, 16_000)) } catch (e) { throw e instanceof Erro ? e : ruim(e.message) }
       if (iaRestantes(u) <= 0) throw new Erro(429, `Você já fez as ${IA_LIMITE_DIA} perguntas de hoje. Amanhã tem mais!`)
@@ -633,13 +692,13 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         cronograma: q('SELECT perfil, feitos, inicio, atualizado_em FROM cronogramas WHERE usuario_id = ?').get(u.id) ?? null,
         diario: q('SELECT dia, frizz, brilho, maciez, atualizado_em FROM diario WHERE usuario_id = ? ORDER BY dia').all(u.id),
         assistente: q('SELECT pergunta, resposta, criado_em FROM assistente WHERE usuario_id = ? ORDER BY criado_em').all(u.id),
+        lembretes: lerPreferencias(db, u.id),
+        aparelhosComAvisos: q('SELECT COUNT(*) AS n FROM push_inscricoes WHERE usuario_id = ?').get(u.id).n,
+        entradaPor: q('SELECT provedor, criado_em FROM provedores WHERE usuario_id = ?').all(u.id),
       })
     }
     if (rota === '/conta' && m === 'DELETE') {
-      q('DELETE FROM uso_ativos WHERE chave = ?').run(chaveUso(u.id))
-      contar('exclusao')
-      q('DELETE FROM usuarios WHERE id = ?').run(u.id) // apaga em cascata sessões, cronograma, diário, fotos, diagnósticos e avisos
-      fs.rmSync(path.join(dataDir, 'fotos', u.id), { recursive: true, force: true })
+      apagarConta(u.id)
       fecharCookie(res, req)
       return resposta(res, 200, { ok: true })
     }
@@ -667,12 +726,26 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       q('DELETE FROM push_inscricoes WHERE endpoint = ? AND usuario_id = ?').run(endpoint, u.id)
       return resposta(res, 200, { ok: true })
     }
+    if (rota === '/avisos' && m === 'GET') {
+      return resposta(res, 200, { preferencias: lerPreferencias(db, u.id), aparelhos: q('SELECT COUNT(*) AS n FROM push_inscricoes WHERE usuario_id = ?').get(u.id).n })
+    }
+    if (rota === '/avisos' && m === 'PUT') {
+      const mud = validarPreferencias((await lerCorpo(req)).preferencias)
+      if (!mud) throw ruim('Preferências de avisos inválidas.')
+      return resposta(res, 200, { preferencias: guardarPreferencias(db, u.id, mud, agora()) })
+    }
+    if (rota === '/avisos/teste' && m === 'POST') {
+      limitePush.bate(`teste:${u.id}`)
+      const n = demo ? 0 : await enviarParaAparelhos(db, empurrar, u.id, conteudoDoAviso('teste'))
+      return resposta(res, 200, { enviados: n })
+    }
     if (rota === '/lembretes' && m === 'PUT') {
       const b = await lerCorpo(req)
       const agenda = validarAgenda(b.agenda)
-      const hora = b.hora === undefined ? HORA_PADRAO : Number(b.hora)
+      const prefs = lerPreferencias(db, u.id)
+      const hora = b.hora === undefined ? prefs.horaCronograma ?? HORA_PADRAO : Number(b.hora)
       if (!agenda || !Number.isInteger(hora) || hora < 6 || hora > 20) throw ruim('Lembretes inválidos.')
-      guardarLembretes(db, u.id, { ativo: b.ativo !== false, hora, agenda }, agora())
+      guardarLembretes(db, u.id, { ativo: b.ativo !== false && prefs.cronograma, hora, agenda }, agora())
       return resposta(res, 200, { ok: true, aparelhos: q('SELECT COUNT(*) AS n FROM push_inscricoes WHERE usuario_id = ?').get(u.id).n })
     }
 
@@ -760,6 +833,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     let rel
     try { rel = decodeURIComponent(caminho) } catch { throw new Erro(400, 'Pedido inválido.') }
     if (rel.includes('\0')) throw new Erro(400, 'Pedido inválido.')
+    // endereços limpos para as lojas (política de privacidade, termos e exclusão de conta)
+    if (ATALHOS_PUBLICOS.has(rel.replace(/\/$/, ''))) { res.writeHead(302, { ...SEGURANCA, Location: `/#${rel.replace(/\/$/, '')}` }); return void res.end() }
     let arq = path.join(dist, path.normalize('/' + rel))
     if (arq !== dist && !arq.startsWith(dist + path.sep)) throw new Erro(403, 'Acesso negado.')
     if (!fs.existsSync(arq) || fs.statSync(arq).isDirectory()) {

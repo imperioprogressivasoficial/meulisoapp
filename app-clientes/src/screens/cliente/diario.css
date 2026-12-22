@@ -53,3 +53,9 @@
 .dia-bolha.sel small { color: var(--texto); font-weight: 700; }
 .dia-bolha:active .dia-bolha__bola { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .dia-bolha__bola { transition: none; } }
+.dia-entenda { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--e-3); align-items: center; width: 100%; text-align: left;
+  padding: var(--e-4); border-radius: var(--r-lg, 20px); background: #F3EEE5; color: var(--ml-tinta, #3A3128); border: 1px solid rgba(198, 165, 106, .35); cursor: pointer; }
+.dia-entenda > svg:first-child { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: #E8D9B9; color: #3A3128; }
+.dia-entenda span { display: grid; gap: 4px; }
+.dia-entenda small { color: var(--texto-suave); line-height: 1.4; }
+[data-tema='escuro'] .dia-entenda { background: rgba(232, 217, 185, .08); color: inherit; }

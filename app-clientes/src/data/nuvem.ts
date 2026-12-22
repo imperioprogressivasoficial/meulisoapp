@@ -71,6 +71,8 @@ export const sairNuvem = async () => { await chamar('POST', '/sair').catch(() =>
 /** Pede o link de nova senha por e-mail. A resposta é igual exista ou não a conta. */
 export const pedirNovaSenha = (email: string) => chamar<{ ok: true }>('POST', '/senha/esqueci', { email })
 /** Usa o link do e-mail: grava a nova senha e já abre a sessão neste aparelho. */
+export const pedirExclusaoNuvem = (email: string) => chamar<{ ok: true }>('POST', '/conta/exclusao/pedir', { email })
+export const confirmarExclusaoNuvem = (token: string) => chamar<{ ok: true }>('POST', '/conta/exclusao/confirmar', { token })
 export const redefinirSenhaNuvem = (token: string, senha: string) => chamar<{ id: string }>('POST', '/senha/redefinir', { token, senha })
 
 /* ---------- leitura: servidor → formato do app ---------- */
@@ -159,12 +161,15 @@ export const nuvem = {
 
 /* ---------- assistente (respostas curtas a partir da base do Meu Liso) ---------- */
 export type Encaminhar = 'nenhum' | 'loja' | 'dermatologista'
-export type EstadoAssistente = { disponivel: false } | { disponivel: true; limite: number; restantes: number }
+export type EstadoAssistente = { disponivel: false } | { disponivel: true; limite: number; restantes: number; consentido?: boolean }
 export interface RespostaAssistente { id: string; resposta: string; encaminhar: Encaminhar; restantes: number }
 export const estadoAssistente = () => chamar<EstadoAssistente>('GET', '/assistente')
 export const perguntarAssistente = (pergunta: string, historico: { pergunta: string; resposta: string }[]) =>
   chamar<RespostaAssistente>('POST', '/assistente', { pergunta, historico })
 export const avaliarResposta = (id: string, util: boolean) => chamar('POST', '/assistente/util', { id, util })
+export type MotivoDenuncia = 'incorreta' | 'perigosa' | 'ofensiva' | 'outro'
+export const denunciarResposta = (id: string, motivo: MotivoDenuncia) => chamar('POST', '/assistente/denunciar', { id, motivo })
+export const consentirIa = (aceito: boolean) => chamar<{ consentido: boolean }>('PUT', '/consentimento/ia', { aceito })
 export interface AssistenteDaEquipe {
   configurada: boolean; liberada: boolean; limiteDia: number; hoje: number; semana: number; ajudou: number; naoAjudou: number
   recentes: { pergunta: string; resposta: string; encaminhar: Encaminhar; origem: string; util: number | null; criado_em: string }[]
@@ -182,3 +187,9 @@ export const cancelarPush = (endpoint: string) => chamar('DELETE', '/push/inscri
 /** Próximas sessões do cronograma: o servidor avisa no dia, se a etapa ainda não foi feita. */
 export const salvarLembretes = (ativo: boolean, agenda: { data: string; etapa: 'H' | 'N' | 'R' }[]) =>
   chamar<{ ok: true; aparelhos: number }>('PUT', '/lembretes', { ativo, agenda })
+
+/* ---------- preferências dos avisos (quais lembretes e em que hora) ---------- */
+export interface PreferenciasAvisos { cronograma: boolean; horaCronograma: number; diario: boolean; horaDiario: number; evolucao: boolean; jornada: boolean }
+export const avisosNuvem = () => chamar<{ preferencias: PreferenciasAvisos; aparelhos: number }>('GET', '/avisos')
+export const salvarAvisosNuvem = (preferencias: Partial<PreferenciasAvisos>) => chamar<{ preferencias: PreferenciasAvisos }>('PUT', '/avisos', { preferencias })
+export const avisoDeTeste = () => chamar<{ enviados: number }>('POST', '/avisos/teste')

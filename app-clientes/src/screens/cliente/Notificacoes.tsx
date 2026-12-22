@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, BellRing } from 'lucide-react'
+import { Bell, BellRing, Settings2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao } from '../../ds/componentes'
 import { Vazio } from '../../ds/extras'
@@ -16,13 +16,14 @@ export function Notificacoes({ cliente }: { cliente: Cliente }) {
   const novas = cliente.notificacoes.some((n) => !n.lida)
   return (
     <>
-      <Cabecalho titulo="Notificações" onVoltar={() => voltar()} direita={novas ? <button className="ds-link" onClick={() => marcarNotificacoesLidas(cliente.id)}>Ler todas</button> : undefined} />
+      <Cabecalho titulo="Notificações" onVoltar={() => voltar()} direita={novas ? <button className="ds-link" onClick={() => marcarNotificacoesLidas(cliente.id)}>Ler todas</button> : <button className="ds-icone-botao" aria-label="Escolher lembretes" onClick={() => navegar('/avisos')}><Settings2 size={20} /></button>} />
       <div className="tela">
         {suportaNotificacoes() && !ativas && (
           <Cartao tom="ouro">
             <strong>Ative os avisos no celular</strong>
             <span className="suave">Os lembretes do cronograma aparecem mesmo com o app fechado.</span>
             <Botao variante="escuro" icone={BellRing} onClick={async () => setAtivas(await pedirPermissao())}>Ativar notificações</Botao>
+            <button className="ds-link" onClick={() => navegar('/avisos')}>Escolher quais lembretes receber</button>
           </Cartao>
         )}
         {lembrete && (

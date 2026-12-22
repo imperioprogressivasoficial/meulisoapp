@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { BellRing, Copy, Database, FileText, KeyRound, Mail, ShieldCheck, Trash2 } from 'lucide-react'
+import { BellRing, Copy, Database, Download, FileText, KeyRound, Mail, MessageCircleQuestion, ShieldCheck, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Campo, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
 import { Alerta, Segmento, toast } from '../../ds/extras'
 import { atualizarCliente, excluirConta, exportarDados } from '../../data/acoes'
-import { mensagemErro, modoNuvem, nuvem } from '../../data/nuvem'
-import { notificacoesAtivas, pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
-import { avisosNesteAparelho, desativarAvisos, suportaPush } from '../../lib/push'
+import { consentirIa, mensagemErro, modoNuvem, nuvem } from '../../data/nuvem'
+import { atualizarConsentimento, useAssistente } from '../../data/assistente'
+import { notificacoesAtivas } from '../../lib/notificar'
+import { avisosNesteAparelho, suportaPush } from '../../lib/push'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
 import { definirTema, usePreferenciaTema } from '../../lib/tema'
@@ -22,6 +23,9 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
   const [atual, setAtual] = useState('')
   const [nova, setNova] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const assistente = useAssistente()
+  const [ia, setIa] = useState<boolean | null>(null)
+  const iaPermitida = ia ?? (assistente?.disponivel ? !!assistente.consentido : false)
 
   const salvarSenha = async () => {
     setSalvando(true)
@@ -85,20 +89,11 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
 
         <TituloSecao>Avisos</TituloSecao>
         <Cartao>
-          <label className="linha interruptor">
-            <span>Avisos no celular<br /><small className="suave">Lembretes do cronograma e cuidados com o cabelo</small></span>
-            <input type="checkbox" checked={push} disabled={!suportaNotificacoes()} onChange={async () => {
-              if (!push) return setPush(await pedirPermissao())
-              await desativarAvisos()
-              setPush(false)
-            }} />
-          </label>
-          {!suportaNotificacoes() && <small className="suave">No iPhone, os avisos funcionam com o app instalado na tela de início.</small>}
+          <ItemLista icone={BellRing} titulo="Lembretes" subtitulo={push ? 'Ativos neste aparelho' : 'Dia de cuidado, diário, foto da semana'} onClick={() => navegar('/avisos')} seta />
           <label className="linha interruptor">
             <span>Dicas e novidades<br /><small className="suave">Novidades do Meu Liso pelo WhatsApp</small></span>
             <input type="checkbox" checked={!!cliente.consentimentoMarketing} onChange={(e) => atualizarCliente(cliente.id, { consentimentoMarketing: e.target.checked })} />
           </label>
-          {push && <Alerta tom="sucesso"><BellRing size={18} /><span>Avisos ativos neste aparelho.</span></Alerta>}
         </Cartao>
 
         <TituloSecao>Seus dados</TituloSecao>
@@ -111,6 +106,29 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           </p>
           {cliente.consentimentoLgpdEm && <p className="fraco">Política aceita em {formatarData(cliente.consentimentoLgpdEm.slice(0, 10))}.</p>}
           <Botao variante="contorno" icone={Copy} onClick={exportar}>Baixar uma cópia dos meus dados</Botao>
+        </Cartao>
+
+        {assistente?.disponivel && (
+          <Cartao>
+            <label className="linha interruptor">
+              <span><span className="linha" style={{ justifyContent: 'flex-start', gap: 8 }}><MessageCircleQuestion size={18} className="ouro" /><strong>Assistente com IA</strong></span>
+                <small className="suave">Enviar a pergunta e um resumo do perfil de cabelo (sem nome, e-mail ou fotos) para a IA responder</small></span>
+              <input type="checkbox" role="switch" checked={iaPermitida} onChange={async (e) => {
+                const v = e.target.checked
+                try { await consentirIa(v); atualizarConsentimento(v); setIa(v); toast(v ? 'Assistente liberada.' : 'Permissão retirada. Nada mais é enviado à IA.') } catch (err) { toast(mensagemErro(err)) }
+              }} />
+            </label>
+          </Cartao>
+        )}
+
+        <Cartao>
+          <strong>Com quem os dados são compartilhados</strong>
+          <ul className="config-lista suave">
+            <li>Anthropic: a pergunta da assistente, só se você permitir acima.</li>
+            <li>Google ou Apple: só se você entrar com essas contas.</li>
+            <li>Serviço de avisos do seu celular: o lembrete, sem dado pessoal.</li>
+            <li>Ninguém mais. Nunca vendemos dados.</li>
+          </ul>
         </Cartao>
 
         <Cartao>
@@ -135,7 +153,8 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
 
       <Folha aberta={excluir} onFechar={() => setExcluir(false)}>
         <h2>Excluir a conta?</h2>
-        <p className="suave">Seu perfil de cabelo, {cliente.fotos.length ? `suas ${cliente.fotos.length} fotos` : 'suas fotos'}, o diário e o cronograma serão apagados. Isso não pode ser desfeito.</p>
+        <p className="suave">Seu perfil de cabelo, {cliente.fotos.length ? `suas ${cliente.fotos.length} fotos` : 'suas fotos'}, o diário, o cronograma, as conversas com a assistente e os lembretes serão apagados na hora. Isso não pode ser desfeito.</p>
+        <Botao variante="contorno" icone={Download} onClick={exportar}>Antes, baixar uma cópia dos meus dados</Botao>
         <label className="ds-campo" style={{ width: '100%', textAlign: 'left' }}>
           <span className="ds-campo__rotulo">Digite EXCLUIR para confirmar</span>
           <span className="ds-campo__caixa"><input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value.toUpperCase())} /></span>

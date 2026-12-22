@@ -55,7 +55,7 @@ export function Privacidade() {
       <Secao titulo="3. Para que usamos">
         <ul>
           <li>Montar e ajustar seu cronograma capilar e suas recomendações.</li>
-          <li>Mostrar sua evolução e enviar lembretes que você ativou.</li>
+          <li>Mostrar sua evolução e enviar os lembretes que você escolheu (dia de cuidado, diário, foto da semana e leitura da semana), sem dado pessoal no texto do aviso.</li>
           <li>Manter sua conta segura e cumprir obrigações legais.</li>
           <li>Enviar novidades apenas se você aceitar (pode desligar a qualquer momento em Configurações).</li>
         </ul>
@@ -67,13 +67,13 @@ export function Privacidade() {
       <Secao titulo="5. Com quem compartilhamos">
         <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger) o provedor de e-mail que envia o link para redefinir a senha e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é. Fotos ficam em armazenamento privado e só você acessa.</p>
         <p>Se você ativar os lembretes no celular, o aviso passa pelo serviço de notificações do seu aparelho (Google, Apple ou o do seu navegador), cifrado: esse serviço entrega o aviso, mas não consegue ler o conteúdo.</p>
-        <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail ou telefone) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta.</p>
+        <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail, telefone ou fotos) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta. Isso só acontece depois que você permite, na primeira vez que abre a assistente, e você pode retirar a permissão em <strong>Perfil → Configurações e privacidade</strong>. A Anthropic fica nos Estados Unidos: essa transferência internacional se apoia no seu consentimento específico (art. 33 da LGPD), e o provedor não usa esses dados para treinar modelos. Respostas da assistente podem ser denunciadas no próprio app.</p>
       </Secao>
       <Secao titulo="6. Por quanto tempo guardamos">
-        <p>Enquanto sua conta estiver ativa. Ao excluir a conta, apagamos ou anonimizamos seus dados, exceto o que a lei exigir guardar por mais tempo.</p>
+        <p>Enquanto sua conta estiver ativa. Ao excluir a conta, apagamos na hora o perfil, as respostas, o diário, o cronograma, as fotos, as conversas com a assistente, os lembretes e os aparelhos cadastrados. Cópias de segurança do banco são substituídas em até 7 dias. Ficam só contagens de uso sem identificação e o que a lei exigir guardar.</p>
       </Secao>
       <Secao titulo="7. Seus direitos">
-        <p>Você pode confirmar, acessar, corrigir, exportar, anonimizar ou excluir seus dados e revogar consentimentos. Em <strong>Perfil → Configurações</strong> você exporta seus dados e exclui a conta direto pelo app. Para outros pedidos: {CONTATO}.</p>
+        <p>Você pode confirmar, acessar, corrigir, exportar, anonimizar ou excluir seus dados e revogar consentimentos. Em <strong>Perfil → Configurações e privacidade</strong> você baixa uma cópia dos seus dados, escolhe os lembretes, retira a permissão da assistente e exclui a conta direto pelo app. Sem o app, a exclusão pode ser pedida em <a href="/#/excluir-conta">meuliso.n8nimperio.tech/excluir-conta</a>. Para outros pedidos: {CONTATO}. Respondemos em até 15 dias.</p>
       </Secao>
       <Secao titulo="8. Armazenamento no aparelho">
         <p>Algumas preferências e registros (como o cronograma e o diário) ficam também na memória do seu celular para o app funcionar rápido e sem internet. Ao sair da conta ou limpar os dados do navegador, essas cópias são apagadas do aparelho.</p>

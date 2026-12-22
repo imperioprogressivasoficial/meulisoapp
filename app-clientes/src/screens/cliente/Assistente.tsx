@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { MessageCircleQuestion, SendHorizontal, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Flag, MessageCircleQuestion, SendHorizontal, ShieldCheck, ThumbsDown, ThumbsUp } from 'lucide-react'
 import type { Cliente } from '../../types'
-import { AreaTexto, Botao, Cabecalho, Cartao } from '../../ds/componentes'
-import { Alerta } from '../../ds/extras'
-import { avaliarResposta, mensagemErro, perguntarAssistente } from '../../data/nuvem'
-import { SUGESTOES, TEXTO_ENCAMINHAR, atualizarRestantes, gravarConversa, lerConversa, useAssistente, type Troca } from '../../data/assistente'
-import { voltar } from '../../lib/rotas'
+import { AreaTexto, Botao, Cabecalho, Cartao, Folha } from '../../ds/componentes'
+import { Alerta, toast } from '../../ds/extras'
+import { avaliarResposta, consentirIa, denunciarResposta, mensagemErro, perguntarAssistente, type MotivoDenuncia } from '../../data/nuvem'
+import { SUGESTOES, TEXTO_ENCAMINHAR, atualizarConsentimento, atualizarRestantes, gravarConversa, lerConversa, useAssistente, type Troca } from '../../data/assistente'
+import { navegar, voltar } from '../../lib/rotas'
 import './assistente.css'
 
 /** Dúvidas rápidas sobre o cabelo, respondidas com o conteúdo do Meu Liso. */
@@ -16,6 +16,8 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
   const [pensando, setPensando] = useState(false)
   const [erro, setErro] = useState('')
   const [restantesPergunta, setRestantes] = useState<number | null>(null)
+  const [aceitou, setAceitou] = useState<boolean | null>(null)
+  const [denunciar, setDenunciar] = useState<Troca | null>(null)
   const fim = useRef<HTMLDivElement>(null)
 
   useEffect(() => { gravarConversa(cliente.id, trocas) }, [cliente.id, trocas])
@@ -25,6 +27,33 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
   if (!estado) return <>{cabecalho}<div className="tela"><p className="suave">Carregando…</p></div></>
   if (!estado.disponivel)
     return <>{cabecalho}<div className="tela"><Alerta tom="info">A assistente ainda não está disponível para a sua conta. Enquanto isso, as Dicas e o passo a passo do Cronograma têm as respostas mais comuns.</Alerta></div></>
+
+  if (!(aceitou ?? estado.consentido))
+    return (
+      <>
+        {cabecalho}
+        <div className="tela as-tela">
+          <div className="as-topo">
+            <span className="as-selo" aria-hidden><ShieldCheck size={22} /></span>
+            <h1>Antes da primeira pergunta</h1>
+            <p className="suave">A assistente usa inteligência artificial para escrever a resposta. Para isso, enviamos:</p>
+          </div>
+          <Cartao>
+            <ul className="as-consent">
+              <li><strong>A sua pergunta</strong>, do jeito que você escrever.</li>
+              <li><strong>Um resumo do seu perfil de cabelo</strong>: tipo, estado do fio, química, calor e lavagens.</li>
+              <li><strong>Nunca</strong> o seu nome, e-mail, telefone ou fotos.</li>
+            </ul>
+            <p className="suave">Quem processa é a Anthropic (empresa dos Estados Unidos que fornece a IA), só para responder, sem usar os dados para treinar modelos. A pergunta e a resposta ficam guardadas na sua conta para a equipe do Meu Liso melhorar as respostas.</p>
+            <p className="fraco">Você pode retirar esta permissão quando quiser em Perfil › Configurações e privacidade. <button type="button" className="ds-link" onClick={() => navegar('/privacidade')}>Ler a Política de Privacidade</button></p>
+          </Cartao>
+          <Botao onClick={async () => {
+            try { await consentirIa(true); atualizarConsentimento(true); setAceitou(true) } catch (e) { toast(mensagemErro(e)) }
+          }}>Aceito e quero perguntar</Botao>
+          <Botao variante="contorno" onClick={() => voltar('/inicio')}>Agora não</Botao>
+        </div>
+      </>
+    )
 
   const restantes = restantesPergunta ?? estado.restantes
   const semPerguntas = restantes <= 0
@@ -86,6 +115,9 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
                   ) : (
                     <span className="fraco">{t.util ? 'Que bom! Obrigada.' : 'Obrigada. Vamos melhorar esta resposta.'}</span>
                   )}
+                  {t.denunciada
+                    ? <span className="fraco as-denuncia">Denúncia enviada</span>
+                    : <button type="button" className="as-util__botao as-denuncia" aria-label="Denunciar esta resposta" title="Denunciar esta resposta" onClick={() => setDenunciar(t)}><Flag size={15} /></button>}
                 </div>
               </div>
             </div>
@@ -108,7 +140,23 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
           </form>
         )}
         <div ref={fim} />
+        <p className="fraco centro as-aviso-ia">Resposta escrita por inteligência artificial. Pode conter erros e não substitui um profissional.</p>
       </div>
+      <Folha aberta={!!denunciar} onFechar={() => setDenunciar(null)}>
+        <h2>Denunciar esta resposta</h2>
+        <p className="suave">A equipe do Meu Liso revisa cada denúncia. O que há de errado?</p>
+        {([['incorreta', 'Informação errada'], ['perigosa', 'Pode fazer mal ao cabelo ou à saúde'], ['ofensiva', 'Ofensiva ou inadequada'], ['outro', 'Outro motivo']] as [MotivoDenuncia, string][]).map(([m, rotulo]) => (
+          <Botao key={m} variante="contorno" onClick={async () => {
+            const t = denunciar!
+            setDenunciar(null)
+            try {
+              await denunciarResposta(t.id, m)
+              setTrocas((ts) => ts.map((x) => (x.id === t.id ? { ...x, denunciada: true } : x)))
+              toast('Obrigada. A equipe vai revisar esta resposta.')
+            } catch (e) { toast(mensagemErro(e)) }
+          }}>{rotulo}</Botao>
+        ))}
+      </Folha>
     </>
   )
 }

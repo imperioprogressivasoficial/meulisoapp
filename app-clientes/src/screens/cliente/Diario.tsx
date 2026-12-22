@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Check, CheckCircle2 } from 'lucide-react'
+import { BookOpen, Check, CheckCircle2, ChevronRight } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao, TituloDestaque } from '../../ds/componentes'
 import { toast } from '../../ds/extras'
@@ -96,8 +96,31 @@ export function Diario({ cliente }: { cliente: Cliente }) {
           <p>{insight.texto}</p>
           {insight.rota && <Botao variante="texto" bloco={false} onClick={() => navegar(insight.rota!)}>{insight.acao}</Botao>}
         </Cartao>
+
+        {deHoje && <EntendaHoje r={deHoje} />}
       </motion.div>
     </>
+  )
+}
+
+/**
+ * Depois de registrar, um "por que isso acontece?" ligado ao que mais pesou hoje, como os apps de rotina
+ * fazem depois de cada registro: leva ao capítulo da Jornada do fio que explica.
+ */
+function EntendaHoje({ r }: { r: RegistroDiario }) {
+  const e = r.frizz >= 4
+    ? { titulo: 'Por que o frizz aparece?', texto: 'Frizz é cutícula aberta: o fio perde e ganha água do ar e os fios se separam. O capítulo de porosidade mostra isso em animação.', rota: '/jornada/porosidade' }
+    : r.brilho <= 2
+      ? { titulo: 'De onde vem o brilho?', texto: 'Brilho é luz refletida numa cutícula lisa e fechada. Veja como as escamas do fio funcionam.', rota: '/jornada/anatomia' }
+      : r.maciez <= 2
+        ? { titulo: 'Fio áspero: o que ajuda?', texto: 'Hidratação, nutrição e reconstrução agem em partes diferentes do fio. Entenda qual faz o quê.', rota: '/jornada/tratamentos' }
+        : { titulo: 'Seu fio hoje está bem', texto: 'Para manter assim, o que mais pesa é o calor. Veja a temperatura que o fio aguenta, com e sem protetor.', rota: '/jornada/calor' }
+  return (
+    <button type="button" className="dia-entenda" onClick={() => navegar(e.rota)}>
+      <BookOpen size={20} aria-hidden />
+      <span><strong>{e.titulo}</strong><small>{e.texto}</small></span>
+      <ChevronRight size={18} aria-hidden />
+    </button>
   )
 }
 

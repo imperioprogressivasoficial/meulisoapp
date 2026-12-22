@@ -20,6 +20,7 @@ import { Notificacoes } from './screens/cliente/Notificacoes'
 import { Perfil } from './screens/cliente/Perfil'
 import { PerfilCabelo } from './screens/cliente/PerfilCabelo'
 import { Configuracoes } from './screens/cliente/Configuracoes'
+import { Avisos } from './screens/cliente/Avisos'
 import { Ajuda } from './screens/cliente/Ajuda'
 import { Numeros } from './screens/cliente/Numeros'
 import { Opiniao } from './screens/cliente/Opiniao'
@@ -31,6 +32,7 @@ import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
 import { Privacidade, Termos } from './screens/publico/Legal'
 import { RedefinirSenha } from './screens/publico/RedefinirSenha'
+import { ExcluirConta } from './screens/publico/ExcluirConta'
 
 /** Troca de aba: entra pelo lado para onde a aba está (custom = -1, 0 ou 1). */
 const VAI_E_VEM = {
@@ -49,12 +51,12 @@ const ABAS = [
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
-  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', 'perfil-cabelo': 'perfil',
+  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
 }
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, numeros: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 
@@ -101,7 +103,7 @@ export default function App() {
 
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
   const ehDemo = raiz === 'demo'
-  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha']
+  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha', 'excluir-conta']
   const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3')) || (raiz === 'jornada' && !!capituloPorId(sub))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
   if (!conhecida && !ehDemo) return null
@@ -126,6 +128,7 @@ export default function App() {
   if (raiz === 'privacidade') return publica(<Privacidade />)
   if (raiz === 'termos') return publica(<Termos />)
   if (raiz === 'redefinir-senha') return publica(<RedefinirSenha />)
+  if (raiz === 'excluir-conta') return publica(<ExcluirConta />)
 
   if (!cliente) {
     return <>{lateral}<Entrada /><Toaster /><CamadaConfete /></>
@@ -142,6 +145,7 @@ export default function App() {
     case 'perfil': tela = <Perfil cliente={cliente} />; break
     case 'perfil-cabelo': tela = <PerfilCabelo cliente={cliente} />; break
     case 'configuracoes': tela = <Configuracoes cliente={cliente} />; break
+    case 'avisos': tela = <Avisos />; break
     case 'numeros': tela = <Numeros cliente={cliente} />; break
     case 'opiniao': tela = <Opiniao />; break
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break

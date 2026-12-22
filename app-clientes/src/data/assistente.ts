@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { estadoAssistente, modoNuvem, type Encaminhar, type EstadoAssistente } from './nuvem'
 
-export interface Troca { id: string; pergunta: string; resposta: string; encaminhar: Encaminhar; util?: boolean }
+export interface Troca { id: string; pergunta: string; resposta: string; encaminhar: Encaminhar; util?: boolean; denunciada?: boolean }
 
 export const TEXTO_ENCAMINHAR: Record<Exclude<Encaminhar, 'nenhum'>, { titulo: string; texto: string }> = {
   loja: {
@@ -39,6 +39,7 @@ export function useAssistente() {
   return estado
 }
 export const atualizarRestantes = (restantes: number) => { if (cache?.disponivel) cache = { ...cache, restantes } }
+export const atualizarConsentimento = (consentido: boolean) => { if (cache?.disponivel) cache = { ...cache, consentido } }
 export const limparCacheAssistente = () => { cache = null }
 
 const chave = (id: string) => `imperio:assistente:${id}`
