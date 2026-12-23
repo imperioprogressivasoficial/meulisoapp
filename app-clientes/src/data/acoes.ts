@@ -128,12 +128,12 @@ export async function entrarDemo(): Promise<boolean> {
   return !!r
 }
 
-export async function cadastrar(d: { nome: string; telefone: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding; email?: string; senha?: string }) {
+export async function cadastrar(d: { nome: string; telefone: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding; email?: string; senha?: string; origem?: 'imperio'; unidade?: string }) {
   if (modoNuvem()) {
     await noServidor(async () => {
       const { id } = await cadastrarNuvem({
         email: d.email ?? '', senha: d.senha ?? '', nome: d.nome, aniversario: d.aniversario, telefone: d.telefone || undefined,
-        marketing: !!d.marketing, onboarding: d.onboarding,
+        marketing: !!d.marketing, onboarding: d.onboarding, origem: d.origem, unidade: d.unidade,
       })
       // diagnóstico feito antes de criar a conta: sobe na sincronização logo abaixo
       const visitante = getBanco().diagnosticoVisitante

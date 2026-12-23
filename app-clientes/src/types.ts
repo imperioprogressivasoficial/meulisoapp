@@ -62,8 +62,11 @@ export interface Cliente {
   pesquisas?: number[]
   /** Acesso pago pela Kiwify (definido no servidor pelos avisos de venda). */
   assinatura?: Assinatura
-  /** Se as telas do app estão liberadas (mês grátis, assinatura, equipe ou cobrança desligada). */
+  /** Se as telas do app estão liberadas (período grátis, assinatura, equipe ou cobrança desligada). */
   acesso?: Acesso
+  /** Conta criada pelo link/QR Code da Império Progressivas. */
+  origem?: 'imperio'
+  unidade?: string
 }
 
 /** Situação da compra na Kiwify, ligada ao e-mail da conta. */
@@ -83,6 +86,8 @@ export interface Acesso {
   assinatura: Assinatura
   /** Último dia grátis (AAAA-MM-DD). */
   gratisAte?: string
+  /** Tamanho do período grátis desta conta (30, ou 60 para clientes da Império). */
+  diasGratis?: number
   /** Dias grátis que faltam, contando hoje. */
   diasRestantes?: number
 }
@@ -116,7 +121,33 @@ export interface RespostasOnboarding {
   lavagens?: Lavagens
   calor?: UsoCalor
   lembretes?: boolean
+  /** Pós-progressiva: data e produtos que ela usa (qualquer cliente que fez progressiva). */
+  pos?: RespostasPos
+  /** Clientes da Império: como foi o atendimento (vai para os números da equipe). */
+  imperio?: RespostasImperio
   atualizadoEm?: string
+}
+
+export interface RespostasPos {
+  /** AAAA-MM-DD. */
+  dataProgressiva?: string
+  /** Produtos Império Professional que ela tem (ids de src/data/imperio.ts). */
+  produtos?: string[]
+  /** Tipos de produto que ela tem em casa. */
+  casa?: string[]
+}
+
+export interface RespostasImperio {
+  unidade?: string
+  procedimento?: string
+  tratamento?: 'sim' | 'nao' | 'nao-sei'
+  /** 1 a 5. */
+  atendimento?: number
+  comentario?: string
+  resultado?: 'amei' | 'gostei' | 'esperava-mais'
+  comprou?: boolean
+  /** Tocou em "Quero" na indicação de produtos. */
+  querComprar?: boolean
 }
 
 export interface Banco {

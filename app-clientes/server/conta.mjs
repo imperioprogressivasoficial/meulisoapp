@@ -16,6 +16,10 @@ import { relogioSalvador } from './lembretes.mjs'
 import { enviarParaAparelhos, lerPreferencias } from './avisos.mjs'
 
 export const DIAS_GRATIS = 30
+/** Clientes da Império Progressivas (link ou QR Code da unidade) ganham 60 dias. */
+export const DIAS_IMPERIO = 60
+export const UNIDADES_IMPERIO = ['norte', 'sumare', 'feira']
+export const diasGratisDe = (u) => (u?.origem === 'imperio' ? DIAS_IMPERIO : DIAS_GRATIS)
 export const ESQUEMA_CONTA = `
 CREATE TABLE IF NOT EXISTS config (
   chave TEXT PRIMARY KEY,
@@ -36,11 +40,11 @@ export function prepararCobranca(db, env, hoje) {
   return db.prepare("SELECT valor FROM config WHERE chave = 'cobranca_desde'").get().valor
 }
 
-/** Último dia do mês grátis da conta. */
-export function fimDoGratis(criadoEm, cobrancaDesde) {
+/** Último dia do período grátis da conta. */
+export function fimDoGratis(criadoEm, cobrancaDesde, dias = DIAS_GRATIS) {
   const criada = diaLocal(criadoEm)
   const inicio = cobrancaDesde && cobrancaDesde > criada ? cobrancaDesde : criada
-  return somaDias(inicio, DIAS_GRATIS - 1)
+  return somaDias(inicio, dias - 1)
 }
 
 /**
@@ -54,15 +58,16 @@ export function acessoDaConta(db, u, { cobrancaDesde, equipe = false, demo = fal
   if (equipe) return { ...base, liberado: true, motivo: 'equipe' }
   if (demo) return { ...base, liberado: true, motivo: 'demo' }
   if (assinatura.ativo) return { ...base, liberado: true, motivo: 'assinatura' }
-  const gratisAte = fimDoGratis(u.criado_em, cobrancaDesde)
-  if (hoje <= gratisAte) return { ...base, liberado: true, motivo: 'gratis', gratisAte, diasRestantes: diasEntre(hoje, gratisAte) + 1 }
-  return { ...base, liberado: false, motivo: 'bloqueado', gratisAte }
+  const diasGratis = diasGratisDe(u)
+  const gratisAte = fimDoGratis(u.criado_em, cobrancaDesde, diasGratis)
+  if (hoje <= gratisAte) return { ...base, liberado: true, motivo: 'gratis', gratisAte, diasGratis, diasRestantes: diasEntre(hoje, gratisAte) + 1 }
+  return { ...base, liberado: false, motivo: 'bloqueado', gratisAte, diasGratis }
 }
 
 /* ---------- rotina de avisos da conta ---------- */
 export const TEXTOS_CONTA = {
-  'gratis-amanha': { titulo: 'Seu mês grátis termina amanhã', texto: 'Seu cronograma, diário e fotos continuam guardados. Veja como seguir com a rotina.', rota: '/assinatura', tag: 'conta' },
-  'gratis-fim': { titulo: 'Sua rotina está esperando por você', texto: 'O mês grátis terminou. Tudo o que você registrou continua guardado na sua conta.', rota: '/assinatura', tag: 'conta' },
+  'gratis-amanha': { titulo: 'Seu período grátis termina amanhã', texto: 'Seu cronograma, diário e fotos continuam guardados. Veja como seguir com a rotina.', rota: '/assinatura', tag: 'conta' },
+  'gratis-fim': { titulo: 'Sua rotina está esperando por você', texto: 'O período grátis terminou. Tudo o que você registrou continua guardado na sua conta.', rota: '/assinatura', tag: 'conta' },
   'pagamento-pendente': { titulo: 'Pagamento pendente', texto: 'Não recebemos a confirmação do pagamento da sua assinatura. Seu acesso continua por enquanto.', rota: '/assinatura', tag: 'conta' },
   'sentimos-falta': { titulo: 'Seu cabelo sentiu sua falta', texto: 'Faz alguns dias. Um minuto no diário já ajuda a ver a evolução.', rota: '/diario', tag: 'retorno' },
   'parou-cronograma': { titulo: 'Seu cronograma ficou parado', texto: 'Duas etapas passaram sem marcar. Abra o app: ele reorganiza o ciclo a partir de hoje, sem perder a fase do seu fio.', rota: '/cuidados', tag: 'cronograma' },
@@ -116,7 +121,7 @@ export async function rodarRotinaConta(db, enviar, { cobrancaDesde, ehEquipe, us
     return !d || (INTERVALO[tipo] !== Infinity && diasEntre(d, dia) >= INTERVALO[tipo])
   }
   let n = 0
-  const contas = db.prepare("SELECT id, email, criado_em FROM usuarios WHERE email NOT LIKE '%@demo.meuliso.invalid' AND email <> 'demo@meuliso.app'").all()
+  const contas = db.prepare("SELECT id, email, criado_em, origem FROM usuarios WHERE email NOT LIKE '%@demo.meuliso.invalid' AND email <> 'demo@meuliso.app'").all()
   for (const u of contas) {
     if (ehEquipe(u)) continue
     const devidos = []

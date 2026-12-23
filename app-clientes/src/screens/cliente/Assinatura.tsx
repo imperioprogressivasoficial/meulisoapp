@@ -37,8 +37,8 @@ export function Assinatura({ cliente, bloqueio = false }: { cliente: Cliente; bl
       if (a.situacao === 'atrasada') return { tom: 'aviso' as const, texto: 'O pagamento da renovação ainda não foi confirmado. Seu acesso continua por enquanto.' }
       return { tom: 'sucesso' as const, texto: `Assinatura ativa${a.plano ? `, plano ${a.plano}` : ''}. Obrigada por cuidar do seu cabelo com a gente.` }
     }
-    if (acesso.motivo === 'gratis') return { tom: 'info' as const, texto: acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu mês grátis.' : `Faltam ${acesso.diasRestantes} dias do seu mês grátis.` }
-    if (acesso.motivo === 'bloqueado') return { tom: 'aviso' as const, texto: 'Seu mês grátis terminou. Seu cronograma, diário e fotos continuam guardados.' }
+    if (acesso.motivo === 'gratis') return { tom: 'info' as const, texto: acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu período grátis.' : `Faltam ${acesso.diasRestantes} dias do seu período grátis.` }
+    if (acesso.motivo === 'bloqueado') return { tom: 'aviso' as const, texto: 'Seu período grátis terminou. Seu cronograma, diário e fotos continuam guardados.' }
     if (acesso.motivo === 'equipe') return { tom: 'info' as const, texto: 'Conta da equipe: acesso liberado.' }
     if (acesso.motivo === 'demo') return { tom: 'info' as const, texto: 'Conta de demonstração: acesso liberado.' }
     return { tom: 'info' as const, texto: 'O app está liberado para todas as contas neste momento.' }

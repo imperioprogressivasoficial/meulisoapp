@@ -63,6 +63,8 @@ export function limparRespostas(r: RespostasOnboarding): RespostasOnboarding | u
   if (r.lavagens) out.lavagens = r.lavagens
   if (r.calor) out.calor = r.calor
   if (r.lembretes !== undefined) out.lembretes = r.lembretes
+  if (r.pos && Object.keys(r.pos).length) out.pos = r.pos
+  if (r.imperio && Object.keys(r.imperio).length) out.imperio = r.imperio
   const algo = out.objetivos.length || out.ultimaProgressiva || out.tipoCabelo || Object.keys(out).length > 3
   return algo ? out : undefined
 }

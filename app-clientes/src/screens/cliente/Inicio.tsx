@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus } from 'lucide-react'
 import {
-  IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
+  IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlPrancha, IlReconstrucao, IlSino, type Icone,
 } from '../../ds/ilustras'
 import { ETAPA, faseAtual, lembreteDoDia, resumoHoje, useCronograma } from '../../data/cronograma'
 import { FASES } from '../../data/metodo'
@@ -12,6 +12,7 @@ import { Cartao, ItemLista, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
+import { situacaoPos } from '../../data/imperio'
 import { useAssistente } from '../../data/assistente'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 import { JornadaDestaque, PainelFio, ResumoPerfil } from './PainelFio'
@@ -127,6 +128,9 @@ function SeuDia({ cliente }: { cliente: Cliente }) {
   const semana = pesquisaPendente(cliente)
   const assistente = useAssistente()
   const DicaIcone = dica ? ICONE_DICA[dica.incomodo] : IlNutricao
+  // pós-progressiva: fase atual, ou convite para quem tem alisamento e ainda não marcou a data
+  const pos = situacaoPos(cliente.onboarding?.pos, hojeISO())
+  const temAlisamento = !!cliente.onboarding?.quimicas?.includes('alisamento')
   return (
     <div className="cdias" role="list">
       <CartaoDia
@@ -137,6 +141,9 @@ function SeuDia({ cliente }: { cliente: Cliente }) {
         rodape={doDia ? `Frizz ${doDia.frizz} · brilho ${doDia.brilho} · maciez ${doDia.maciez}` : 'Leva um minuto'}
         onClick={() => navegar('/diario')}
       />
+      {pos
+        ? <CartaoDia tom="areia" icone={<IlPrancha size={40} />} sobre={pos.dia === 0 ? 'Pós-progressiva · hoje' : `Pós-progressiva · dia ${pos.dia}`} titulo={pos.fase.titulo} rodape="Dicas da fase e sua rotina" onClick={() => navegar('/pos')} />
+        : temAlisamento && <CartaoDia tom="areia" icone={<IlPrancha size={40} />} sobre="Pós-progressiva" titulo="Acompanhe o seu liso até o retoque" rodape="Começar" onClick={() => navegar('/pos')} />}
       {dica && <CartaoDia tom={dica.tom} icone={<DicaIcone size={40} />} sobre="Para o seu cabelo" titulo={dica.titulo} rodape={dica.acao} onClick={() => navegar(dica.rota)} />}
       {semana && <CartaoDia icone={<MessageSquareHeart size={24} />} sobre="3 perguntas rápidas" titulo={semana === 1 ? 'Como foi a sua primeira semana?' : 'Três semanas de Meu Liso: conta pra gente?'} rodape="Responder" onClick={() => navegar(`/pesquisa/${semana}`)} />}
       {assistente?.disponivel && <CartaoDia icone={<MessageCircleQuestion size={24} />} sobre="Dúvida rápida" titulo="Pergunte sobre o seu cabelo" rodape="Perguntar" onClick={() => navegar('/assistente')} />}
@@ -194,6 +201,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
             <TituloSecao>Mais para você</TituloSecao>
             <Cartao className="mais-lista">
               <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
+              <ItemLista icone={IlPrancha} titulo="Pós-progressiva" subtitulo="Fases, dicas e seus produtos" onClick={() => navegar('/pos')} seta />
               <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
               <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
               <ItemLista icone={IlCronograma} titulo="Calendário do cabelo" subtitulo="Seu mês e seu ano de cuidados" onClick={() => navegar('/calendario')} seta />

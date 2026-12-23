@@ -15,7 +15,7 @@ const EVENTO: Record<string, string> = {
   order_refunded: 'Reembolso', chargeback: 'Chargeback', pix_created: 'Pix gerado', billet_created: 'Boleto gerado',
 }
 const real = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const MOTIVO: Record<string, string> = { aberto: 'Liberado (cobrança desligada)', equipe: 'Equipe', demo: 'Demonstração', assinatura: 'Assinante', gratis: 'Mês grátis', bloqueado: 'Sem acesso (mês grátis acabou)' }
+const MOTIVO: Record<string, string> = { aberto: 'Liberado (cobrança desligada)', equipe: 'Equipe', demo: 'Demonstração', assinatura: 'Assinante', gratis: 'Período grátis', bloqueado: 'Sem acesso (período grátis acabou)' }
 
 /** Assinaturas, vendas da Kiwify, avisos enviados e busca de cliente para suporte. */
 export function PainelAssinaturas() {
@@ -52,15 +52,16 @@ export function PainelAssinaturas() {
       {d.cobranca.webhook && !d.cobranca.produtos && <Alerta tom="aviso">O webhook está ligado, mas falta o id do produto Meu Liso na VPS (KIWIFY_PRODUTOS). Sem ele, as compras não liberam acesso.</Alerta>}
       <div className="num-grade">
         <Cartao className="num-bloco"><span className="num-valor">{d.contas.assinantes}</span><span className="num-rotulo">assinantes</span></Cartao>
-        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratis}</span><span className="num-rotulo">no mês grátis</span></Cartao>
+        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratis}</span><span className="num-rotulo">no período grátis</span></Cartao>
         <Cartao className="num-bloco"><span className="num-valor">{real(d.receitaMensal)}</span><span className="num-rotulo">receita mensal estimada</span></Cartao>
-        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratisVencido ? `${Math.round((d.contas.assinaramDepoisDoGratis / d.contas.gratisVencido) * 100)}%` : '—'}</span><span className="num-rotulo">assinaram depois do mês grátis</span></Cartao>
+        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratisVencido ? `${Math.round((d.contas.assinaramDepoisDoGratis / d.contas.gratisVencido) * 100)}%` : '—'}</span><span className="num-rotulo">assinaram depois do período grátis</span></Cartao>
       </div>
+      {d.imperio && <PainelImperio dados={d.imperio} />}
       <Cartao className="num-totais">
         <strong>Situação das assinaturas</strong>
         {Object.keys(SITUACAO).map((k) => <div key={k} className="num-linha"><span>{SITUACAO[k]}</span><span>{d.porSituacao[k] ?? 0}</span></div>)}
         {Object.entries(d.porPlano).map(([p, n]) => <div key={p} className="num-linha"><span>Plano {p}</span><span>{n}</span></div>)}
-        <div className="num-linha"><span>Contas sem acesso (mês grátis acabou)</span><span>{d.contas.bloqueadas}</span></div>
+        <div className="num-linha"><span>Contas sem acesso (período grátis acabou)</span><span>{d.contas.bloqueadas}</span></div>
         <span className="fraco">{d.cobranca.ligada ? `Cobrança ligada desde ${formatarData(d.cobranca.desde!)}.` : 'Cobrança desligada.'} A receita estimada soma os planos mensal e anual ativos (anual dividido por 12), sem as taxas da Kiwify.</span>
       </Cartao>
       <Cartao className="num-totais">
@@ -105,6 +106,44 @@ export function PainelAssinaturas() {
           </div>
         )}
       </Cartao>
+    </>
+  )
+}
+
+const NOME_UNIDADE: Record<string, string> = { norte: 'Salvador Norte Shopping', sumare: 'Shopping Sumaré', feira: 'Feira de Santana', 'sem-unidade': 'Sem unidade' }
+const RESULTADO_TXT: Record<string, string> = { amei: 'amei', gostei: 'gostei', 'esperava-mais': 'esperava mais' }
+
+/** Clientes que chegaram pelo link/QR Code da Império: nota do atendimento, resultado e produtos, por unidade. */
+function PainelImperio({ dados }: { dados: NonNullable<Dados['imperio']> }) {
+  const unidades = Object.entries(dados.porUnidade)
+  return (
+    <>
+      <h2 className="num-secao">Clientes da Império (link e QR Code)</h2>
+      <div className="num-grade">
+        <Cartao className="num-bloco"><span className="num-valor">{dados.contas}</span><span className="num-rotulo">contas pelo link</span></Cartao>
+        <Cartao className="num-bloco"><span className="num-valor">{dados.notaMedia ?? '—'}</span><span className="num-rotulo">nota média do atendimento (1 a 5)</span></Cartao>
+      </div>
+      {unidades.map(([id, g]) => (
+        <Cartao key={id} className="num-totais">
+          <strong>{NOME_UNIDADE[id] ?? id}</strong>
+          <div className="num-linha"><span>Contas</span><span>{g.contas}</span></div>
+          <div className="num-linha"><span>Nota do atendimento</span><span>{g.notaMedia ?? '—'}</span></div>
+          <div className="num-linha"><span>Resultado: amei · gostei · esperava mais</span><span>{g.amei} · {g.gostei} · {g.esperavaMais}</span></div>
+          <div className="num-linha"><span>Levaram os produtos</span><span>{g.comprou} de {g.comprou + g.naoComprou}</span></div>
+          <div className="num-linha"><span>Não levaram e tocaram em "Quero"</span><span>{g.querComprar}</span></div>
+        </Cartao>
+      ))}
+      {dados.comentarios.length > 0 && (
+        <Cartao className="num-totais">
+          <strong>Comentários e quem esperava mais</strong>
+          {dados.comentarios.map((c, i) => (
+            <div key={i} className="num-op">
+              <span>{c.texto || 'Sem comentário'}</span>
+              <span className="num-op__meta">{NOME_UNIDADE[c.unidade] ?? c.unidade}{c.nota ? ` · nota ${c.nota}` : ''}{c.resultado ? ` · ${RESULTADO_TXT[c.resultado] ?? c.resultado}` : ''} · {formatarData(c.dia)}</span>
+            </div>
+          ))}
+        </Cartao>
+      )}
     </>
   )
 }

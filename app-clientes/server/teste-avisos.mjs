@@ -44,7 +44,7 @@ try {
   /* preferências */
   assert.equal((await aparelho()('GET', '/api/avisos')).status, 401)
   const p0 = (await ana('GET', '/api/avisos')).corpo
-  assert.deepEqual(p0.preferencias, { cronograma: true, horaCronograma: 9, diario: true, horaDiario: 20, evolucao: true, jornada: true })
+  assert.deepEqual(p0.preferencias, { cronograma: true, horaCronograma: 9, diario: true, horaDiario: 20, evolucao: true, jornada: true, dicas: true })
   assert.equal(p0.aparelhos, 0)
   assert.equal((await ana('PUT', '/api/avisos', { preferencias: { diario: 'sim' } })).status, 400)
   assert.equal((await ana('PUT', '/api/avisos', { preferencias: { horaDiario: 23 } })).status, 400)

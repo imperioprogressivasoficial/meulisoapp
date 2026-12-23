@@ -3,12 +3,13 @@
  * - diário: no horário escolhido, se a cliente ainda não registrou o cabelo hoje;
  * - foto da semana: domingo às 10h, se a última foto da Evolução tem mais de 6 dias;
  * - Jornada do fio: quarta às 19h, um capítulo por semana, em rodízio.
+ * - dica da semana: sábado às 10h, uma dica de cuidado em rodízio (o liga/desliga "dicas" vale também para o pós-progressiva).
  * Cada tipo pode ser desligado; nenhum sai depois das 21h nem mais de uma vez por dia.
  * Os textos são neutros (não citam nada pessoal), porque aparecem na tela bloqueada.
  */
 import { relogioSalvador } from './lembretes.mjs'
 
-export const PADRAO_AVISOS = { cronograma: true, horaCronograma: 9, diario: true, horaDiario: 20, evolucao: true, jornada: true }
+export const PADRAO_AVISOS = { cronograma: true, horaCronograma: 9, diario: true, horaDiario: 20, evolucao: true, jornada: true, dicas: true }
 const HORA_LIMITE = 21
 
 // mesmos ids e títulos de src/conhecimento/jornada.ts (o teste confere)
@@ -24,6 +25,22 @@ export const CAPITULOS_JORNADA = [
   ['limites', 'Limites honestos e quando procurar dermatologista'],
 ]
 
+/** Dica da semana (sábado), em rodízio. Gerais e seguras, para todo tipo de cabelo. */
+export const DICAS_SEMANA = [
+  ['Água morna, não quente', 'Água muito quente abre a cutícula e leva a hidratação embora. Finalize com água fria ou morna.'],
+  ['Máscara do comprimento às pontas', 'A raiz já tem a oleosidade natural. A máscara rende mais e não pesa.'],
+  ['Protetor térmico sempre', 'Antes do secador, do difusor ou da prancha. É o que mais protege o fio do calor.'],
+  ['Toalha sem esfregar', 'Aperte o cabelo com a toalha ou uma camiseta de algodão. Esfregar abre a cutícula e cria frizz.'],
+  ['Fronha de cetim', 'Menos atrito à noite: menos frizz, menos nó e menos quebra nas pontas.'],
+  ['Pentear com calma', 'Desembarace com o cabelo úmido e creme, das pontas para a raiz.'],
+  ['Pontas em dia', 'Aparar as pontas a cada 2 ou 3 meses evita que a ponta dupla suba pelo fio.'],
+  ['Prancha em temperatura moderada', 'Passe poucas vezes em cada mecha. Mais calor não é mais liso.'],
+  ['Sol, piscina e mar', 'Molhe o cabelo com água doce e use leave-in antes. Depois, lave e hidrate.'],
+  ['Cabelo pós-química pede rotina', 'Hidratação toda semana é a base. Nutrição e reconstrução quando o fio pedir.'],
+  ['Shampoo antirresíduo com cuidado', 'Em cabelo com progressiva, ele encurta o liso. Use só com orientação.'],
+  ['Água também é cuidado', 'Beber água e comer bem ajudam o fio que está nascendo.'],
+]
+
 export function lerPreferencias(db, usuarioId) {
   const r = db.prepare('SELECT preferencias FROM avisos_prefs WHERE usuario_id = ?').get(usuarioId)
   let salvo = {}
@@ -34,7 +51,7 @@ export function lerPreferencias(db, usuarioId) {
 export function validarPreferencias(v) {
   if (!v || typeof v !== 'object') return null
   const out = {}
-  for (const k of ['cronograma', 'diario', 'evolucao', 'jornada']) if (k in v) { if (typeof v[k] !== 'boolean') return null; out[k] = v[k] }
+  for (const k of ['cronograma', 'diario', 'evolucao', 'jornada', 'dicas']) if (k in v) { if (typeof v[k] !== 'boolean') return null; out[k] = v[k] }
   for (const k of ['horaCronograma', 'horaDiario']) if (k in v) {
     const h = Number(v[k])
     if (!Number.isInteger(h) || h < 6 || h > 20) return null
@@ -63,6 +80,11 @@ export function conteudoDoAviso(tipo, dia) {
     const [id, titulo] = CAPITULOS_JORNADA[n]
     return { titulo: 'Leitura da semana: Jornada do fio', texto: `${titulo}. Com animação e as fontes de cada informação.`, rota: `/jornada/${id}`, tag: 'jornada' }
   }
+  if (tipo === 'dica') {
+    const n = ((semanaDoAno(dia) % DICAS_SEMANA.length) + DICAS_SEMANA.length) % DICAS_SEMANA.length
+    const [titulo, texto] = DICAS_SEMANA[n]
+    return { titulo: `Dica da semana: ${titulo.toLowerCase()}`, texto, rota: '/dicas', tag: 'dica' }
+  }
   if (tipo === 'teste') return { titulo: 'Avisos do Meu Liso ativos', texto: 'Tudo certo: os lembretes vão chegar neste aparelho.', rota: '/avisos', tag: 'teste' }
   return null
 }
@@ -78,6 +100,7 @@ function devidos(db, u, prefs, dia, hora) {
     if (!ultima || Date.parse(dia) - Date.parse(ultima.slice(0, 10)) > 6 * 86_400_000) tipos.push('evolucao')
   }
   if (prefs.jornada && diaDaSemana(dia) === 3 && hora >= 19 && !ja.has('jornada')) tipos.push('jornada')
+  if (prefs.dicas && diaDaSemana(dia) === 6 && hora >= 10 && !ja.has('dica')) tipos.push('dica')
   return tipos
 }
 

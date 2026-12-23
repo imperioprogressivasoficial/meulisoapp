@@ -144,7 +144,7 @@ try {
   assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: Date.parse(`${hoje}T11:00:00.000Z`) }), 0, 'antes das 10h não avisa o mês grátis')
   const criados = await rodarRotinaConta(db, env, { ...opts, ms })
   const caixa = (id) => db.prepare('SELECT titulo FROM notificacoes WHERE usuario_id = ?').all(id).map((r) => r.titulo)
-  assert.deepEqual(caixa('ana'), ['Seu mês grátis termina amanhã'])
+  assert.deepEqual(caixa('ana'), ['Seu período grátis termina amanhã'])
   assert.deepEqual(caixa('bia'), ['Sua rotina está esperando por você'])
   assert.deepEqual(caixa('cris'), ['Pagamento pendente'])
   assert.equal(criados, 3); assert.equal(push.length, 1, 'só a ana tem aparelho com avisos')

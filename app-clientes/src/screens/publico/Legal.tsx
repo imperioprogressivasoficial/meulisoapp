@@ -51,6 +51,8 @@ export function Privacidade() {
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e testes da mecha que você registrar.</li>
+          <li><strong>Pós-progressiva:</strong> a data da sua progressiva e os produtos que você tem em casa, para montar as dicas e a rotina.</li>
+          <li><strong>Se você veio pela Império Progressivas:</strong> a unidade, o procedimento, a sua nota e o seu comentário sobre o atendimento e o resultado. A equipe da Império vê essas respostas para melhorar o atendimento.</li>
           <li><strong>Assistente:</strong> as perguntas que você fizer e as respostas, guardadas por 90 dias para a equipe melhorar as respostas (a equipe vê sem o seu nome e e-mail).</li>
           <li><strong>Técnicos:</strong> o endereço de avisos do seu aparelho, se você ativar os lembretes no celular; relatos de erro do app (sem nome nem e-mail); e contagens de uso sem identificar você (por exemplo, quantas pessoas abriram o app no dia).</li>
         </ul>
@@ -58,7 +60,7 @@ export function Privacidade() {
       <Secao titulo="3. Para que usamos">
         <ul>
           <li>Montar e ajustar seu cronograma capilar e suas recomendações.</li>
-          <li>Mostrar sua evolução e enviar os lembretes que você escolheu (dia de cuidado, diário, foto da semana e leitura da semana), sem dado pessoal no texto do aviso.</li>
+          <li>Mostrar sua evolução e enviar os lembretes que você escolheu (dia de cuidado, diário, foto da semana, leitura da semana e dicas, incluindo as do pós-progressiva), sem dado pessoal no texto do aviso.</li>
           <li>Manter sua conta segura e cumprir obrigações legais.</li>
           <li>Enviar novidades apenas se você aceitar (pode desligar a qualquer momento em Configurações).</li>
         </ul>
@@ -101,9 +103,10 @@ export function Termos() {
       <Secao titulo="1. O que é o Meu Liso">
         <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, teste da mecha, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}.</p>
       </Secao>
-      <Secao titulo="2. Mês grátis e assinatura">
+      <Secao titulo="2. Período grátis e assinatura">
         <ul>
           <li>Toda conta nova ganha <strong>30 dias grátis</strong> com tudo liberado, sem precisar de cartão.</li>
+          <li>Clientes da Império Progressivas que criam a conta pelo link ou QR Code entregue na unidade ganham <strong>60 dias grátis</strong>, nas mesmas condições.</li>
           <li>Um dia antes de terminar, avisamos no app. Para continuar depois disso, é preciso assinar: {precos}. Os preços podem mudar, mas uma mudança nunca vale para o período que você já pagou.</li>
           <li>O pagamento é feito pela Kiwify. A assinatura renova sozinha no fim de cada período até você cancelar.</li>
           <li>Você pode cancelar quando quiser, sem multa: o acesso continua até o fim do período já pago.</li>

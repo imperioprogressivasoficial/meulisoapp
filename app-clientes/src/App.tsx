@@ -34,6 +34,8 @@ import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
 import { Assistente } from './screens/cliente/Assistente'
 import { Jornada } from './screens/cliente/Jornada'
+import { PosProgressiva } from './screens/cliente/PosProgressiva'
+import { guardarConvite } from './data/imperio'
 import { capituloPorId } from './conhecimento/jornada'
 import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
@@ -58,15 +60,15 @@ const ABAS = [
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
-  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', calendario: 'cuidados', fase: 'cuidados', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
+  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', pos: 'inicio', calendario: 'cuidados', fase: 'cuidados', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
 }
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false, pos: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
-/** Telas que continuam abertas depois do mês grátis (conta, dados, ajuda). */
+/** Telas que continuam abertas depois do período grátis (conta, dados, ajuda). */
 const TELAS_LIVRES = ['perfil', 'configuracoes', 'assinatura', 'avisos', 'notificacoes', 'opiniao', 'numeros']
 
 
@@ -118,12 +120,20 @@ export default function App() {
     document.body.classList.add('app-cliente')
   }, [])
 
+  // Link/QR Code da Império (#/imperio/<unidade>): guarda o convite neste aparelho e segue para a entrada
+  // (quem já tem conta vai direto para o pós-progressiva).
+  useLayoutEffect(() => {
+    if (raiz !== 'imperio') return
+    guardarConvite(sub)
+    substituir(cliente ? '/pos' : '/')
+  }, [raiz, sub, cliente])
+
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
   const ehDemo = raiz === 'demo'
   const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha', 'excluir-conta']
-  const conhecida = !raiz || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3')) || (raiz === 'jornada' && !!capituloPorId(sub))))
+  const conhecida = !raiz || raiz === 'imperio' || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3')) || (raiz === 'jornada' && !!capituloPorId(sub))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
-  if (!conhecida && !ehDemo) return null
+  if ((!conhecida && !ehDemo) || raiz === 'imperio') return null
 
   if (estaCarregando() || (raiz === 'demo' && modoNuvem()))
     return <div className="carregando-tela"><MarcaMeuLiso tamanho="md" /><Carregando /></div>
@@ -171,9 +181,10 @@ export default function App() {
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break
     case 'assistente': tela = <Assistente cliente={cliente} />; break
     case 'jornada': tela = <Jornada cliente={cliente} capitulo={sub} />; break
+    case 'pos': tela = <PosProgressiva cliente={cliente} />; break
     default: tela = <Inicio cliente={cliente} />
   }
-  // mês grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
+  // período grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
   const bloqueada = cliente.acesso?.liberado === false && !TELAS_LIVRES.includes(raiz)
   if (bloqueada) tela = <Assinatura cliente={cliente} bloqueio />
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')
@@ -188,7 +199,7 @@ export default function App() {
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
       {raiz === 'inicio' && cliente.acesso?.motivo === 'gratis' && (cliente.acesso.diasRestantes ?? 9) <= 3 && (
         <button className="faixa-gratis" onClick={() => navegar('/assinatura')}>
-          {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu mês grátis' : `Faltam ${cliente.acesso.diasRestantes} dias do seu mês grátis`}
+          {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu período grátis' : `Faltam ${cliente.acesso.diasRestantes} dias do seu período grátis`}
           <span>Ver assinatura</span>
         </button>
       )}

@@ -209,6 +209,10 @@ export function abrirBanco(dataDir) {
   const db = new DatabaseSync(path.join(dataDir, 'meuliso.db'))
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;')
   db.exec(ESQUEMA)
+  // colunas novas em bancos que já existiam: de onde a conta veio (link da Império) e a unidade
+  const colunas = db.prepare('PRAGMA table_info(usuarios)').all().map((c) => c.name)
+  if (!colunas.includes('origem')) db.exec('ALTER TABLE usuarios ADD COLUMN origem TEXT')
+  if (!colunas.includes('unidade')) db.exec('ALTER TABLE usuarios ADD COLUMN unidade TEXT')
   return db
 }
 

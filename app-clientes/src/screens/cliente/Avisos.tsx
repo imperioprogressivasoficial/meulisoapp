@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { BellOff, BellRing, BookOpen, Camera, CalendarHeart, Droplets, Send, Smartphone } from 'lucide-react'
+import { BellOff, BellRing, BookOpen, Camera, CalendarHeart, Droplets, Send, Smartphone, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Botao, Cabecalho, Cartao, TituloSecao } from '../../ds/componentes'
 import { Alerta, Carregando, toast } from '../../ds/extras'
@@ -24,12 +24,13 @@ async function lerPermissao(): Promise<Permissao> {
 const HORAS = Array.from({ length: 15 }, (_, i) => i + 6)
 const rotuloHora = (h: number) => `${String(h).padStart(2, '0')}:00`
 
-interface Tipo { id: 'cronograma' | 'diario' | 'evolucao' | 'jornada'; hora?: 'horaCronograma' | 'horaDiario'; icone: LucideIcon; titulo: string; quando: string; exemplo: [string, string] }
+interface Tipo { id: 'cronograma' | 'diario' | 'evolucao' | 'jornada' | 'dicas'; hora?: 'horaCronograma' | 'horaDiario'; icone: LucideIcon; titulo: string; quando: string; exemplo: [string, string] }
 const TIPOS: Tipo[] = [
   { id: 'cronograma', hora: 'horaCronograma', icone: Droplets, titulo: 'Dia de cuidado', quando: 'No dia de cada etapa do cronograma, se ainda não foi feita. Se 2 etapas passarem sem marcar, um aviso para reorganizar', exemplo: ['Hoje é dia de hidratação', '15 a 20 min de pausa. Toque para ver o passo a passo.'] },
   { id: 'diario', hora: 'horaDiario', icone: CalendarHeart, titulo: 'Diário do cabelo', quando: 'Todo dia, só se você ainda não registrou. Se ficar uns dias sem abrir o app, um convite para voltar', exemplo: ['Como está o seu cabelo hoje?', 'Leva um minuto: frizz, brilho e maciez.'] },
   { id: 'evolucao', icone: Camera, titulo: 'Foto da semana', quando: 'Domingo de manhã, se a última foto tem mais de 6 dias', exemplo: ['Foto da semana', 'Mesmo lugar, mesma luz: assim dá para ver a diferença.'] },
   { id: 'jornada', icone: BookOpen, titulo: 'Leitura da semana', quando: 'Quarta à noite, um capítulo da Jornada do fio', exemplo: ['Leitura da semana: Jornada do fio', 'Calor: secador, chapinha e babyliss.'] },
+  { id: 'dicas', icone: Sparkles, titulo: 'Dicas de cuidado', quando: 'Sábado de manhã, uma dica rápida. Se você fez progressiva, também as dicas de cada fase até o retoque', exemplo: ['Uma semana de liso', 'Como está o brilho e o frizz? Registrar no diário ajuda.'] },
 ]
 
 /** Escolha dos lembretes, no modelo dos apps de rotina: cada tipo liga e desliga, com hora e prévia do aviso. */

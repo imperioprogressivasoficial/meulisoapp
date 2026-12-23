@@ -213,15 +213,15 @@ export function SuaFase({ estado, avancar }: { estado: EstadoFio; avancar: () =>
 
 
 /* ---------- 6. Presente: o primeiro mês ---------- */
-export function Presente({ nome, avancar }: { nome?: string; avancar: () => void }) {
+export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?: string; avancar: () => void; dias?: number; imperio?: boolean }) {
   useEffect(() => { const t = setTimeout(() => tocar('presente'), 300); return () => clearTimeout(t) }, [])
   return (
     <div className="mom">
       <motion.p className="mom-sobre" {...entra()}>{nome ? `${nome}, isso é para você` : 'Isso é para você'}</motion.p>
-      <motion.h1 className="mom-titulo" {...entra(0.08)}>30 dias de Meu Liso completo, por nossa conta</motion.h1>
+      <motion.h1 className="mom-titulo" {...entra(0.08)}>{imperio ? `${dias} dias de Meu Liso completo, presente da Império` : `${dias} dias de Meu Liso completo, por nossa conta`}</motion.h1>
       <div className="mom-presente">
         <span className="mom-presente__halo" aria-hidden />
-        <motion.div className="mom-cartao" role="img" aria-label="Cartão presente de 30 dias do Meu Liso"
+        <motion.div className="mom-cartao" role="img" aria-label={`Cartão presente de ${dias} dias do Meu Liso`}
           initial={{ opacity: 0, y: 28, rotateX: 22, rotateZ: -3 }} animate={{ opacity: 1, y: 0, rotateX: 0, rotateZ: -1.5 }} transition={{ duration: 1.2, delay: 0.25, ease: CALMO }}>
           <div className="mom-cartao__fundo" aria-hidden>
             <svg className="mom-cartao__fios" viewBox="0 0 330 208" preserveAspectRatio="none" aria-hidden>
@@ -241,8 +241,8 @@ export function Presente({ nome, avancar }: { nome?: string; avancar: () => void
             <ellipse cx="40" cy="23" rx="6.5" ry="6" fill="#E8D9B9" stroke="#C9B286" strokeWidth=".8" />
           </motion.svg>
           <div className="mom-cartao__topo"><SimboloMeuLiso altura={26} /><span className="mom-cartao__rotulo">Cartão presente</span></div>
-          <div className="mom-cartao__valor"><strong>30 dias</strong><span>de Meu Liso completo</span></div>
-          <div className="mom-cartao__rodape"><span>{nome ? <>Para <b>{nome}</b></> : 'Para você'}</span><span>by Império Progressivas</span></div>
+          <div className="mom-cartao__valor"><strong>{dias} dias</strong><span>de Meu Liso completo</span></div>
+          <div className="mom-cartao__rodape"><span>{nome ? <>Para <b>{nome}</b></> : 'Para você'}</span><span>{imperio ? 'Presente da Império Progressivas' : 'by Império Progressivas'}</span></div>
         </motion.div>
       </div>
       <motion.ul className="mom-foco" {...entra(0.7)}>
@@ -250,7 +250,7 @@ export function Presente({ nome, avancar }: { nome?: string; avancar: () => void
         <li>Sem cartão de crédito agora.</li>
         <li>Um dia antes de acabar, a gente avisa. Depois, você decide se continua.</li>
       </motion.ul>
-      <div className="mom-rodape"><Botao onClick={avancar}>Quero o meu mês</Botao></div>
+      <div className="mom-rodape"><Botao onClick={avancar}>{dias > 31 ? 'Quero o meu presente' : 'Quero o meu mês'}</Botao></div>
     </div>
   )
 }

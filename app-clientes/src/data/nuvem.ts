@@ -55,6 +55,8 @@ const comoDataUrl = (b: Blob) => new Promise<string>((ok, falha) => {
 /* ---------- conta: cadastro, entrada e saída (e-mail e senha) ---------- */
 export interface DadosCadastro {
   email: string; senha: string; nome: string; aniversario?: string; telefone?: string; marketing: boolean; onboarding?: RespostasOnboarding
+  /** Conta criada pelo link da Império (60 dias grátis). */
+  origem?: 'imperio'; unidade?: string
 }
 export const cadastrarNuvem = (d: DadosCadastro) => chamar<{ id: string }>('POST', '/cadastro', { ...d, aceite: true })
 export const entrarNuvem = (email: string, senha: string) => chamar<{ id: string }>('POST', '/entrar', { email, senha })
@@ -62,6 +64,7 @@ export const entrarNuvem = (email: string, senha: string) => chamar<{ id: string
 export const provedoresNuvem = () => chamar<{ google: string | null; apple: string | null }>('GET', '/provedores')
 export interface DadosProvedor {
   provedor: 'google' | 'apple'; token?: string; acesso?: string; nome?: string; telefone?: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding
+  origem?: 'imperio'; unidade?: string
 }
 /** Entra (ou cria a conta) com o token do Google/Apple; o servidor confere no provedor. */
 export const entrarProvedorNuvem = (d: DadosProvedor) => chamar<{ id: string; nova: boolean }>('POST', '/entrar/provedor', { ...d, aceite: true })
@@ -113,6 +116,12 @@ export interface PainelAssinaturas {
   receitaMensal: number
   eventos: { tipo: string | null; email: string; aplicado: boolean; recebido_em: string }[]
   avisos: { aparelhos: number; ultimos7: Record<string, number> }
+  /** Clientes que vieram pelo link/QR Code da Império. */
+  imperio?: {
+    contas: number; notaMedia: number | null
+    porUnidade: Record<string, { contas: number; notaMedia: number | null; amei: number; gostei: number; esperavaMais: number; comprou: number; naoComprou: number; querComprar: number }>
+    comentarios: { unidade: string; nota: number | null; resultado: string | null; texto: string; dia: string }[]
+  }
 }
 export const assinaturasDaEquipe = () => chamar<PainelAssinaturas>('GET', '/painel/assinaturas')
 export interface PainelCronogramas {
@@ -215,7 +224,7 @@ export const salvarLembretes = (ativo: boolean, agenda: { data: string; etapa: '
   chamar<{ ok: true; aparelhos: number }>('PUT', '/lembretes', { ativo, agenda })
 
 /* ---------- preferências dos avisos (quais lembretes e em que hora) ---------- */
-export interface PreferenciasAvisos { cronograma: boolean; horaCronograma: number; diario: boolean; horaDiario: number; evolucao: boolean; jornada: boolean }
+export interface PreferenciasAvisos { cronograma: boolean; horaCronograma: number; diario: boolean; horaDiario: number; evolucao: boolean; jornada: boolean; dicas: boolean }
 export const avisosNuvem = () => chamar<{ preferencias: PreferenciasAvisos; aparelhos: number }>('GET', '/avisos')
 export const salvarAvisosNuvem = (preferencias: Partial<PreferenciasAvisos>) => chamar<{ preferencias: PreferenciasAvisos }>('PUT', '/avisos', { preferencias })
 export const avisoDeTeste = () => chamar<{ enviados: number }>('POST', '/avisos/teste')

@@ -16,7 +16,8 @@ import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mj
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
 import { conteudoDoAviso, enviarParaAparelhos, guardarPreferencias, lerPreferencias, rodarAvisos, validarPreferencias } from './avisos.mjs'
-import { ESQUEMA_CONTA, acessoDaConta, avisarConta, paradaDaConta, prepararCobranca, rodarRotinaConta } from './conta.mjs'
+import { ESQUEMA_CONTA, UNIDADES_IMPERIO, acessoDaConta, avisarConta, paradaDaConta, prepararCobranca, rodarRotinaConta } from './conta.mjs'
+import { rodarPosProgressiva } from './posprogressiva.mjs'
 import { ESQUEMA_KIWIFY, acessoDe, aplicarEvento, assinaturaValida, lerEvento } from './kiwify.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
@@ -252,7 +253,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     if (lembrando) return
     lembrando = true
     try {
-      await rodarLembretes(db, empurrar); await rodarAvisos(db, empurrar)
+      await rodarLembretes(db, empurrar); await rodarAvisos(db, empurrar); await rodarPosProgressiva(db, empurrar)
       await rodarRotinaConta(db, empurrar, { cobrancaDesde: cobrancaDesde(), ehEquipe: ehAdmin, usouDesde: (id, dia) => !!q('SELECT 1 FROM uso_ativos WHERE chave = ? AND dia >= ?').get(chaveUso(id), dia) })
     } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
   }
@@ -343,6 +344,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     return u
   }
 
+  /** Conta criada pelo link da Império (QR Code da unidade): 60 dias grátis. */
+  const origemDe = (b) => (b.origem === 'imperio' ? { origem: 'imperio', unidade: UNIDADES_IMPERIO.includes(b.unidade) ? b.unidade : null } : { origem: null, unidade: null })
+
   /* ---------- dados da cliente no formato do app ---------- */
   const acessoPara = (u) => acessoDaConta(db, u, { cobrancaDesde: cobrancaDesde(), equipe: ehAdmin(u), demo: ehDemo(u.email), hoje: hoje() })
   function clienteDoApp(u) {
@@ -362,6 +366,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       notificacoes: notifs.map((n) => ({ id: n.id, data: n.criado_em, titulo: n.titulo, texto: n.texto, lida: !!n.lida, rota: n.rota ?? undefined, chave: n.chave ?? undefined })),
       assinatura: acessoDe(db, u.email),
       acesso: acessoPara(u),
+      origem: u.origem ?? undefined, unidade: u.unidade ?? undefined,
     }
   }
 
@@ -408,8 +413,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const onboarding = objeto(b.onboarding, 'Respostas', 20_000)
       if (q('SELECT 1 FROM usuarios WHERE email = ?').get(e)) throw new Erro(409, 'Este e-mail já tem cadastro. Toque em "Já tenho conta" para entrar.')
       const id = crypto.randomUUID()
-      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)')
-        .run(id, e, await gerarHash(s), n, tel, niver, b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora())
+      const o = origemDe(b)
+      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em, origem, unidade) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id, e, await gerarHash(s), n, tel, niver, b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora(), o.origem, o.unidade)
       q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
         .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Seu cronograma, seu diário e sua evolução ficam todos aqui.', '/cuidados', 'boas-vindas', agora())
       abrirSessao(res, req, id)
@@ -477,8 +483,9 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const onboarding = objeto(b.onboarding, 'Respostas', 20_000)
       const id = crypto.randomUUID()
       // senha aleatória que ninguém sabe: dá para criar uma depois em "Esqueci minha senha"
-      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em) VALUES (?,?,?,?,?,?,?,?,?,?)')
-        .run(id, e, await gerarHash(crypto.randomBytes(32).toString('base64url')), n, telefone(b.telefone), aniversario(b.aniversario), b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora())
+      const o = origemDe(b)
+      q('INSERT INTO usuarios (id, email, senha_hash, nome, telefone, aniversario, consentimento_marketing, consentimento_lgpd_em, onboarding, criado_em, origem, unidade) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id, e, await gerarHash(crypto.randomBytes(32).toString('base64url')), n, telefone(b.telefone), aniversario(b.aniversario), b.marketing === true ? 1 : 0, agora(), onboarding ? JSON.stringify(onboarding) : null, agora(), o.origem, o.unidade)
       q('INSERT INTO provedores (provedor, sub, usuario_id, criado_em) VALUES (?,?,?,?)').run(provedor, dados.sub, id, agora())
       q('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
         .run(crypto.randomUUID(), id, 'Bem-vinda ao Meu Liso!', 'Seu cronograma, seu diário e sua evolução ficam todos aqui.', '/cuidados', 'boas-vindas', agora())
@@ -801,9 +808,31 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const mascara = (e) => (e ? e.replace(/^(.)[^@]*(@.*)$/, '$1•••$2') : '—')
       const eventos = q('SELECT tipo, email, aplicado, recebido_em FROM kiwify_eventos ORDER BY id DESC LIMIT 20').all().map((e) => ({ ...e, email: mascara(e.email), aplicado: !!e.aplicado }))
       const avisos7 = Object.fromEntries(q('SELECT tipo, COUNT(*) AS n FROM avisos_enviados WHERE dia >= ? GROUP BY tipo').all(diaHa(6)).map((r) => [r.tipo, r.n]))
+      // clientes que vieram pelo link da Império: por unidade, nota do atendimento, resultado e produtos
+      const imperio = { contas: 0, notaMedia: null, porUnidade: {}, comentarios: [] }
+      let somaNotas = 0, notas = 0
+      for (const c of q(`SELECT unidade, onboarding, criado_em FROM usuarios WHERE ${SO_REAIS} AND origem = 'imperio' ORDER BY criado_em DESC`).all()) {
+        let i = {}
+        try { i = JSON.parse(c.onboarding ?? '{}')?.imperio ?? {} } catch { /* respostas ilegíveis contam só a conta */ }
+        const un = c.unidade ?? (UNIDADES_IMPERIO.includes(i.unidade) ? i.unidade : 'sem-unidade')
+        const g = (imperio.porUnidade[un] ??= { contas: 0, notaMedia: null, notas: 0, soma: 0, amei: 0, gostei: 0, esperavaMais: 0, comprou: 0, naoComprou: 0, querComprar: 0 })
+        imperio.contas++; g.contas++
+        if (Number.isInteger(i.atendimento) && i.atendimento >= 1 && i.atendimento <= 5) { g.notas++; g.soma += i.atendimento; notas++; somaNotas += i.atendimento }
+        if (i.resultado === 'amei') g.amei++
+        if (i.resultado === 'gostei') g.gostei++
+        if (i.resultado === 'esperava-mais') g.esperavaMais++
+        if (i.comprou === true) g.comprou++
+        if (i.comprou === false) g.naoComprou++
+        if (i.querComprar === true) g.querComprar++
+        const texto = typeof i.comentario === 'string' ? i.comentario.trim().slice(0, 400) : ''
+        if ((texto || i.resultado === 'esperava-mais') && imperio.comentarios.length < 15)
+          imperio.comentarios.push({ unidade: un, nota: i.atendimento ?? null, resultado: i.resultado ?? null, texto, dia: c.criado_em.slice(0, 10) })
+      }
+      for (const g of Object.values(imperio.porUnidade)) { g.notaMedia = g.notas ? Math.round((g.soma / g.notas) * 10) / 10 : null; delete g.soma; delete g.notas }
+      imperio.notaMedia = notas ? Math.round((somaNotas / notas) * 10) / 10 : null
       return resposta(res, 200, {
         cobranca: { ligada: cobrancaLigada, desde: cobrancaDesde(), webhook: !!env.KIWIFY_TOKEN, produtos: produtosKiwify.length },
-        contas: conta, porSituacao, porPlano, receitaMensal, eventos,
+        contas: conta, porSituacao, porPlano, receitaMensal, eventos, imperio,
         avisos: { aparelhos: q('SELECT COUNT(DISTINCT usuario_id) AS n FROM push_inscricoes').get().n, ultimos7: avisos7 },
       })
     }

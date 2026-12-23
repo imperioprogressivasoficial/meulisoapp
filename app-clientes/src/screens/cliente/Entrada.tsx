@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, Eye, EyeOff, MessageCircle } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
@@ -19,11 +19,13 @@ import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../dat
 import { hojeISO } from '../../lib/regras'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
+import { BoasVindasImperio, CorpoImperio } from './PerguntasImperio'
+import { DIAS_IMPERIO, ORDEM_IMPERIO, ehImperio, esquecerConvite, lerConvite, pularImperio, type IdImperio } from '../../data/imperio'
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
 type Passagem = 'privacidade' | 'fio' | 'entenda' | 'ficha' | 'alinhar' | 'fase' | 'presente'
-type Etapa = 'boas-vindas' | IdPergunta | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
+type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
 /**
  * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
  * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
@@ -32,6 +34,8 @@ const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
   nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha', 'alinhar'],
 }
 const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
+/** Clientes da Império (link/QR Code): logo depois da privacidade, as perguntas do atendimento e do pós-progressiva. */
+const QUIZ_IMPERIO: Etapa[] = ['privacidade', ...ORDEM_IMPERIO, ...QUIZ.slice(1)]
 /** Telas que só passam (sem botão de voltar para elas). */
 const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar']
 const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
@@ -79,7 +83,7 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
     setOcupado(true)
     const ok = await entrarComProvedor({ ...extra, ...d, nome: d.nome || extra.nome })
     setOcupado(false)
-    if (ok) navegar('/inicio')
+    if (ok) { esquecerConvite(); navegar('/inicio') }
   }
 
   useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setIds(v)); return () => { vivo = false } }, [])
@@ -125,10 +129,16 @@ export function Entrada() {
   const [historico, setHistorico] = useState<Etapa[]>(['boas-vindas'])
   const [direcao, setDirecao] = useState(1)
   const etapa = historico[historico.length - 1]!
+  // veio pelo link/QR Code da Império?
+  const [convite] = useState(lerConvite)
+  const quiz = convite ? QUIZ_IMPERIO : QUIZ
 
-  // respostas do perfil de cabelo
-  const [r, setR] = useState<RespostasOnboarding>(vazio)
+  // respostas do perfil de cabelo (e, para a Império, do atendimento)
+  const [r, setR] = useState<RespostasOnboarding>(() => (convite?.unidade ? { ...vazio(), imperio: { unidade: convite.unidade } } : vazio()))
   const mudar = (p: Partial<RespostasOnboarding>) => setR((x) => ({ ...x, ...p }))
+  // a escolha avança depois de um instante: lê as respostas já atualizadas
+  const rAtual = useRef(r)
+  useLayoutEffect(() => { rAtual.current = r }, [r])
   // login
   const [tel, setTel] = useState('')
   const [codigo, setCodigo] = useState('')
@@ -164,15 +174,18 @@ export function Entrada() {
   }
   /** Avança a partir de uma pergunta (dois toques rápidos não pulam a seguinte). */
   const avancarDe = (de: Etapa) => {
-    let i = QUIZ.indexOf(de) + 1
-    const pula = (e: Etapa) => (ehPergunta(e) && pularPergunta(e, r)) || (e === 'fio' && !r.apelido?.trim())
-    while (i < QUIZ.length && pula(QUIZ[i]!)) i++
-    const proxima: Etapa = (QUIZ[i] ?? 'plano') === 'plano' ? 'montando' : QUIZ[i]!
+    const r = rAtual.current
+    let i = quiz.indexOf(de) + 1
+    const pula = (e: Etapa) => (ehPergunta(e) && (pularPergunta(e, r) || (e === 'ultima' && !!r.pos?.dataProgressiva)))
+      || (ehImperio(e) && pularImperio(e, r, convite?.unidade)) || (e === 'fio' && !r.apelido?.trim())
+    while (i < quiz.length && pula(quiz[i]!)) i++
+    const proxima: Etapa = (quiz[i] ?? 'plano') === 'plano' ? 'montando' : quiz[i]!
     setDirecao(1)
     setHistorico((h) => (h[h.length - 1] === de ? [...h, proxima] : h))
     window.scrollTo({ top: 0 })
   }
 
+  const origem = convite ? { origem: 'imperio' as const, unidade: r.imperio?.unidade ?? convite.unidade } : {}
   const limpas = limparRespostas(r)
   const respostas: RespostasOnboarding | undefined = limpas && { ...limpas, atualizadoEm: hojeISO() }
 
@@ -184,7 +197,9 @@ export function Entrada() {
   }
 
   let tela: ReactNode
-  if (etapa === 'boas-vindas')
+  if (etapa === 'boas-vindas' && convite)
+    tela = <BoasVindasImperio unidade={convite.unidade} onComecar={() => irPara('privacidade')} onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')} />
+  else if (etapa === 'boas-vindas')
     tela = (
       <Intro
         onComecar={() => irPara('privacidade')}
@@ -197,12 +212,14 @@ export function Entrada() {
         }
       />
     )
+  else if (ehImperio(etapa))
+    tela = <CorpoImperio id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
   else if (ehPergunta(etapa))
     tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
   else if (ehSaiba(etapa))
     tela = <VoceSabia id={etapa} r={r} avancar={() => avancarDe(etapa)} />
   else if (etapa === 'presente')
-    tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} avancar={() => irPara(modoNuvem() ? 'cadastro' : 'conta')} />
+    tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} imperio={!!convite} avancar={() => irPara(modoNuvem() ? 'cadastro' : 'conta')} />
   else if (etapa === 'privacidade')
     tela = <Privacidade aoAceitar={() => { setAceite(true); avancarDe('privacidade') }} />
   else if (etapa === 'fio')
@@ -362,14 +379,16 @@ export function Entrada() {
             marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
             telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
             ...(online ? { email: email.trim(), senha } : {}),
+            ...origem,
           })
           setEnviando(false)
           if (!id) return // o erro já apareceu num aviso
+          esquecerConvite()
           navegar('/inicio')
         }}
       >
         <Pergunta titulo="Faça seu cadastro" texto={online ? 'Entre com Google ou Apple, ou crie com e-mail e senha.' : 'Só o essencial para guardar o seu plano.'} />
-        {online && <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing }} />}
+        {online && <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing, ...origem }} />}
         <Campo rotulo="Nome completo" placeholder="Como você quer ser chamada" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
         {online && (
           <>
@@ -402,16 +421,16 @@ export function Entrada() {
     )
   }
 
-  const passo = QUIZ.indexOf(etapa)
+  const passo = quiz.indexOf(etapa)
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
   return (
     <div className="ob">
       {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda'].includes(etapa) && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
-          {passo >= 0 && ehPergunta(etapa) ? (
-            <div className="ob-barra" role="progressbar" aria-label={`Passo ${passo + 1} de ${QUIZ.length}`} aria-valuemin={0} aria-valuemax={QUIZ.length} aria-valuenow={passo + 1}>
-              <motion.span initial={false} animate={{ width: `${((passo + 1) / QUIZ.length) * 100}%` }} transition={TRANSICAO} />
+          {passo >= 0 && (ehPergunta(etapa) || ehImperio(etapa)) ? (
+            <div className="ob-barra" role="progressbar" aria-label={`Passo ${passo + 1} de ${quiz.length}`} aria-valuemin={0} aria-valuemax={quiz.length} aria-valuenow={passo + 1}>
+              <motion.span initial={false} animate={{ width: `${((passo + 1) / quiz.length) * 100}%` }} transition={TRANSICAO} />
             </div>
           ) : <span />}
           {podePular ? <button className="ob-pular" onClick={() => avancarDe(etapa)}>Pular</button> : <span className="ob-topo__espaco" />}
