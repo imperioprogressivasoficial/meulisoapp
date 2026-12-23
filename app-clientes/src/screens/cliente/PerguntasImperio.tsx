@@ -29,7 +29,7 @@ export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
       </motion.div>
       <motion.div className="imp-boas__texto" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
         <SimboloMeuLiso altura={34} />
-        <p className="imp-boas__sobre">Cliente Império Progressivas</p>
+        <p className="imp-boas__sobre">Seja bem-vinda, cliente Império</p>
         <h1>Seu liso merece continuar lindo em casa</h1>
         <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
       </motion.div>

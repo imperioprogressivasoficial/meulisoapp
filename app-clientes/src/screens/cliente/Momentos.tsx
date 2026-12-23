@@ -259,7 +259,7 @@ export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?:
   return (
     <div className="mom">
       <motion.p className="mom-sobre" {...entra()}>{nome ? `${nome}, isso é para você` : 'Isso é para você'}</motion.p>
-      <motion.h1 className="mom-titulo" {...entra(0.08)}>{imperio ? `${dias} dias de Meu Liso completo, presente da Império` : `${dias} dias de Meu Liso completo, por nossa conta`}</motion.h1>
+      <motion.h1 className="mom-titulo" {...entra(0.08)}>{imperio ? `Você ganhou ${dias} dias de teste grátis pela Império` : `${dias} dias de Meu Liso completo, por nossa conta`}</motion.h1>
       <div className="mom-presente">
         <span className="mom-presente__halo" aria-hidden />
         <motion.div className="mom-cartao" role="img" aria-label={`Cartão presente de ${dias} dias do Meu Liso`}
