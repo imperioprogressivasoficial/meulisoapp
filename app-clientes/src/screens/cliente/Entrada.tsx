@@ -76,6 +76,13 @@ const TRANSICAO = { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] as const }
  * Entrar com Google ou Apple (modo conectado). Só aparece quando o servidor tem os IDs dos provedores.
  * Se ainda não existe conta, ela é criada com o que `extra` trouxer (respostas do questionário etc.).
  */
+/** Se o servidor tem Google ou Apple ligados (para o texto da tela de cadastro não prometer o que não aparece). */
+function useTemProvedor() {
+  const [tem, setTem] = useState(false)
+  useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setTem(!!(v.google || v.apple))); return () => { vivo = false } }, [])
+  return tem
+}
+
 function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | 'token' | 'acesso'> }) {
   const [ids, setIds] = useState<{ google: string | null; apple: string | null } | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -139,6 +146,7 @@ const LinkLegal = ({ rota, children }: { rota: string; children: ReactNode }) =>
 )
 
 export function Entrada() {
+  const temProvedor = useTemProvedor()
   const [historico, setHistorico] = useState<Etapa[]>(['boas-vindas'])
   const [direcao, setDirecao] = useState(1)
   const etapa = historico[historico.length - 1]!
@@ -415,7 +423,7 @@ export function Entrada() {
           navegar('/inicio')
         }}
       >
-        <Pergunta titulo="Faça seu cadastro" texto={online ? 'Entre com Google ou Apple, ou crie com e-mail e senha.' : 'Só o essencial para guardar o seu plano.'} />
+        <Pergunta titulo="Faça seu cadastro" texto={online ? (temProvedor ? 'Entre com Google ou Apple, ou crie com e-mail e senha.' : 'Crie com e-mail e senha para guardar o seu plano.') : 'Só o essencial para guardar o seu plano.'} />
         {online && <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing, ...origem }} />}
         <Campo rotulo="Nome completo" placeholder="Como você quer ser chamada" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
         {online && (
