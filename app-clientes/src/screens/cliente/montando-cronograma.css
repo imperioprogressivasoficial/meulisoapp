@@ -1,30 +1,31 @@
-/* verde de tratamento: saudável, calmo, ao lado do dourado da marca */
+/* verde-menta: um ar de frescor e de cuidado, sempre claro e leve, ao lado do dourado da marca */
 .mcr {
-  --verde: #6F9A7C; --verde-forte: #4E7A5D; --verde-claro: #E4EEE6;
+  --menta: #7CC7A6; --menta-forte: #3F8F6B; --menta-claro: #E8F6EF; --menta-veu: #F3FBF7;
   position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
-  padding: 24px; background: var(--fundo); color: var(--texto); text-align: center;
+  padding: 24px; color: var(--texto); text-align: center;
+  background: radial-gradient(circle at 50% 42%, var(--menta-veu) 0%, var(--fundo) 62%);
 }
-:root[data-tema='escuro'] .mcr { --verde: #8DBB9A; --verde-forte: #A9D1B3; --verde-claro: #1E2A22; }
+:root[data-tema='escuro'] .mcr { --menta: #86D3B0; --menta-forte: #A6E2C6; --menta-claro: #1A2A23; --menta-veu: #14201B; }
 .mcr__frase { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; min-height: 2.6em; max-width: 280px; }
 
 .mcr__roda { position: relative; width: 300px; height: 300px; max-width: 86vw; max-height: 86vw; }
 .mcr__aro { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mcr__trilho { fill: none; stroke: var(--verde-claro); stroke-width: 6; }
-.mcr__arco { fill: none; stroke: var(--verde); stroke-width: 6; stroke-linecap: round; }
+.mcr__trilho { fill: none; stroke: var(--menta-claro); stroke-width: 3; }
+.mcr__arco { fill: none; stroke: var(--menta); stroke-width: 5; stroke-linecap: round; }
+.mcr__semana-marca circle { fill: var(--fundo); stroke: var(--menta-claro); stroke-width: 2; transition: fill .3s ease, stroke .3s ease; }
+.mcr__semana-marca text { font: 700 12px var(--fonte, system-ui); fill: var(--texto-fraco); transition: fill .3s ease; }
+.mcr__semana-marca.ok circle { fill: var(--menta); stroke: var(--menta); }
+.mcr__semana-marca.ok text { fill: #FFFFFF; }
 
 .mcr__orbita { position: absolute; inset: 0; }
-.mcr__ponto {
-  position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--fundo); box-shadow: 0 0 0 2px var(--verde-claro); transition: box-shadow .3s ease;
-}
-.mcr__ponto--ok { box-shadow: 0 0 0 2px var(--verde), 0 6px 14px rgba(78, 122, 93, .18); }
+.mcr__cuidado { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; border-radius: 50%; box-shadow: 0 6px 16px rgba(46, 38, 30, .10); }
 
-.mcr__centro { position: absolute; inset: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-claro); }
+.mcr__centro { position: absolute; inset: 88px; border-radius: 50%; display: grid; place-items: center; background: var(--fundo); box-shadow: 0 0 0 8px var(--menta-veu), 0 10px 30px rgba(63, 143, 107, .12); }
 .mcr__simbolo { display: grid; }
-.mcr__semana { display: grid; justify-items: center; line-height: 1; gap: 2px; color: var(--verde-forte); }
-.mcr__semana small { font-size: 13px; font-weight: 600; }
-.mcr__semana strong { font-size: 52px; font-weight: 700; letter-spacing: -.03em; }
-.mcr__pronto { position: relative; width: 100px; height: 100px; display: grid; place-items: center; }
-.mcr__onda { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--verde); }
-.mcr__check { position: relative; width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: #FFFFFF; box-shadow: 0 12px 30px rgba(78, 122, 93, .35); }
-:root[data-tema='escuro'] .mcr__check { color: #10170F; }
+.mcr__agora { display: grid; justify-items: center; gap: 3px; }
+.mcr__agora strong { font-size: 13px; font-weight: 700; color: var(--texto); }
+.mcr__agora small { font-size: 11px; color: var(--texto-fraco); }
+.mcr__pronto { position: relative; width: 90px; height: 90px; display: grid; place-items: center; }
+.mcr__onda { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--menta); }
+.mcr__check { position: relative; width: 90px; height: 90px; border-radius: 50%; display: grid; place-items: center; background: var(--menta); color: #FFFFFF; box-shadow: 0 10px 26px rgba(63, 143, 107, .3); }
+:root[data-tema='escuro'] .mcr__check { color: #0F1A15; }
