@@ -65,11 +65,32 @@ export const TEXTOS_CONTA = {
   'gratis-fim': { titulo: 'Sua rotina está esperando por você', texto: 'A semana grátis terminou. Tudo o que você registrou continua guardado na sua conta.', rota: '/assinatura', tag: 'conta' },
   'pagamento-pendente': { titulo: 'Pagamento pendente', texto: 'Não recebemos a confirmação do pagamento da sua assinatura. Seu acesso continua por enquanto.', rota: '/assinatura', tag: 'conta' },
   'sentimos-falta': { titulo: 'Seu cabelo sentiu sua falta', texto: 'Faz alguns dias. Um minuto no diário já ajuda a ver a evolução.', rota: '/diario', tag: 'retorno' },
+  'parou-cronograma': { titulo: 'Seu cronograma ficou parado', texto: 'Duas etapas passaram sem marcar. Abra o app: ele reorganiza o ciclo a partir de hoje, sem perder a fase do seu fio.', rota: '/cuidados', tag: 'cronograma' },
   'assinatura-ativa': { titulo: 'Assinatura confirmada', texto: 'Obrigada por assinar o Meu Liso. Sua rotina completa está liberada.', rota: '/inicio', tag: 'conta' },
 }
 /** Intervalo mínimo entre dois avisos do mesmo tipo, em dias (Infinity = uma vez só). */
-const INTERVALO = { 'gratis-amanha': Infinity, 'gratis-fim': Infinity, 'pagamento-pendente': 3, 'sentimos-falta': 7 }
-const HORA = { 'gratis-amanha': 10, 'gratis-fim': 10, 'pagamento-pendente': 10, 'sentimos-falta': 18 }
+const INTERVALO = { 'gratis-amanha': Infinity, 'gratis-fim': Infinity, 'pagamento-pendente': 3, 'sentimos-falta': 7, 'parou-cronograma': 5 }
+const HORA = { 'gratis-amanha': 10, 'gratis-fim': 10, 'pagamento-pendente': 10, 'sentimos-falta': 18, 'parou-cronograma': 11 }
+
+/**
+ * Parou o cronograma? Olha a agenda que o app mandou (sessões ainda não feitas) e o que foi marcado:
+ * as 2 últimas sessões que já passaram ficaram sem fazer e nada foi marcado depois delas.
+ * Mesma regra do app (paradaNoCiclo em src/data/cronograma.ts).
+ */
+export function paradaDaConta(db, usuarioId, dia) {
+  const l = db.prepare('SELECT l.agenda, c.feitos FROM lembretes l LEFT JOIN cronogramas c ON c.usuario_id = l.usuario_id WHERE l.usuario_id = ?').get(usuarioId)
+  if (!l) return null
+  let agenda, feitos
+  try { agenda = JSON.parse(l.agenda); feitos = JSON.parse(l.feitos ?? '[]') } catch { return null }
+  if (!Array.isArray(agenda) || !Array.isArray(feitos)) return null
+  const passadas = agenda.map((x) => x?.data).filter((d) => typeof d === 'string' && d < dia).sort()
+  let perdidas = 0
+  for (let i = passadas.length - 1; i >= 0 && !feitos.includes(passadas[i]); i--) perdidas++
+  if (perdidas < 2) return null
+  const desde = passadas[passadas.length - perdidas]
+  if (feitos.some((d) => d >= desde)) return null
+  return { desde, perdidas, ultimoFeito: [...feitos].sort().pop() ?? null }
+}
 
 /** Põe o aviso na caixa de notificações do app e manda para os aparelhos com avisos ativos. */
 export async function avisarConta(db, enviar, usuarioId, tipo, quando = new Date().toISOString()) {
@@ -104,7 +125,10 @@ export async function rodarRotinaConta(db, enviar, { cobrancaDesde, ehEquipe, us
     if (acesso.motivo === 'bloqueado') devidos.push('gratis-fim')
     if (acesso.assinatura.situacao === 'atrasada' && acesso.assinatura.ativo) devidos.push('pagamento-pendente')
     // sumiu: conta com 3 dias ou mais, acesso liberado, não abriu o app nos últimos 3 dias (respeita o liga/desliga do diário)
-    if (acesso.liberado && diasEntre(diaLocal(u.criado_em), dia) >= 3 && lerPreferencias(db, u.id).diario && !usouDesde(u.id, somaDias(dia, -2))) devidos.push('sentimos-falta')
+    // parou o cronograma: avisa e o app reorganiza quando ela abrir (respeita o liga/desliga do cronograma)
+    const parou = acesso.liberado && lerPreferencias(db, u.id).cronograma && paradaDaConta(db, u.id, dia)
+    if (parou) devidos.push('parou-cronograma')
+    else if (acesso.liberado && diasEntre(diaLocal(u.criado_em), dia) >= 3 && lerPreferencias(db, u.id).diario && !usouDesde(u.id, somaDias(dia, -2))) devidos.push('sentimos-falta')
     for (const tipo of devidos) {
       if (!pode(u.id, tipo)) continue
       marcar.run(u.id, tipo, dia)

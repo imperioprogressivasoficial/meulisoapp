@@ -8,7 +8,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { criarServidor } from './app.mjs'
 import { abrirBanco } from './banco.mjs'
 import { ESQUEMA_KIWIFY } from './kiwify.mjs'
-import { ESQUEMA_CONTA, acessoDaConta, fimDoGratis, rodarRotinaConta } from './conta.mjs'
+import { ESQUEMA_CONTA, acessoDaConta, fimDoGratis, paradaDaConta, rodarRotinaConta } from './conta.mjs'
+import { guardarLembretes } from './lembretes.mjs'
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meuliso-conta-'))
 const dist = path.join(tmp, 'dist')
@@ -110,6 +111,15 @@ try {
   assert.match(painel.eventos[0].email, /^m•••@exemplo\.com$/)
   ok('painel da equipe: contas, assinantes, receita mensal estimada e vendas (e-mail mascarado); cliente não vê')
 
+  banco.prepare('INSERT OR REPLACE INTO cronogramas (usuario_id, perfil, feitos, inicio, atualizado_em) VALUES ((SELECT id FROM usuarios WHERE email = ?),?,?,?,?)')
+    .run('maria@exemplo.com', JSON.stringify({ estado: 'danificado', lavagens: 2, inicio: diaHa(20), lembretes: true, ciclos: [] }), '[]', diaHa(20), new Date().toISOString())
+  assert.equal((await maria('PUT', '/api/lembretes', { ativo: true, agenda: [{ data: diaHa(9), etapa: 'H' }, { data: diaHa(5), etapa: 'R' }, { data: diaHa(-2), etapa: 'H' }] })).status, 200)
+  assert.equal((await maria('GET', '/api/painel/cronogramas')).status, 404)
+  const pc = (await equipe('GET', '/api/painel/cronogramas')).corpo
+  assert.equal(pc.total, 1); assert.equal(pc.fases.resgate, 1); assert.equal(pc.totalParados, 1)
+  assert.equal(pc.parados[0].email, 'maria@exemplo.com'); assert.equal(pc.parados[0].perdidas, 2); assert.equal(pc.parados[0].desde, diaHa(9))
+  ok('painel da equipe: clientes por fase do fio e a lista de quem parou o cronograma; cliente não vê')
+
   const busca = (await equipe('GET', '/api/painel/cliente?email=antiga@exemplo.com')).corpo
   assert.equal(busca.conta, true); assert.equal(busca.acesso.motivo, 'bloqueado')
   assert.equal((await equipe('POST', '/api/painel/acesso', { email: 'antiga@exemplo.com', dias: 30 })).status, 200)
@@ -149,6 +159,25 @@ try {
   assert.equal(caixa('bia').includes('Seu cabelo sentiu sua falta'), false, 'bloqueada não recebe convite para o diário')
   assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: msNoite + 86_400_000 }), 0, 'falta: no máximo 1 a cada 7 dias')
   ok('rotina: quem some 3 dias recebe um convite às 18h, no máximo 1 por semana; quem usou não recebe')
+
+  /* ---------- parou o cronograma ---------- */
+  nova('duda', `${diaHa(40)}T13:00:00.000Z`)
+  db.prepare("INSERT INTO assinaturas (email, situacao, plano, valida_ate, atualizado_em) VALUES ('duda@exemplo.com','ativa','Anual',?,?)").run(diaHa(-200), new Date().toISOString())
+  const cron = (id, feitos) => db.prepare('INSERT OR REPLACE INTO cronogramas (usuario_id, perfil, feitos, inicio, atualizado_em) VALUES (?,?,?,?,?)').run(id, JSON.stringify({ estado: 'ressecado', lavagens: 3, inicio: diaHa(12), lembretes: true }), JSON.stringify(feitos), diaHa(12), new Date().toISOString())
+  // agenda mandada pelo app há 12 dias; ela fez a primeira sessão e parou
+  guardarLembretes(db, 'duda', { ativo: true, hora: 9, agenda: [12, 10, 7, 5, 2, -1].map((d) => ({ data: diaHa(d), etapa: 'H' })) }, new Date().toISOString())
+  cron('duda', [diaHa(12)])
+  assert.deepEqual(paradaDaConta(db, 'duda', hoje), { desde: diaHa(10), perdidas: 4, ultimoFeito: diaHa(12) })
+  const msParou = Date.parse(`${hoje}T14:30:00.000Z`) // 11h30 em Salvador
+  await rodarRotinaConta(db, env, { ...opts, ms: msParou })
+  assert.ok(caixa('duda').includes('Seu cronograma ficou parado'))
+  assert.equal(caixa('duda').includes('Seu cabelo sentiu sua falta'), false, 'um aviso de cada vez')
+  assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: msParou + 86_400_000 }), 0, 'parou: no máximo 1 a cada 5 dias')
+  cron('duda', [diaHa(12), diaHa(2)])
+  assert.equal(paradaDaConta(db, 'duda', hoje), null, 'marcou uma etapa depois: não está mais parada')
+  cron('duda', [diaHa(12), diaHa(5)])
+  assert.equal(paradaDaConta(db, 'duda', hoje), null, 'só 1 etapa perdida no fim não conta como parada')
+  ok('rotina: quem deixa 2 etapas seguidas passarem recebe "cronograma parado" às 11h, no máximo a cada 5 dias')
 
   assert.equal(fimDoGratis(`${hoje}T02:00:00.000Z`, null), new Date(Date.parse(diaHa(1) + 'T12:00:00Z') + 6 * 86_400_000).toISOString().slice(0, 10))
   assert.equal(acessoDaConta(db, { email: 'x@y.com', criado_em: new Date().toISOString() }, { cobrancaDesde: null, hoje }).motivo, 'aberto')

@@ -8,7 +8,7 @@ import { formatarData } from '../../lib/regras'
 const SITUACAO: Record<string, string> = { ativa: 'Ativas', atrasada: 'Pagamento pendente', cancelada: 'Canceladas (ainda no período pago)', encerrada: 'Encerradas' }
 const AVISOS: Record<string, string> = {
   cronograma: 'Dia de cuidado', diario: 'Diário do cabelo', evolucao: 'Foto da semana', jornada: 'Leitura da semana',
-  'gratis-amanha': 'Semana grátis termina amanhã', 'gratis-fim': 'Semana grátis terminou', 'pagamento-pendente': 'Pagamento pendente', 'sentimos-falta': 'Sentimos sua falta',
+  'gratis-amanha': 'Semana grátis termina amanhã', 'gratis-fim': 'Semana grátis terminou', 'pagamento-pendente': 'Pagamento pendente', 'sentimos-falta': 'Sentimos sua falta', 'parou-cronograma': 'Cronograma parado',
 }
 const EVENTO: Record<string, string> = {
   order_approved: 'Compra aprovada', subscription_renewed: 'Renovação', subscription_canceled: 'Cancelamento', subscription_late: 'Pagamento atrasado',

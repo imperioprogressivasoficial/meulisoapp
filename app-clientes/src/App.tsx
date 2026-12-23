@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaJornada, AbaPerfil } from './ds/ilustras'
 import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
-import { Carregando, Foto, Toaster } from './ds/extras'
+import { Carregando, Foto, Toaster, toast } from './ds/extras'
 import { CamadaConfete } from './ds/confete'
-import { avisarCronograma, enviarAgenda, useCronograma } from './data/cronograma'
+import { avisarCronograma, enviarAgenda, renovarCicloSePreciso, useCronograma } from './data/cronograma'
+import { FASES } from './data/metodo'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
 import { entrar, entrarDemo, verificarEventos } from './data/acoes'
@@ -25,6 +26,8 @@ import { Configuracoes } from './screens/cliente/Configuracoes'
 import { Avisos } from './screens/cliente/Avisos'
 import { Ajuda } from './screens/cliente/Ajuda'
 import { Numeros } from './screens/cliente/Numeros'
+import { Calendario } from './screens/cliente/Calendario'
+import { Fase } from './screens/cliente/Fase'
 import { Assinatura } from './screens/cliente/Assinatura'
 import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
@@ -54,12 +57,12 @@ const ABAS = [
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
-  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
+  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', calendario: 'cuidados', fase: 'cuidados', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
 }
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 /** Telas que continuam abertas depois da semana grátis (conta, dados, ajuda). */
@@ -89,7 +92,13 @@ export default function App() {
   }, [raiz])
 
   useEffect(() => {
-    if (cliente) { verificarEventos(cliente.id); void avisarCronograma(cliente) }
+    if (cliente) {
+      verificarEventos(cliente.id)
+      // ciclo de 4 semanas terminou: o método fecha, decide a fase e abre o próximo sozinho
+      const novo = renovarCicloSePreciso(cliente)
+      if (novo) toast(novo.mudou ? `Novo ciclo: fase ${FASES[novo.fase].nome}. ${novo.texto}` : `Seu novo ciclo de 4 semanas começou. ${novo.texto}`)
+      void avisarCronograma(cliente)
+    }
     // roda ao entrar e ao trocar de tela principal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cliente?.id, raiz])
@@ -153,6 +162,8 @@ export default function App() {
     case 'configuracoes': tela = <Configuracoes cliente={cliente} />; break
     case 'avisos': tela = <Avisos />; break
     case 'numeros': tela = <Numeros cliente={cliente} />; break
+    case 'calendario': tela = <Calendario cliente={cliente} />; break
+    case 'fase': tela = <Fase cliente={cliente} />; break
     case 'assinatura': tela = <Assinatura cliente={cliente} />; break
     case 'opiniao': tela = <Opiniao />; break
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break

@@ -3,7 +3,8 @@ import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus 
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
 } from '../../ds/ilustras'
-import { ETAPA, lembreteDoDia, resumoHoje, useCronograma } from '../../data/cronograma'
+import { ETAPA, faseAtual, lembreteDoDia, resumoHoje, useCronograma } from '../../data/cronograma'
+import { FASES } from '../../data/metodo'
 import { useDiario } from '../../data/diario'
 import { comoChamar, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
 import type { Cliente, Incomodo } from '../../types'
@@ -33,7 +34,7 @@ function Semana({ diasDeCuidado }: { diasDeCuidado: Set<string> }) {
   const hoje = hojeISO()
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i))
   return (
-    <div className="semana" aria-label="Próximos 7 dias">
+    <div className="semana" aria-label="Próximos 7 dias. Toque para abrir o calendário" role="button" tabIndex={0} onClick={() => navegar('/calendario')} onKeyDown={(e) => { if (e.key === 'Enter') navegar('/calendario') }}>
       {dias.map((d, i) => {
         const dt = parseData(d)
         return (
@@ -69,7 +70,7 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
     tom = e.tom
     linha = r.deHoje.feita ? 'Hoje você fez' : 'Hoje é dia de'
     grande = e.nome
-    sub = `Semana ${r.deHoje.semana + 1} de 4 · ${r.feitas} de ${r.plano.length} feitas`
+    sub = `Fase ${FASES[faseAtual(r.perfil)].nome} · semana ${r.deHoje.semana + 1} de 4`
     acao = r.deHoje.feita ? 'Ver meu cronograma' : 'Ver o passo a passo'
     rota = r.deHoje.feita ? '/cuidados' : `/cuidados/${r.deHoje.etapa}`
   } else if (r.proxima) {
@@ -195,6 +196,8 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
               <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
               <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
               <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
+              <ItemLista icone={IlCronograma} titulo="Calendário do cabelo" subtitulo="O mês e o ano do fio em ciclos" onClick={() => navegar('/calendario')} seta />
+              <ItemLista icone={IlCabelo} titulo="Fase do fio" subtitulo="Resgate, Fortalecimento, Equilíbrio" onClick={() => navegar('/fase')} seta />
               <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />
             </Cartao>
           </div>

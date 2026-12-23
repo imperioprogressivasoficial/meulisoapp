@@ -115,6 +115,12 @@ export interface PainelAssinaturas {
   avisos: { aparelhos: number; ultimos7: Record<string, number> }
 }
 export const assinaturasDaEquipe = () => chamar<PainelAssinaturas>('GET', '/painel/assinaturas')
+export interface PainelCronogramas {
+  total: number; emDia: number; totalParados: number; ciclosFechados: number; avancaram: number
+  fases: Record<'resgate' | 'fortalecimento' | 'equilibrio', number>
+  parados: { nome: string; email: string; fase: 'resgate' | 'fortalecimento' | 'equilibrio'; desde: string; perdidas: number; ultimoFeito: string | null; ciclo: number }[]
+}
+export const cronogramasDaEquipe = () => chamar<PainelCronogramas>('GET', '/painel/cronogramas')
 export interface ClienteDoPainel {
   conta: boolean; nome?: string; criadoEm?: string; ultimoUso?: string | null; aparelhosComAvisos?: number
   acesso?: import('../types').Acesso; assinatura?: import('../types').Assinatura

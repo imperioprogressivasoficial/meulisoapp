@@ -1,0 +1,29 @@
+.fase { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4, 16px); padding-bottom: 120px; }
+.fase--resgate { --fase-cor: var(--etapa-r); } .fase--fortalecimento { --fase-cor: var(--etapa-n); } .fase--equilibrio { --fase-cor: var(--etapa-h); }
+.fase-hero { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 24px 16px; border-radius: 24px; background: var(--ml-nude); }
+.fase-hero h1 { font-family: var(--fonte-marca); font-size: 34px; letter-spacing: -.02em; margin: 0; color: var(--texto); }
+.fase-hero p { margin: 0; color: var(--texto-suave); max-width: 32ch; line-height: 1.45; }
+.fase-hero__sobre { font-size: 13px; font-weight: 600; color: var(--texto-suave); }
+.fase-hero__datas { font-size: 13px; color: var(--texto-suave); }
+.fase-trilha { display: flex; align-items: center; gap: 0; margin-bottom: 6px; }
+.fase-trilha__passo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--superficie); color: var(--texto-suave); border: 2px solid var(--borda); position: relative; }
+.fase-trilha__passo + .fase-trilha__passo { margin-left: 28px; }
+.fase-trilha__passo + .fase-trilha__passo::before { content: ''; position: absolute; right: 100%; top: 50%; width: 30px; height: 2px; background: var(--borda); }
+.fase-trilha__passo.feito { background: var(--fase-cor); border-color: var(--fase-cor); color: var(--ml-sobre-dourado); }
+.fase-trilha__passo.feito + .fase-trilha__passo.feito::before { background: var(--fase-cor); }
+.fase-trilha__passo.atual { box-shadow: 0 0 0 4px var(--ml-nude), 0 0 0 6px var(--fase-cor); }
+.fase-lista, .fase-criterios { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fase-lista li, .fase-criterios li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.fase-lista svg { color: var(--ml-dourado); flex: none; margin-top: 1px; }
+.fase-criterios svg { flex: none; margin-top: 2px; color: var(--texto-suave); }
+.fase-criterios li.ok svg { color: var(--ml-sucesso-forte); }
+:root[data-tema='escuro'] .fase-criterios li.ok svg { color: #8DBF9B; }
+.fase-criterios span { display: grid; gap: 2px; }
+.fase-criterios small { color: var(--texto-suave); font-size: 13px; }
+.fase-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.fase-cards { display: grid; gap: 10px; }
+@media (min-width: 720px) { .fase-cards { grid-template-columns: repeat(3, 1fr); } }
+.fase-card { display: grid; gap: 4px; border-left: 4px solid var(--fase-cor); align-content: start; }
+.fase-card.atual { box-shadow: 0 0 0 2px var(--fase-cor); }
+.fase-card__n { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
+.fase-card strong { font-size: 18px; }

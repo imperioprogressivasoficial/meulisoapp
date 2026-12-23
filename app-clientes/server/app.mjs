@@ -16,7 +16,7 @@ import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mj
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
 import { conteudoDoAviso, enviarParaAparelhos, guardarPreferencias, lerPreferencias, rodarAvisos, validarPreferencias } from './avisos.mjs'
-import { ESQUEMA_CONTA, acessoDaConta, avisarConta, prepararCobranca, rodarRotinaConta } from './conta.mjs'
+import { ESQUEMA_CONTA, acessoDaConta, avisarConta, paradaDaConta, prepararCobranca, rodarRotinaConta } from './conta.mjs'
 import { ESQUEMA_KIWIFY, acessoDe, aplicarEvento, assinaturaValida, lerEvento } from './kiwify.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
@@ -700,6 +700,32 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       const r = q('UPDATE assistente SET util = ? WHERE id = ? AND usuario_id = ?').run(b.util ? 1 : 0, String(b.id ?? ''), u.id)
       if (!r.changes) throw new Erro(404, 'Resposta não encontrada.')
       return resposta(res, 200, { ok: true })
+    }
+    if (rota === '/painel/cronogramas' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      // Método Meu Liso: quantas estão em cada fase, quantas seguem e quem parou (para a equipe chamar de volta)
+      const dia = hoje()
+      const linhas = q(`SELECT u.id, u.nome, u.email, c.perfil, c.feitos, c.inicio FROM cronogramas c JOIN usuarios u ON u.id = c.usuario_id WHERE u.${SO_REAIS.replace(' AND ', ' AND u.')} AND c.perfil IS NOT NULL`).all()
+      const fases = { resgate: 0, fortalecimento: 0, equilibrio: 0 }
+      const FASE_DO_ESTADO = { danificado: 'resgate', ressecado: 'fortalecimento', saudavel: 'equilibrio' }
+      let emDia = 0, ciclosFechados = 0, avancaram = 0
+      const parados = []
+      for (const l of linhas) {
+        let p
+        try { p = JSON.parse(l.perfil) } catch { continue }
+        const fase = FASE_DO_ESTADO[p?.estado]
+        if (!fase) continue
+        fases[fase]++
+        const ciclos = Array.isArray(p.ciclos) ? p.ciclos : []
+        ciclosFechados += ciclos.length
+        const ordem = ['resgate', 'fortalecimento', 'equilibrio']
+        if (ciclos.length && ordem.indexOf(fase) > ordem.indexOf(ciclos[0]?.fase)) avancaram++
+        const parada = paradaDaConta(db, l.id, dia)
+        if (!parada) { emDia++; continue }
+        parados.push({ nome: l.nome, email: l.email, fase, desde: parada.desde, perdidas: parada.perdidas, ultimoFeito: parada.ultimoFeito, ciclo: ciclos.length + 1 })
+      }
+      parados.sort((a, b) => a.desde.localeCompare(b.desde))
+      return resposta(res, 200, { total: linhas.length, emDia, parados: parados.slice(0, 200), totalParados: parados.length, fases, ciclosFechados, avancaram })
     }
     if (rota === '/painel/assistente' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ultimoTesteMecha } from '../../data/testeMecha'
-import { Bell, Check, Clock, Pencil, RotateCcw } from 'lucide-react'
+import { Bell, CalendarDays, Check, ChevronRight, Clock, Pencil, RotateCcw, Sprout } from 'lucide-react'
+import { FASES } from '../../data/metodo'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
 import { festejar } from '../../ds/confete'
@@ -12,7 +13,7 @@ import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratac
 import { atualizarOnboarding } from '../../data/acoes'
 import { cronogramaDasRespostas, quimicaRecente } from '../../data/perfilCabelo'
 import {
-  ETAPA, ROTULO_ESTADO, alternarFeito, montarPlano, recomecar, salvarPerfil, segundaDe, sequenciaDoPlano, useCronograma,
+  ETAPA, ROTULO_ESTADO, alternarFeito, fecharCiclo, montarPlano, recomecar, situacaoDoCiclo, salvarPerfil, segundaDe, sequenciaDoPlano, useCronograma,
   type Etapa, type EstadoFio, type Lavagens, type PerfilCronograma, type Sessao,
 } from '../../data/cronograma'
 import { DICA_DO_TIPO } from '../../data/sequencia'
@@ -139,10 +140,30 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
   const usados = [...new Set(plano.map((s) => s.etapa))]
   const { ajustes } = sequenciaDoPlano(perfil, cliente)
   const [refazer, setRefazer] = useState(false)
+  const sit = situacaoDoCiclo(cliente, perfil, feitos, hoje)
+  const fase = FASES[sit.fase]
 
   return (
     <>
+      {sit.parada && !terminou && (
+        <Cartao className="cuid-parou">
+          <strong>Seu cronograma ficou parado</strong>
+          <span className="suave">{sit.parada.perdidas} etapas seguidas sem marcar desde {formatarData(sit.parada.desde, { day: 'numeric', month: 'long' })}. Tudo bem: o app reorganiza o ciclo a partir de hoje e você continua na fase {fase.nome}.</span>
+          <div className="cuid-parou__botoes">
+            <Botao bloco={false} tamanho="sm" icone={RotateCcw} onClick={() => { const r = fecharCiclo(cliente, 'reorganizado'); if (r) toast(r.texto) }}>Reorganizar a partir de hoje</Botao>
+            <Botao variante="texto" bloco={false} tamanho="sm" onClick={() => navegar('/calendario')}>Ver no calendário</Botao>
+          </div>
+          <small className="fraco">Se você fez e só esqueceu de marcar, toque nas bolinhas abaixo.</small>
+        </Cartao>
+      )}
+
       <HojeCartao cliente={cliente} sessao={deHoje} proxima={proxima} terminou={terminou} />
+
+      <button className={`cuid-fase fase--${sit.fase}`} onClick={() => navegar('/fase')}>
+        <Sprout size={22} aria-hidden />
+        <span><small>Ciclo {sit.numero} de 13 · fase {fase.numero} de 3</small><strong>{fase.nome}</strong><small>{fase.objetivo}</small></span>
+        <ChevronRight size={18} aria-hidden />
+      </button>
 
       <Cartao>
         <div className="linha">
@@ -161,6 +182,7 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
         <div className="cuid-legenda">
           {(['H', 'N', 'R'] as Etapa[]).map((e) => <span key={e}><i className={`cuid-cor cuid-cor--${e}`} />{ETAPA[e].nome}</span>)}
         </div>
+        <Botao variante="contorno" icone={CalendarDays} onClick={() => navegar('/calendario')}>Calendário do mês e do ano</Botao>
       </Cartao>
 
       {ajustes.length > 0 && (
@@ -235,8 +257,8 @@ function HojeCartao({ cliente, sessao, proxima, terminou }: { cliente: Cliente; 
       <Cartao className="cuid-hoje cuid-hoje--lavanda">
         <IlCronograma size={76} />
         <TituloDestaque linha="Você completou" destaque="4 semanas" tom="lavanda" />
-        <p className="suave centro">Hora de começar um novo ciclo. Se o cabelo mudou, refaça as perguntas.</p>
-        <Botao onClick={() => recomecar(cliente.id)}>Novo cronograma</Botao>
+        <p className="suave centro">O próximo ciclo do seu ano do fio já está pronto. A fase muda conforme o que você fez e como o fio respondeu.</p>
+        <Botao onClick={() => { const r = fecharCiclo(cliente, 'completo'); if (r) { toast(r.texto); festejar() } }}>Começar o próximo ciclo</Botao>
       </Cartao>
     )
   if (sessao) {

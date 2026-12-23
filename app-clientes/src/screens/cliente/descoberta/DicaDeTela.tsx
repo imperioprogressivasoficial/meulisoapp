@@ -12,6 +12,8 @@ const DICAS: Record<string, { foto: ChaveFoto; titulo: string; itens: string[] }
   diario: { foto: 'espelho', titulo: 'Este é o seu diário', itens: ['Dê uma nota de 1 a 5 para frizz, brilho e maciez.', 'Leva um minuto, uma vez por dia.', 'Com alguns dias, o gráfico mostra o que está melhorando.'] },
   evolucao: { foto: 'costas', titulo: 'Aqui fica a sua evolução', itens: ['Uma foto por semana, com a mesma luz e no mesmo lugar.', 'As fotos ficam só na sua conta.', 'Escolha duas e compare o antes e o depois.'] },
   jornada: { foto: 'fios', titulo: 'A Jornada do fio', itens: ['Capítulos curtos, da raiz às pontas, com animações.', 'Cada informação mostra a fonte científica.', 'Comece pelo capítulo sugerido para o seu cabelo.'] },
+  calendario: { foto: 'produtos', titulo: 'O calendário do seu cabelo', itens: ['Cada dia de lavagem mostra a etapa: hidratação, nutrição ou reconstrução.', 'Verde é feito. Contorno cinza é uma etapa que passou sem marcar.', 'Em "Ano do fio" você vê os 13 ciclos do seu ano.'] },
+  fase: { foto: 'fios', titulo: 'A fase do seu fio', itens: ['O Método Meu Liso tem 3 fases: Resgate, Fortalecimento e Equilíbrio.', 'Cada fase muda o que entra no seu cronograma.', 'No fim de cada ciclo de 4 semanas, o app decide a fase do próximo.'] },
   perfil: { foto: 'retrato', titulo: 'Este é o seu perfil', itens: ['Atualize as respostas quando o cabelo mudar.', 'Escolha quais lembretes quer receber.', 'Baixe ou exclua os seus dados quando quiser.'] },
 }
 

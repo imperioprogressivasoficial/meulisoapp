@@ -434,3 +434,14 @@
 /* aviso do fim da semana grátis, no topo do Início */
 .faixa-gratis { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0; padding: 9px var(--e-4); border: 0; background: var(--ml-nude); color: var(--texto); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
 .faixa-gratis span { color: var(--ml-marrom); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Método Meu Liso: fase do fio e cronograma parado */
+.fase--resgate { --fase-cor: var(--etapa-r); } .fase--fortalecimento { --fase-cor: var(--etapa-n); } .fase--equilibrio { --fase-cor: var(--etapa-h); }
+.cuid-fase { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--texto); cursor: pointer; padding: 14px 16px; border-radius: var(--raio-cartao, 20px); background: var(--superficie); border: 1px solid var(--borda); border-left: 5px solid var(--fase-cor); transition: transform var(--dur-rapida) var(--curva); }
+.cuid-fase:active { transform: scale(.98); }
+.cuid-fase > svg:first-child { color: var(--fase-cor); flex: none; }
+.cuid-fase > span { display: grid; gap: 2px; flex: 1; }
+.cuid-fase strong { font-size: 18px; }
+.cuid-fase small { color: var(--texto-suave); font-size: 13px; }
+.cuid-parou { display: grid; gap: 8px; border: 1.5px solid var(--ml-dourado); background: var(--ml-dourado-veu, var(--ml-nude)); }
+.cuid-parou__botoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

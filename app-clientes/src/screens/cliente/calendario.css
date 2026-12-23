@@ -1,0 +1,44 @@
+.cal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4, 16px); padding-bottom: 120px; }
+.cal > * { min-width: 0; }
+.cal-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ml-nude); }
+.cal-abas button { border: 0; background: none; font: inherit; font-weight: 600; padding: 9px; border-radius: 11px; color: var(--texto-suave); cursor: pointer; }
+.cal-abas button[aria-selected='true'] { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.cal-mes { display: grid; gap: 12px; }
+.cal-mes__topo { display: flex; align-items: center; justify-content: space-between; }
+.cal-mes__topo strong { font-size: 17px; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 2px; }
+.cal-grade__sem { text-align: center; font-size: 12px; font-weight: 600; color: var(--texto-suave); padding-bottom: 4px; }
+.cal-dia { position: relative; aspect-ratio: 1; max-width: 48px; width: 100%; justify-self: center; border: 0; border-radius: 50%; background: none; color: var(--texto); font: inherit; font-size: 15px; display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
+.cal-dia:active { transform: scale(.92); }
+.cal-dia--fora { opacity: .35; }
+.cal-dia.tem--H { background: var(--etapa-h-fundo); color: var(--etapa-h-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-h); }
+.cal-dia.tem--N { background: var(--etapa-n-fundo); color: var(--etapa-n-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-n); }
+.cal-dia.tem--R { background: var(--etapa-r-fundo); color: var(--etapa-r-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-r); }
+.cal-dia.cal-dia--feita { background: var(--ml-sucesso-forte); color: var(--branco, #fff); box-shadow: none; }
+.cal-dia.cal-dia--perdida { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--texto-suave); background: none; color: var(--texto-suave); }
+.cal-dia.cal-dia--prevista { background: none; box-shadow: inset 0 0 0 1.5px var(--borda); color: var(--texto-suave); }
+.cal-dia.cal-dia--prevista.tem--H { box-shadow: inset 0 0 0 1.5px var(--etapa-h); } .cal-dia.cal-dia--prevista.tem--N { box-shadow: inset 0 0 0 1.5px var(--etapa-n); } .cal-dia.cal-dia--prevista.tem--R { box-shadow: inset 0 0 0 1.5px var(--etapa-r); }
+.cal-dia--hoje .cal-dia__n { font-weight: 800; }
+.cal-dia--hoje::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--ml-dourado); }
+.cal-dia--sel:not(.cal-dia--hoje)::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--texto); opacity: .6; }
+.cal-dia__diario { position: absolute; bottom: -3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--texto); }
+.cal-legenda { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--texto-suave); }
+.cal-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-ponto { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+.cal-ponto.tem--H { background: var(--etapa-h); } .cal-ponto.tem--N { background: var(--etapa-n); } .cal-ponto.tem--R { background: var(--etapa-r); }
+.cal-ponto--feita { background: var(--ml-sucesso-forte); }
+.cal-ponto--diario { width: 6px; height: 6px; background: var(--texto); }
+.cal-detalhe { display: grid; gap: 6px; }
+.cal-detalhe__titulo { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.cal-detalhe__ok { display: inline-flex; align-items: center; gap: 6px; color: var(--ml-sucesso-forte); font-weight: 600; }
+:root[data-tema='escuro'] .cal-detalhe__ok { color: #8DBF9B; }
+.cal-detalhe__botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.cal-ano { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cal-ciclo { display: grid; gap: 4px; padding: 12px; border-radius: 14px; background: var(--superficie); border: 1px solid var(--borda); border-left: 4px solid var(--fase-cor); }
+.fase--resgate { --fase-cor: var(--etapa-r); } .fase--fortalecimento { --fase-cor: var(--etapa-n); } .fase--equilibrio { --fase-cor: var(--etapa-h); }
+.cal-ciclo--atual { border-color: var(--ml-dourado); border-width: 2px 2px 2px 4px; }
+.cal-ciclo--previsto { opacity: .6; border-style: dashed; border-left-style: solid; }
+.cal-ciclo__n { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
+.cal-ciclo__datas, .cal-ciclo__info { font-size: 13px; color: var(--texto-suave); }
+.cal-ciclo__barra { height: 6px; border-radius: 999px; background: var(--ml-nude); overflow: hidden; }
+.cal-ciclo__barra span { display: block; height: 100%; background: var(--ml-sucesso-forte); border-radius: 999px; }

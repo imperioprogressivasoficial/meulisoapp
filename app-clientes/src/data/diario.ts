@@ -45,6 +45,9 @@ export const METRICAS: { id: Metrica; nome: string; ajuda: string; cor: string; 
   { id: 'maciez', nome: 'Maciez', ajuda: '1 = áspero · 5 = muito macio', cor: 'var(--graf-3)', melhorAlto: true },
 ]
 
+/** Registros do diário sem React (para as regras do método). */
+export const registrosDe = (clienteId: string) => ler(clienteId).registros
+
 export function useDiario(clienteId: string) {
   return useSyncExternalStore(assinar, () => ler(clienteId)).registros
 }

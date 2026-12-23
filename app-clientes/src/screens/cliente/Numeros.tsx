@@ -8,6 +8,7 @@ import { voltar } from '../../lib/rotas'
 import './numeros.css'
 import { PainelAssistente } from './PainelAssistente'
 import { PainelAssinaturas } from './PainelAssinaturas'
+import { PainelCronogramas } from './PainelCronogramas'
 import { GraficoDias, GraficoPartes } from './Grafico'
 import { ESTADOS, INCOMODOS, QUIMICAS_ATUAIS, TIPOS } from '../../data/perfilCabelo'
 
@@ -66,6 +67,8 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
             </div>
 
             <PainelAssinaturas />
+
+            <PainelCronogramas />
 
             <h2 className="num-secao">Perfil das clientes</h2>
             <div className="num-graficos">
