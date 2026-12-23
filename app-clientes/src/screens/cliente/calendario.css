@@ -11,7 +11,7 @@
 .cal-dia.tem--H { background: var(--etapa-h-fundo); color: var(--etapa-h-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-h); }
 .cal-dia.tem--N { background: var(--etapa-n-fundo); color: var(--etapa-n-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-n); }
 .cal-dia.tem--R { background: var(--etapa-r-fundo); color: var(--etapa-r-tinta); box-shadow: inset 0 0 0 1.5px var(--etapa-r); }
-.cal-dia.cal-dia--feita { background: var(--ml-dourado); color: var(--ml-sobre-dourado); box-shadow: none; }
+.cal-dia.cal-dia--feita { background: var(--ml-sucesso-forte); color: var(--branco, #fff); box-shadow: none; }
 .cal-dia.cal-dia--perdida { opacity: .45; box-shadow: inset 0 0 0 1.5px var(--texto-suave); background: none; color: var(--texto-suave); }
 .cal-dia.cal-dia--prevista { background: none; box-shadow: inset 0 0 0 1.5px var(--borda); color: var(--texto-suave); }
 .cal-dia.cal-dia--prevista.tem--H { box-shadow: inset 0 0 0 1.5px var(--etapa-h); } .cal-dia.cal-dia--prevista.tem--N { box-shadow: inset 0 0 0 1.5px var(--etapa-n); } .cal-dia.cal-dia--prevista.tem--R { box-shadow: inset 0 0 0 1.5px var(--etapa-r); }
@@ -23,7 +23,7 @@
 .cal-legenda span { display: inline-flex; align-items: center; gap: 6px; }
 .cal-ponto { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 .cal-ponto.tem--H { background: var(--etapa-h); } .cal-ponto.tem--N { background: var(--etapa-n); } .cal-ponto.tem--R { background: var(--etapa-r); }
-.cal-ponto--feita { background: var(--ml-dourado); box-shadow: inset 0 0 0 2px var(--ml-dourado-profundo); }
+.cal-ponto--feita { background: var(--ml-sucesso-forte); }
 .cal-ponto--diario { width: 6px; height: 6px; background: var(--texto); }
 :root[data-tema='escuro'] 
 .cal-sobre { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
