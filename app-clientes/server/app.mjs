@@ -194,7 +194,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   limpar(); copiar()
   /** Dados fictícios das contas de demonstração (a Linda, 45 dias de app). Apaga o que houver antes. */
   const semearDemo = (id, aviso = 'Esta é uma conta de demonstração: mexa à vontade, ela some sozinha amanhã.') => {
-    for (const t of ['diario', 'diagnosticos', 'notificacoes', 'cronogramas', 'assistente', 'avisos_enviados']) q(`DELETE FROM ${t} WHERE usuario_id = ?`).run(id)
+    // avisos_enviados fica: a vitrine é refeita a cada reinício do servidor e não pode repetir o aviso do dia
+    for (const t of ['diario', 'diagnosticos', 'notificacoes', 'cronogramas', 'assistente']) q(`DELETE FROM ${t} WHERE usuario_id = ?`).run(id)
     const dia = (n) => diaHa(-n)
     const quando = (n) => new Date(Date.now() + n * 86_400_000).toISOString()
     const onboarding = {
@@ -543,8 +544,11 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     const u = logada(req)
     const demo = ehDemo(u.email)
     if (!demo) marcarAtiva(u)
-    // demonstração: opinião e pesquisa não entram nos números das clientes; assistente e avisos no celular ficam de fora
-    if (demo && m === 'POST' && (rota === '/opiniao' || rota === '/pesquisa' || rota === '/push/inscricao')) return resposta(res, 201, { ok: true })
+    // demonstração: opinião e pesquisa não entram nos números das clientes; a assistente fica de fora.
+    // Avisos no celular: a conta demo@meuliso.app recebe (é onde a equipe testa); a demonstração rápida, não.
+    const demoRapida = demo && u.email !== EMAIL_VITRINE
+    if (demo && m === 'POST' && (rota === '/opiniao' || rota === '/pesquisa')) return resposta(res, 201, { ok: true })
+    if (demoRapida && rota === '/push/inscricao' && m === 'POST') throw new Erro(403, 'Na demonstração rápida os avisos no celular ficam desligados. Crie sua conta para receber.')
     if (demo && rota === '/assistente' && m === 'POST') throw new Erro(403, 'A assistente fica de fora da demonstração. Crie sua conta para conversar com ela.')
 
     if (rota === '/eu' && m === 'GET') return resposta(res, 200, { ...clienteDoApp(u), ...(ehAdmin(u) ? { admin: true } : {}) })
@@ -770,7 +774,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     }
     if (rota === '/avisos/teste' && m === 'POST') {
       limitePush.bate(`teste:${u.id}`)
-      const n = demo ? 0 : await enviarParaAparelhos(db, empurrar, u.id, conteudoDoAviso('teste'))
+      if (demoRapida) throw new Erro(403, 'Na demonstração rápida os avisos no celular ficam desligados. Crie sua conta para receber.')
+      const n = await enviarParaAparelhos(db, empurrar, u.id, conteudoDoAviso('teste'))
       return resposta(res, 200, { enviados: n })
     }
     if (rota === '/lembretes' && m === 'PUT') {

@@ -9,7 +9,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meuliso-vitrine-'))
 const dist = path.join(tmp, 'dist'), dataDir = path.join(tmp, 'dados')
 fs.mkdirSync(dist, { recursive: true })
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>Meu Liso</title>')
-const servidor = criarServidor({ dataDir, dist, env: {} })
+const enviados = []
+const servidor = criarServidor({ dataDir, dist, env: {}, enviarPush: async (insc, conteudo) => { enviados.push({ insc, conteudo }); return 'ok' } })
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r))
 const BASE = `http://127.0.0.1:${servidor.address().port}`
 function aparelho() {
@@ -40,6 +41,18 @@ try {
   ok('não troca a senha nem exclui a conta')
   assert.equal((await bruno('POST', '/api/assistente', { pergunta: 'oi' })).status >= 400, true)
   ok('a assistente fica de fora, como nas outras demonstrações')
+  const inscricao = { endpoint: 'https://fcm.googleapis.com/fcm/send/aparelho-do-bruno', keys: { p256dh: 'B' + 'a'.repeat(86), auth: 'c'.repeat(22) } }
+  assert.equal((await bruno('POST', '/api/push/inscricao', { inscricao })).status, 200)
+  const t = await bruno('POST', '/api/avisos/teste')
+  assert.equal(t.status, 200); assert.equal(t.corpo.enviados, 1)
+  assert.equal(enviados.at(-1).insc.endpoint, inscricao.endpoint); assert.equal(enviados.at(-1).conteudo.tag, 'teste')
+  ok('a conta demo recebe avisos no celular (aviso de teste chega ao aparelho)')
+  const rapida = aparelho()
+  assert.equal((await rapida('POST', '/api/demo')).status < 300, true)
+  const r1 = await rapida('POST', '/api/push/inscricao', { inscricao: { ...inscricao, endpoint: inscricao.endpoint + '-2' } })
+  assert.equal(r1.status, 403); assert.match(r1.corpo.erro, /Crie sua conta/)
+  assert.equal((await rapida('POST', '/api/avisos/teste')).status, 403)
+  ok('a demonstração rápida explica que os avisos são só com conta, em vez de fingir que ativou')
   console.log(`\nVitrine: ${n} grupos passaram.`)
 } finally {
   servidor.close()
