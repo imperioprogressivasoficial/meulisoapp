@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BellRing, Copy, Database, Download, FileText, KeyRound, Mail, MessageCircleQuestion, ShieldCheck, Trash2 } from 'lucide-react'
+import { BadgeCheck, BellRing, Copy, Database, Download, FileText, KeyRound, Mail, MessageCircleQuestion, ShieldCheck, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Campo, Cartao, Folha, ItemLista, TituloSecao } from '../../ds/componentes'
 import { Alerta, Segmento, toast } from '../../ds/extras'
@@ -83,6 +83,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
             <Cartao>
               <ItemLista icone={Mail} titulo="E-mail de acesso" subtitulo={cliente.email ?? ''} />
               <ItemLista icone={KeyRound} titulo="Alterar senha" onClick={() => setTrocarSenha(true)} seta />
+              {cliente.assinatura && <ItemLista icone={BadgeCheck} titulo="Assinatura" subtitulo={textoAssinatura(cliente.assinatura)} />}
             </Cartao>
           </>
         )}
@@ -164,4 +165,14 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
       </Folha>
     </>
   )
+}
+
+/** Uma linha sobre a compra feita na página de vendas (Kiwify). Sem preço nem link de compra: vale também nas lojas de apps. */
+function textoAssinatura(a: NonNullable<Cliente['assinatura']>) {
+  const ate = a.validaAte ? ` até ${formatarData(a.validaAte)}` : ''
+  if (a.situacao === 'sem-assinatura') return 'Nenhuma assinatura neste e-mail'
+  if (a.situacao === 'encerrada' || !a.ativo) return 'Encerrada'
+  if (a.situacao === 'cancelada') return `Cancelada: acesso garantido${ate}`
+  if (a.situacao === 'atrasada') return `Pagamento pendente: acesso${ate}`
+  return `Ativa${a.plano ? ` · ${a.plano}` : ''}`
 }

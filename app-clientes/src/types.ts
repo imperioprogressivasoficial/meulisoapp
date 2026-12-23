@@ -60,6 +60,17 @@ export interface Cliente {
   onboarding?: RespostasOnboarding
   /** Questionários do teste fechado já respondidos (semana 1 e 3; só no modo conectado). */
   pesquisas?: number[]
+  /** Acesso pago pela Kiwify (definido no servidor pelos avisos de venda). */
+  assinatura?: Assinatura
+}
+
+/** Situação da compra na Kiwify, ligada ao e-mail da conta. */
+export interface Assinatura {
+  ativo: boolean
+  situacao: 'sem-assinatura' | 'ativa' | 'atrasada' | 'cancelada' | 'encerrada'
+  plano?: string
+  /** AAAA-MM-DD; sem data = compra sem prazo de fim. */
+  validaAte?: string
 }
 
 /* ---------- perfil de cabelo (respostas do primeiro acesso) ---------- */

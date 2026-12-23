@@ -43,6 +43,10 @@ services:
       # Entrar com Google e com Apple: IDs públicos dos clientes OAuth (sem eles, esse login fica desligado).
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      # Pagamento pela Kiwify: token do webhook (Kiwify > Apps > Webhooks) e ids dos produtos do Meu Liso,
+      # separados por vírgula. Sem token, nenhum aviso de venda é aceito.
+      KIWIFY_TOKEN: ${KIWIFY_TOKEN:-}
+      KIWIFY_PRODUTOS: ${KIWIFY_PRODUTOS:-}
     volumes:
       - meuliso_dados:/data
     labels:

@@ -16,6 +16,7 @@ import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mj
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
 import { conteudoDoAviso, enviarParaAparelhos, guardarPreferencias, lerPreferencias, rodarAvisos, validarPreferencias } from './avisos.mjs'
+import { ESQUEMA_KIWIFY, acessoDe, aplicarEvento, assinaturaValida, lerEvento } from './kiwify.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
 const scrypt = promisify(crypto.scrypt)
@@ -143,6 +144,8 @@ const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'str
 
 export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush, buscarChavesProvedor, consultarGoogle }) {
   const db = abrirBanco(dataDir)
+  db.exec(ESQUEMA_KIWIFY)
+  const produtosKiwify = String(env.KIWIFY_PRODUTOS || '').split(',').map((x) => x.trim()).filter(Boolean)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
   const urlApp = (env.APP_URL || '').replace(/\/+$/, '')
@@ -158,6 +161,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const limiteLogin = new Limite(10, 15 * 60_000)
   const limiteCadastro = new Limite(10, 60 * 60_000)
   const limitePush = new Limite(30, 60 * 60_000) // aparelhos ativando avisos
+  const limiteKiwify = new Limite(600, 60 * 60_000) // avisos de venda por IP
   const q = (sql) => db.prepare(sql)
   /* ---------- entrar com Google / Apple (só com GOOGLE_CLIENT_ID / APPLE_CLIENT_ID na VPS) ---------- */
   const idsProvedor = configProvedores(env)
@@ -330,6 +334,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         return { ...r, id: d.id, data: r.data ?? d.criado_em.slice(0, 10), respostas: d.respostas ? JSON.parse(d.respostas) : undefined, fotoId: d.foto_id ? `nuvem:${d.foto_id}` : undefined }
       }),
       notificacoes: notifs.map((n) => ({ id: n.id, data: n.criado_em, titulo: n.titulo, texto: n.texto, lida: !!n.lida, rota: n.rota ?? undefined, chave: n.chave ?? undefined })),
+      assinatura: acessoDe(db, u.email),
     }
   }
 
@@ -524,6 +529,23 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       if (!r) throw new Erro(400, 'Este link expirou ou já foi usado. Peça de novo na página de exclusão.')
       apagarConta(r.usuario_id)
       fecharCookie(res, req)
+      return resposta(res, 200, { ok: true })
+    }
+
+    /* ---------- Kiwify: compra, renovação, cancelamento, reembolso (sem login; vale a assinatura HMAC) ---------- */
+    if (rota === '/kiwify/webhook' && m === 'POST') {
+      limiteKiwify.bate(ip(req))
+      const partes = []
+      let total = 0
+      for await (const p of req) { total += p.length; if (total > 256_000) throw new Erro(413, 'Grande demais.'); partes.push(p) }
+      const corpo = Buffer.concat(partes)
+      const assinatura = new URL(req.url, 'http://x').searchParams.get('signature')
+      if (!assinaturaValida(corpo, assinatura, env.KIWIFY_TOKEN)) throw new Erro(401, 'Assinatura inválida.')
+      let b
+      try { b = JSON.parse(corpo.toString('utf8')) } catch { throw ruim('Pedido inválido.') }
+      const ev = lerEvento(b)
+      const mudou = aplicarEvento(db, ev, { produtos: produtosKiwify, quando: agora() })
+      if (mudou) contar(`kiwify_${ev.situacao}`)
       return resposta(res, 200, { ok: true })
     }
 

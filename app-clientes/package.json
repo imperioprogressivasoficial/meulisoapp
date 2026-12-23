@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node server/index.mjs",
-    "test:server": "node server/teste.mjs && node server/teste-senha.mjs && node server/teste-provedores.mjs && node server/teste-demo.mjs && node server/teste-uso.mjs && node server/teste-assistente.mjs && node server/teste-lembretes.mjs && node server/teste-avisos.mjs && node server/teste-exclusao.mjs && node server/teste-vitrine.mjs && node server/teste-android.mjs",
+    "test:server": "node server/teste.mjs && node server/teste-senha.mjs && node server/teste-provedores.mjs && node server/teste-demo.mjs && node server/teste-uso.mjs && node server/teste-assistente.mjs && node server/teste-lembretes.mjs && node server/teste-avisos.mjs && node server/teste-exclusao.mjs && node server/teste-vitrine.mjs && node server/teste-kiwify.mjs && node server/teste-android.mjs",
     "test:conhecimento": "node scripts/testar-conhecimento.ts && node scripts/testar-mecha.ts && node scripts/testar-cronograma.ts && node scripts/gerar-base-assistente.ts --conferir",
     "base:assistente": "node scripts/gerar-base-assistente.ts"
   },
