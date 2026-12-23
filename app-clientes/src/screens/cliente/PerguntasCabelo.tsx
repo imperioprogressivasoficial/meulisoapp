@@ -13,6 +13,7 @@ import {
   CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, progressivaRecente, temQuimica,
 } from '../../data/perfilCabelo'
 import { pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
+import { ehIOS, rodandoComoApp } from '../../lib/instalar'
 import { focoFoto, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { QuimicaAtual, RespostasOnboarding } from '../../types'
 import './entrada.css'
@@ -99,6 +100,13 @@ function OpcaoFoto({ chave, rotulo, selecionada, ordem, radio, onClick }: { chav
   )
 }
 
+const TEXTO_LEMBRETE = {
+  celular: { titulo: 'Lembretes ativados', texto: 'Vamos avisar no seu celular no dia de cada cuidado.' },
+  ios: { titulo: 'Falta um passo no iPhone', texto: 'O iPhone só mostra os avisos do Meu Liso quando ele está na Tela de Início. Leva 10 segundos:' },
+  bloqueado: { titulo: 'Os avisos ficaram bloqueados', texto: 'Para receber no celular, abra os Ajustes, procure o navegador (ou o Meu Liso) e ative as notificações. Enquanto isso, os lembretes aparecem dentro do app.' },
+  app: { titulo: 'Combinado!', texto: 'Os lembretes aparecem dentro do app. Se quiser no celular, é só ativar depois no Perfil.' },
+} as const
+
 const alternar = <T,>(lista: T[] | undefined, v: T) => ((lista ?? []).includes(v) ? (lista ?? []).filter((x) => x !== v) : [...(lista ?? []), v])
 
 export interface PropsPergunta {
@@ -123,7 +131,7 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
   // acabou de sair do salão: o fio de hoje está lindo, então perguntamos o natural e o de antes
   const posSalao = primeiroAcesso && progressivaRecente(r)
   const [pedindo, setPedindo] = useState(false)
-  const [lembreteOk, setLembreteOk] = useState<'celular' | 'app' | null>(null)
+  const [lembreteOk, setLembreteOk] = useState<'celular' | 'app' | 'ios' | 'bloqueado' | null>(null)
 
   switch (id) {
     case 'nome':
@@ -271,8 +279,15 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
           {lembreteOk ? (
             <motion.div className="ob-lembrete__ok" role="status" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
               <span className="ob-lembrete__ok-icone" aria-hidden><Check size={26} strokeWidth={2.6} /></span>
-              <strong>{lembreteOk === 'celular' ? 'Lembretes ativados' : 'Combinado!'}</strong>
-              <p>{lembreteOk === 'celular' ? 'Vamos avisar no seu celular no dia de cada cuidado.' : 'Os lembretes aparecem dentro do app. Se quiser no celular, é só ativar depois em Configurações.'}</p>
+              <strong>{TEXTO_LEMBRETE[lembreteOk].titulo}</strong>
+              <p>{TEXTO_LEMBRETE[lembreteOk].texto}</p>
+              {lembreteOk === 'ios' && (
+                <ol className="ob-lembrete__passos">
+                  <li>Toque em <strong>Compartilhar</strong>, o quadrado com a seta, na barra do Safari.</li>
+                  <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+                  <li>Abra o Meu Liso pelo ícone e, em <strong>Perfil › Configurações e privacidade › Avisos</strong>, toque em <strong>Permitir</strong>.</li>
+                </ol>
+              )}
             </motion.div>
           ) : (
           <ul className="ob-lembrete__lista">
@@ -285,10 +300,12 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
             <Botao icone={Bell} disabled={pedindo} onClick={async () => {
               setPedindo(true)
               // o navegador mostra a pergunta dele; se demorar ou não houver suporte, segue com os lembretes do app
+              // no iPhone, o Safari só deixa um site avisar depois de ele ir para a Tela de Início
+              if (ehIOS() && !rodandoComoApp()) { setPedindo(false); mudar({ lembretes: true }); setLembreteOk('ios'); return }
               const ok = suportaNotificacoes() ? await Promise.race([pedirPermissao().catch(() => false), new Promise<boolean>((res) => setTimeout(() => res(false), 4000))]) : false
               setPedindo(false)
               mudar({ lembretes: true })
-              setLembreteOk(ok ? 'celular' : 'app')
+              setLembreteOk(ok ? 'celular' : suportaNotificacoes() && Notification.permission === 'denied' ? 'bloqueado' : 'app')
             }}>Ativar lembretes</Botao>
             <Botao variante="texto" onClick={() => { mudar({ lembretes: false }); avancar() }}>Agora não</Botao>
           </div>}

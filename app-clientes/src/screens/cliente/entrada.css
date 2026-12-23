@@ -99,9 +99,12 @@
 .ob-rodape { margin-top: auto; padding-top: var(--e-3); }
 
 /* ---------- seu plano ---------- */
-.ob-plano__topo { display: flex; flex-direction: column; gap: var(--e-3); text-align: center; padding-top: var(--e-2); }
-.ob-plano { display: flex; flex-direction: column; gap: var(--e-3); }
-.ob-cartao { display: flex; align-items: center; gap: var(--e-4); padding: var(--e-4); border-radius: var(--r-lg); }
+.ob-plano__topo { display: flex; flex-direction: column; gap: var(--e-2); text-align: center; padding-top: 0; }
+.ob-plano { display: flex; flex-direction: column; gap: var(--e-2); }
+/* compacto: os 4 cartões e o botão cabem na tela sem rolar */
+.ob-cartao { display: flex; align-items: center; gap: var(--e-3); padding: 12px var(--e-4); border-radius: 20px; }
+.ob-plano .ob-cartao strong { font-size: var(--t-md); font-weight: 600; }
+.ob-plano .ob-cartao p { font-size: 12.5px; line-height: 1.4; }
 .ob-cartao > img, .ob-cartao > svg { flex-shrink: 0; }
 .ob-cartao strong { display: block; font-family: var(--fonte-marca); font-weight: 500; font-size: var(--t-lg); letter-spacing: -.01em; color: var(--texto); }
 .ob-cartao p { margin: 2px 0 0; font-size: var(--t-sm); line-height: 1.45; color: var(--texto-suave); }
@@ -270,3 +273,5 @@
   background: var(--ml-dourado); color: #2E261E; font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
 }
 @media (prefers-reduced-motion: reduce) { .ob-foto img { transition: none; transform: none; } }
+.ob-lembrete__passos { margin: var(--e-2) 0 0; padding-left: 1.2em; text-align: left; display: grid; gap: 6px; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.45; }
+.ob-lembrete__passos strong { color: var(--texto); }

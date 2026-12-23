@@ -12,7 +12,6 @@ import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { FASES, FOTO_FASE, ORDEM_FASES, faseDoEstado } from '../../data/metodo'
 import { CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, progressivaRecente } from '../../data/perfilCabelo'
-import { UNIDADES } from '../../data/imperio'
 import type { EstadoFio, RespostasOnboarding } from '../../types'
 import './momentos.css'
 
@@ -70,21 +69,21 @@ function FioDesenhado({ atraso = 0 }: { atraso?: number }) {
         </linearGradient>
       </defs>
       <motion.path d={CAMINHO_FIO} fill="none" stroke="url(#mom-fio-ouro)" strokeWidth="3" strokeLinecap="round"
-        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: atraso, duration: 2.2, ease: CALMO }} />
+        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: atraso, duration: 3.2, ease: CALMO }} />
       <motion.path d={CAMINHO_FIO} fill="none" stroke="#FFF6E2" strokeWidth="2" strokeLinecap="round" pathLength={1} strokeDasharray="0.1 1.2"
         initial={{ strokeDashoffset: 0.1, opacity: 0 }} animate={{ strokeDashoffset: -1.1, opacity: [0, 1, 1, 0] }}
-        transition={{ delay: atraso + 2, duration: 1.2, ease: 'easeInOut' }} />
+        transition={{ delay: atraso + 3.1, duration: 1.5, ease: 'easeInOut' }} />
     </svg>
   )
 }
 
 export function FioNome({ nome, aoTerminar }: { nome: string; aoTerminar: () => void }) {
-  useEffect(() => { const t = setTimeout(aoTerminar, 3400); return () => clearTimeout(t) }, [aoTerminar])
+  useEffect(() => { const t = setTimeout(aoTerminar, 5400); return () => clearTimeout(t) }, [aoTerminar])
   return (
     <button type="button" className="mom mom--centro mom--toque" onClick={aoTerminar} aria-label="Continuar">
       <FioDesenhado />
-      <motion.h1 className="mom-titulo mom-titulo--grande" {...entra(0.9)}>{nome}, cada fio conta uma história</motion.h1>
-      <motion.p className="mom-texto" {...entra(1.3)}>Agora queremos conhecer a do seu.</motion.p>
+      <motion.h1 className="mom-titulo mom-titulo--grande" {...entra(1.4)}>{nome}, cada fio conta uma história</motion.h1>
+      <motion.p className="mom-texto" {...entra(2.2)}>Agora queremos conhecer a do seu.</motion.p>
     </button>
   )
 }
@@ -129,7 +128,6 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
     ['calor', 'Calor', rot(CALOR, r.calor)],
     ['objetivos', 'Quer', (r.objetivos ?? []).map((o) => rot(OBJETIVOS, o)).filter(Boolean).slice(0, 2).join(', ')],
   ] as [CampoFicha, string, string | undefined][]).filter(([, , v]) => v) as [CampoFicha, string, string][]
-  const unidade = UNIDADES.find((u) => u.id === r.imperio?.unidade)?.nome
   const [agora] = useState(() => new Date())
   const quando = `${agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ')} · ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
   const nome = r.apelido?.trim() || 'Você'
@@ -153,7 +151,6 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
               </header>
               <dl className="recibo__dados">
                 <div><dt>Cliente</dt><dd>{nome}</dd></div>
-                {unidade && <div><dt>Unidade</dt><dd>Império {unidade}</dd></div>}
                 <div><dt>Data</dt><dd>{quando}</dd></div>
               </dl>
               <div className="recibo__corte" aria-hidden />
@@ -170,7 +167,6 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
                 ))}
               </ul>
               <div className="recibo__corte" aria-hidden />
-              <p className="recibo__total"><span>Próximo passo</span><strong>Seu plano de cuidado</strong></p>
               <CodigoBarras semente={nome} />
               <p className="recibo__rodape">Obrigada por cuidar do seu fio</p>
             </div>
@@ -178,7 +174,7 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
         </div>
       </div>
       <motion.div className="mom-rodape" initial={reduzido ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduzido ? 0 : 2.3, duration: 0.4 }}>
-        <Botao onClick={confirmar}>Está certo</Botao>
+        <Botao onClick={confirmar}>Fazer meu plano de cuidado</Botao>
       </motion.div>
     </div>
   )
@@ -359,10 +355,11 @@ export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?:
 
 /* ---------- 7. Criando a conta ---------- */
 export function CriandoConta({ nome, dias }: { nome?: string; dias?: number }) {
-  const passos = ['Guardando as suas respostas', 'Preparando o seu cronograma', dias ? `Liberando os seus ${dias} dias` : 'Liberando o seu período grátis']
+  const passos = ['Guardando as suas respostas', 'Montando o seu cronograma de 4 semanas', 'Preparando os seus lembretes', dias ? `Liberando os seus ${dias} dias` : 'Liberando o seu período grátis']
   const [feitos, setFeitos] = useState(0)
   useEffect(() => {
-    const ts = [1, 2, 3].map((n) => setTimeout(() => { setFeitos(n); tocar(n === 3 ? 'sucesso' : 'toque') }, 50 + n * 650))
+    // cada passo leva cerca de um segundo: dá tempo de ler (a conta é criada ao mesmo tempo)
+    const ts = [1, 2, 3, 4].map((n) => setTimeout(() => { setFeitos(n); tocar(n === 4 ? 'sucesso' : 'toque') }, 300 + n * 1250))
     return () => ts.forEach(clearTimeout)
   }, [])
   return (

@@ -71,17 +71,17 @@ const vem = (ordem: number) => ({
 
 /** "Antes de tudo, precisamos te explicar algo.": a tela se abre num círculo a partir do centro. */
 function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
-  useEffect(() => { tocar('pagina'); const t = setTimeout(aoTerminar, 2900); return () => clearTimeout(t) }, [aoTerminar])
+  useEffect(() => { tocar('pagina'); const t = setTimeout(aoTerminar, 5200); return () => clearTimeout(t) }, [aoTerminar])
   return (
     <motion.button type="button" className="ent-abre" onClick={aoTerminar} aria-label="Continuar"
       initial={{ clipPath: 'circle(0% at 50% 45%)' }} animate={{ clipPath: 'circle(150% at 50% 45%)' }} exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 1.1, ease: CALMO }}>
-      <motion.span className="ent-abre__simbolo" initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.35, duration: 0.8, ease: CALMO }}>
+      transition={{ duration: 1.6, ease: CALMO }}>
+      <motion.span className="ent-abre__simbolo" initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.6, duration: 1.1, ease: CALMO }}>
         <SimboloMeuLiso altura={44} />
       </motion.span>
-      <motion.span className="ent-abre__antes" {...vem(3)}>Antes de tudo,</motion.span>
-      <motion.strong className="ent-abre__titulo" {...vem(4)}>precisamos te explicar algo.</motion.strong>
-      <motion.span className="ent-abre__linha" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.1, duration: 1.6, ease: CALMO }} />
+      <motion.span className="ent-abre__antes" {...vem(9)}>Antes de tudo,</motion.span>
+      <motion.strong className="ent-abre__titulo" {...vem(12)}>precisamos te explicar algo.</motion.strong>
+      <motion.span className="ent-abre__linha" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 2.6, ease: CALMO }} />
     </motion.button>
   )
 }

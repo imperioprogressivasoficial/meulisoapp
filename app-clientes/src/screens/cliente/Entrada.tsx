@@ -9,7 +9,8 @@ import type { DadosProvedor } from '../../data/nuvem'
 import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../lib/provedores'
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
-import { Montando } from './Montando'
+import { MontandoCronograma } from './MontandoCronograma'
+import { faseDoEstado } from '../../data/metodo'
 import { Alinhar, CriandoConta, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
 import { EntendaFio } from './EntendaFio'
 import { VoceSabia, type IdSaiba } from './VoceSabia'
@@ -267,7 +268,8 @@ export function Entrada() {
   else if (etapa === 'fase' && r.estado)
     tela = <SuaFase estado={r.estado} avancar={() => { setDirecao(1); setHistorico((h) => [...h, 'plano']); window.scrollTo({ top: 0 }); setTimeout(() => festejar({ forte: false }), 450) }} />
   else if (etapa === 'montando')
-    tela = <Montando nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} aoTerminar={() => {
+    // a análise abre por cima da tela (a mesma roda do cronograma), com o cálculo da fase
+    tela = <MontandoCronograma fase={r.estado ? faseDoEstado(r.estado) : undefined} aoTerminar={() => {
       setDirecao(1)
       const depois: Etapa = r.estado ? 'fase' : 'plano'
       setHistorico((h) => (h[h.length - 1] === 'montando' ? [...h, depois] : h))
@@ -286,7 +288,7 @@ export function Entrada() {
             const I = ILUSTRA[c.ilustra]
             return (
               <motion.div key={c.id} className={`ob-cartao ob-cartao--${c.tom}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...TRANSICAO, delay: 0.08 * i + 0.1 }}>
-                <I size={56} />
+                <I size={40} />
                 <div>
                   <strong>{c.titulo}</strong>
                   <p>{c.texto}</p>
@@ -411,14 +413,13 @@ export function Entrada() {
       if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
       setEnviando(true)
       irPara('criando')
-      // a animação de "criando sua conta" roda antes: quando a conta existe, o app já abre o Início
-      await new Promise((ok) => setTimeout(ok, 2300))
-      const id = await cadastrar({
+      // a conta é criada enquanto a animação de "criando sua conta" roda (cerca de 5 s); depois o app abre o Início
+      const [id] = await Promise.all([cadastrar({
         marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
         telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
         ...(online ? { email: email.trim(), senha } : {}),
         ...origem,
-      })
+      }), new Promise((ok) => setTimeout(ok, 5800))])
       setEnviando(false)
       if (!id) { setDirecao(-1); setHistorico((h) => (h[h.length - 1] === 'criando' ? h.slice(0, -1) : h)); return } // o erro já apareceu num aviso
       esquecerConvite()

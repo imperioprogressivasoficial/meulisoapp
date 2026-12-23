@@ -3,7 +3,7 @@
  * o perfil do cabelo e a Jornada do fio. No celular vira uma coluna; no tablet e no
  * computador, um painel de análise com gráfico, retrato do fio e leituras.
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react'
 import type { Cliente } from '../../types'
@@ -24,40 +24,46 @@ function medias(registros: RegistroDiario[], de: number, ate: number, hoje: stri
 }
 
 /**
- * Retrato do fio desenhado a partir dos próprios registros (não é um exame):
- * mais brilho = reflexo mais forte; mais frizz = mais fios arrepiados; menos maciez = escamas mais abertas.
+ * Retrato do fio em 3D (renderizado no Blender, em public/video/fio-3d.*): o vídeo começa com as escamas
+ * abertas e o fio opaco e termina com elas fechadas e o fio brilhando. Ele toca até o ponto que
+ * corresponde aos registros da cliente (maciez e brilho pesam mais; frizz pesa ao contrário) e para ali.
+ * Não é um exame.
  */
+function pontoDoRetrato(frizz = 3, brilho = 3, maciez = 3) {
+  const p = ((maciez - 1) / 4) * 0.45 + ((brilho - 1) / 4) * 0.4 + ((5 - frizz) / 4) * 0.15
+  return Math.min(1, Math.max(0.04, p))
+}
+
 function RetratoFio({ frizz = 3, brilho = 3, maciez = 3 }: { frizz?: number; brilho?: number; maciez?: number }) {
   const reduzido = useReducedMotion()
-  const arrepios = Math.round((frizz - 1) * 3)
-  const abertura = (5 - maciez) * 6
+  const video = useRef<HTMLVideoElement>(null)
+  const ponto = pontoDoRetrato(frizz, brilho, maciez)
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    let quadro = 0
+    const alvo = () => Math.max(0.05, ponto * (v.duration || 3) - 0.02)
+    const vigiar = () => { if (v.currentTime >= alvo()) { v.pause(); v.currentTime = alvo() } else quadro = requestAnimationFrame(vigiar) }
+    const comecar = () => {
+      if (reduzido) { v.currentTime = alvo(); return }
+      v.currentTime = 0
+      v.play().then(() => { quadro = requestAnimationFrame(vigiar) }).catch(() => { v.currentTime = alvo() })
+    }
+    if (v.readyState >= 1) comecar(); else v.addEventListener('loadedmetadata', comecar, { once: true })
+    return () => { cancelAnimationFrame(quadro); v.removeEventListener('loadedmetadata', comecar) }
+  }, [ponto, reduzido])
   return (
-    <svg viewBox="0 0 360 150" className="pf-retrato" role="img" aria-label={`Retrato do fio pelos seus registros: frizz ${frizz.toFixed(1)}, brilho ${brilho.toFixed(1)}, maciez ${maciez.toFixed(1)} de 5.`}>
-      <defs>
-        <linearGradient id="pf-brilho" x1="0" x2="1">
-          <stop offset="0" stopColor="#FFF8E6" stopOpacity="0" />
-          <stop offset=".5" stopColor="#FFF8E6" stopOpacity={0.15 + (brilho / 5) * 0.75} />
-          <stop offset="1" stopColor="#FFF8E6" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: arrepios }, (_, i) => {
-        const x = 40 + ((i * 53) % 280), s = i % 2 ? -1 : 1
-        return (
-          <motion.path key={i} d={`M${x} 75 q${8 * s} ${-18 - (i % 3) * 8} ${18 * s} ${-30 - (i % 4) * 6}`} fill="none" stroke="#7A5C42" strokeWidth={1.6} strokeLinecap="round"
-            animate={reduzido ? undefined : { rotate: [0, s * 6, 0] }} transition={{ duration: 2.4 + (i % 3) * 0.4, repeat: Infinity, ease: 'easeInOut' }} style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }} />
-        )
-      })}
-      <rect x={20} y={70} width={320} height={30} rx={15} fill="#8F6E50" />
-      {Array.from({ length: 14 }, (_, i) => (
-        <g key={i} transform={`translate(${26 + i * 22} 72)`}>
-          <motion.path d="M0 0 Q12 -4 26 -1 L26 8 L0 8 Z" fill="#C9A77F" stroke="#7D5E43" strokeWidth={0.6}
-            style={{ transformBox: 'fill-box', transformOrigin: '0% 100%' }}
-            animate={{ rotate: -abertura * (0.6 + (i % 3) * 0.25) }} transition={{ duration: 1 }} />
-        </g>
-      ))}
-      <motion.rect x={20} y={76} width={120} height={8} rx={4} fill="url(#pf-brilho)"
-        animate={reduzido ? undefined : { x: [10, 230, 10] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} />
-    </svg>
+    <div className="pf-retrato" role="img" aria-label={`Retrato do fio pelos seus registros: frizz ${frizz.toFixed(1)}, brilho ${brilho.toFixed(1)}, maciez ${maciez.toFixed(1)} de 5.`}>
+      <video ref={video} muted playsInline preload="auto" poster="/video/fio-3d.webp" aria-hidden>
+        <source src="/video/fio-3d.mp4" type="video/mp4" />
+        <source src="/video/fio-3d.webm" type="video/webm" />
+      </video>
+      <div className="pf-retrato__escala" aria-hidden>
+        <span>Escamas abertas</span>
+        <i><motion.b initial={{ width: 0 }} animate={{ width: `${ponto * 100}%` }} transition={{ duration: reduzido ? 0 : 5 * ponto, ease: [0.4, 0.1, 0.3, 1] }} /></i>
+        <span>Fechadas e com brilho</span>
+      </div>
+    </div>
   )
 }
 
@@ -111,7 +117,7 @@ export function PainelFio({ cliente }: { cliente: Cliente }) {
           <div className="pf__retrato">
             <h3>Retrato do seu fio</h3>
             <RetratoFio frizz={sem.frizz} brilho={sem.brilho} maciez={sem.maciez} />
-            <p className="suave">Desenhado com os seus registros: brilho no reflexo, frizz nos fios arrepiados, maciez nas escamas. Não é um exame.</p>
+            <p className="suave">Em 3D, a partir dos seus registros: quanto mais maciez e brilho, mais fechadas ficam as escamas do fio. Não é um exame.</p>
           </div>
           <div className="pf__leitura">
             <h3>O que isso quer dizer</h3>

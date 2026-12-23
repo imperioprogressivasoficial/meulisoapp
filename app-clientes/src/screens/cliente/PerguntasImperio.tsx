@@ -31,7 +31,7 @@ function BotaoComecar({ onComecar }: { onComecar: () => void }) {
     if (carregando) return
     setCarregando(true)
     const base = import.meta.env.BASE_URL
-    await Promise.race([Promise.all([carregar(`${base}marca/simbolo.png`), espera(1100)]), espera(3000)])
+    await Promise.race([Promise.all([carregar(`${base}marca/simbolo.png`), espera(5000)]), espera(6500)])
     onComecar()
   }
   return (

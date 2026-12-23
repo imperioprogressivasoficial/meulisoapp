@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import type { Icone as IconeIlustrado } from './ilustras'
 export type QualquerIcone = LucideIcon | IconeIlustrado
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { tocar } from '../lib/sons'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
@@ -242,14 +242,41 @@ export function Folha({ aberta, onFechar, children }: { aberta: boolean; onFecha
 }
 
 /* ---------- Barra de abas ---------- */
+/**
+ * Toque num ícone troca de aba. Também dá para arrastar o dedo pela barra: o destaque acompanha o ícone
+ * que está debaixo do dedo e, ao soltar, abre essa aba (como a barra do iPhone).
+ */
 export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { itens: { id: T; rotulo: string; icone: QualquerIcone; /** só no menu lateral do computador */ soPc?: boolean }[]; ativa: T; onTrocar: (id: T) => void; topo?: ReactNode }) {
+  const [sob, setSob] = useState<T | null>(null)
+  const arrasto = useRef<{ x: number; moveu: boolean } | null>(null)
+  const ignorarClique = useRef(false)
+  const abaNoPonto = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-aba]')
+    return (el?.dataset.aba as T | undefined) ?? null
+  }
+  const destaque = sob ?? ativa
   return (
-    <nav className="ds-abas" aria-label="Menu principal">
+    <nav className="ds-abas" aria-label="Menu principal"
+      onPointerDown={(e) => { if (e.pointerType !== 'mouse') arrasto.current = { x: e.clientX, moveu: false } }}
+      onPointerMove={(e) => {
+        const a = arrasto.current
+        if (!a) return
+        if (!a.moveu && Math.abs(e.clientX - a.x) < 10) return
+        a.moveu = true
+        const id = abaNoPonto(e.clientX, e.clientY)
+        if (id && id !== sob) { setSob(id); void import('../lib/sons').then((m) => m.tocar('toque')) }
+      }}
+      onPointerUp={() => {
+        const a = arrasto.current; arrasto.current = null
+        if (a?.moveu) { ignorarClique.current = true; setTimeout(() => { ignorarClique.current = false }, 60); if (sob && sob !== ativa) onTrocar(sob) }
+        setSob(null)
+      }}
+      onPointerCancel={() => { arrasto.current = null; setSob(null) }}>
       {topo && <div className="ds-abas__topo">{topo}</div>}
       {itens.map(({ id, rotulo, icone: Icone, soPc }) => (
-        <motion.button key={id} className={cx(ativa === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => onTrocar(id)} aria-current={ativa === id ? 'page' : undefined} aria-label={rotulo} title={rotulo} whileTap={{ scale: 0.92 }}>
-          {ativa === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-          <Icone size={26} strokeWidth={ativa === id ? 1.9 : 1.6} {...({ ativo: ativa === id } as object)} />
+        <motion.button key={id} data-aba={id} className={cx(destaque === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => { if (!ignorarClique.current) onTrocar(id) }} aria-current={ativa === id ? 'page' : undefined} aria-label={rotulo} title={rotulo} whileTap={{ scale: 0.92 }}>
+          {destaque === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+          <Icone size={26} strokeWidth={destaque === id ? 1.9 : 1.6} {...({ ativo: destaque === id } as object)} />
           <span className="ds-abas__rotulo">{rotulo}</span>
         </motion.button>
       ))}
