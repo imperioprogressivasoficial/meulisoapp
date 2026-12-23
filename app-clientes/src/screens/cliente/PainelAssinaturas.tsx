@@ -129,8 +129,10 @@ function PainelImperio({ dados }: { dados: NonNullable<Dados['imperio']> }) {
           <div className="num-linha"><span>Contas</span><span>{g.contas}</span></div>
           <div className="num-linha"><span>Nota do atendimento</span><span>{g.notaMedia ?? '—'}</span></div>
           <div className="num-linha"><span>Resultado: amei · gostei · esperava mais</span><span>{g.amei} · {g.gostei} · {g.esperavaMais}</span></div>
-          <div className="num-linha"><span>Levaram os produtos</span><span>{g.comprou} de {g.comprou + g.naoComprou}</span></div>
-          <div className="num-linha"><span>Não levaram e tocaram em "Quero"</span><span>{g.querComprar}</span></div>
+          <div className="num-linha"><span>Levaram produtos da Império</span><span>{g.comprou}</span></div>
+          <div className="num-linha"><span>Compraram de outra marca</span><span>{g.outraMarca}</span></div>
+          <div className="num-linha"><span>Não compraram</span><span>{g.naoComprou}</span></div>
+          <div className="num-linha"><span>Tocaram em "Quero comprar"</span><span>{g.querComprar}</span></div>
         </Cartao>
       ))}
       {dados.comentarios.length > 0 && (

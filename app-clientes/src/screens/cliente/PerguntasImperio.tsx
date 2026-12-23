@@ -4,12 +4,12 @@
  */
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Check, ExternalLink, Star } from 'lucide-react'
+import { Camera, Check, ExternalLink, Star } from 'lucide-react'
 import { Botao, BotaoLink, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import {
-  CASA, DIAS_IMPERIO, KIT_POS, LOJA, PROCEDIMENTOS, PRODUTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
-  aplicarProgressiva, dataDaProgressiva, linkComprar, produtoPorId, type IdImperio, type ProdutoImperio,
+  CASA, DIAS_IMPERIO, KITS, LOJA, PROCEDIMENTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
+  aplicarProgressiva, dataDaProgressiva, linkComprar, type IdImperio, type KitImperio,
 } from '../../data/imperio'
 import { hojeISO } from '../../lib/regras'
 import type { RespostasOnboarding } from '../../types'
@@ -25,14 +25,14 @@ export function BoasVindasImperio({ unidade, onComecar, onTenhoConta }: { unidad
         <Foto chave="espelho" prioridade />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
           <span>Presente da Império</span>
-          <strong>{DIAS_IMPERIO} dias grátis</strong>
+          <strong>{DIAS_IMPERIO} dias grátis <span aria-hidden>🎁</span></strong>
         </motion.div>
       </motion.div>
       <motion.div className="imp-boas__texto" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
         <SimboloMeuLiso altura={34} />
         <p className="imp-boas__sobre">Cliente Império Progressivas{nome ? ` · ${nome}` : ''}</p>
         <h1>Seu liso merece continuar lindo em casa</h1>
-        <p>O Meu Liso acompanha o seu pós-progressiva: dicas de cada fase, rotina com os seus produtos e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
+        <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
       </motion.div>
       <div className="ob-rodape">
         <Botao onClick={onComecar}>Começar</Botao>
@@ -42,39 +42,22 @@ export function BoasVindasImperio({ unidade, onComecar, onTenhoConta }: { unidad
   )
 }
 
-/* ---------- foto de produto (seleção e vitrine) ---------- */
-export function ProdutoTile({ p, selecionado, onClick }: { p: ProdutoImperio; selecionado?: boolean; onClick?: () => void }) {
+/* ---------- kit ou produto (sem foto: ícone de câmera no lugar) ---------- */
+export function KitTile({ k, selecionado, onClick }: { k: KitImperio; selecionado?: boolean; onClick?: () => void }) {
   const corpo = (
     <>
-      <span className="imp-prod__foto"><img src={p.foto} alt="" loading="lazy" width={280} height={280} /></span>
-      <span className="imp-prod__nome"><small>{p.linha}</small>{p.nome}</span>
+      <span className="imp-prod__foto" aria-hidden><Camera size={30} strokeWidth={1.5} /></span>
+      <span className="imp-prod__nome">
+        {k.indicadoPos && <small>Indicado depois da progressiva</small>}
+        {k.nome}
+        <span className="imp-prod__resumo">{k.resumo}</span>
+      </span>
       {onClick && <span className="imp-prod__marca" aria-hidden>{selecionado && <Check size={14} strokeWidth={3} />}</span>}
     </>
   )
   return onClick
     ? <button type="button" className={`imp-prod${selecionado ? ' imp-prod--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}>{corpo}</button>
     : <div className="imp-prod">{corpo}</div>
-}
-
-/** Indicação dos produtos de manutenção, com fotos e o canal oficial de compra. */
-export function IndicacaoProdutos({ ids, nome, aoQuerer }: { ids: string[]; nome?: string; aoQuerer?: () => void }) {
-  const lista = ids.map(produtoPorId).filter((p): p is ProdutoImperio => !!p)
-  return (
-    <div className="imp-indica">
-      <div className="imp-indica__grade">
-        {lista.map((p) => (
-          <div key={p.id} className="imp-indica__item">
-            <ProdutoTile p={p} />
-            <p>{p.resumo}</p>
-          </div>
-        ))}
-      </div>
-      <BotaoLink className="imp-indica__comprar" href={linkComprar(ids, nome)} target="_blank" rel="noreferrer" onClick={aoQuerer}>
-        Quero esses produtos
-      </BotaoLink>
-      <a className="imp-indica__site" href={LOJA.site} target="_blank" rel="noreferrer">Ver na loja Império Professional <ExternalLink size={14} aria-hidden /></a>
-    </div>
-  )
 }
 
 const alternar = (lista: string[] | undefined, v: string) => ((lista ?? []).includes(v) ? (lista ?? []).filter((x) => x !== v) : [...(lista ?? []), v])
@@ -173,31 +156,50 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
     case 'imp-comprou':
       return (
         <>
-          <Pergunta titulo="Você levou os produtos de manutenção?" texto="Os produtos certos em casa fazem o liso durar mais." />
-          <div className="ob-lista" role="radiogroup" aria-label="Comprou os produtos">
-            <Escolha rotulo="Sim, levei" selecionada={i.comprou === true} onClick={() => escolherI({ comprou: true })} />
-            <Escolha rotulo="Não levei" selecionada={i.comprou === false} onClick={() => escolherI({ comprou: false })} />
+          <Pergunta titulo="Você comprou algum produto?" texto="Para cuidar do cabelo em casa depois da progressiva." />
+          <div className="ob-lista" role="radiogroup" aria-label="Comprou algum produto">
+            <Escolha rotulo="Sim" selecionada={i.comprou === true} onClick={() => escolherI({ comprou: true })} />
+            <Escolha rotulo="Não" selecionada={i.comprou === false} onClick={() => escolherI({ comprou: false, marca: undefined })} />
           </div>
         </>
       )
-    case 'imp-produtos':
+    case 'imp-marca':
       return (
         <>
-          <Pergunta titulo="Quais você levou?" texto="Toque nos que você tem. O app monta a rotina com eles." />
+          <Pergunta titulo="Foi da Império?" />
+          <div className="ob-lista" role="radiogroup" aria-label="Marca do produto">
+            <Escolha rotulo="Sim, da Império" selecionada={i.marca === 'imperio'} onClick={() => escolherI({ marca: 'imperio' })} />
+            <Escolha rotulo="Não, de outra marca" selecionada={i.marca === 'outra'} onClick={() => escolherI({ marca: 'outra' })} />
+          </div>
+        </>
+      )
+    case 'imp-kit':
+      return (
+        <>
+          <Pergunta titulo="Qual kit a profissional te recomendou?" texto="Marque o que você levou. Pode ser mais de um." />
           <div className="imp-grade">
-            {PRODUTOS.map((p) => <ProdutoTile key={p.id} p={p} selecionado={(pos.produtos ?? []).includes(p.id)} onClick={() => mudar({ pos: { ...pos, produtos: alternar(pos.produtos, p.id) } })} />)}
+            {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={(pos.produtos ?? []).includes(k.id)} onClick={() => mudar({ pos: { ...pos, produtos: alternar(pos.produtos, k.id) } })} />)}
           </div>
           <div className="ob-rodape"><Botao onClick={avancar}>{pos.produtos?.length ? 'Continuar' : 'Não lembro, continuar'}</Botao></div>
         </>
       )
-    case 'imp-indicacao':
+    case 'imp-indicacao': {
+      const marcados = i.interesse ?? ['kit-equilibrio']
       return (
         <>
-          <Pergunta titulo="Para o seu liso durar mais" texto="A linha Equilíbrio Imperial foi feita para depois da química. É o que a Império indica para manter o resultado em casa." />
-          <IndicacaoProdutos ids={KIT_POS} nome={r.apelido?.trim() || undefined} aoQuerer={() => mudarI({ querComprar: true })} />
+          <Pergunta titulo="Para o seu liso durar mais" texto="Os produtos certos em casa fazem a progressiva durar mais. Marque os que te interessam e fale com a Império." />
+          <div className="imp-grade">
+            {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={marcados.includes(k.id)} onClick={() => mudarI({ interesse: alternar(marcados, k.id) })} />)}
+          </div>
+          <BotaoLink className="imp-indica__comprar" href={linkComprar(marcados, r.apelido?.trim() || undefined)} target="_blank" rel="noreferrer"
+            onClick={() => { mudarI({ querComprar: true, interesse: marcados }); setTimeout(avancar, 400) }}>
+            Quero comprar
+          </BotaoLink>
+          <a className="imp-indica__site" href={LOJA.site} target="_blank" rel="noreferrer">Ver na loja Império Professional <ExternalLink size={14} aria-hidden /></a>
           <div className="ob-rodape"><Botao variante="texto" onClick={avancar}>Agora não, continuar</Botao></div>
         </>
       )
+    }
     case 'imp-casa':
       return (
         <>

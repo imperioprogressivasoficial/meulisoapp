@@ -131,7 +131,7 @@ export interface RespostasOnboarding {
 export interface RespostasPos {
   /** AAAA-MM-DD. */
   dataProgressiva?: string
-  /** Produtos Império Professional que ela tem (ids de src/data/imperio.ts). */
+  /** Kits e produtos Império que a profissional recomendou e ela levou (ids de KITS em src/data/imperio.ts). */
   produtos?: string[]
   /** Tipos de produto que ela tem em casa. */
   casa?: string[]
@@ -145,9 +145,13 @@ export interface RespostasImperio {
   atendimento?: number
   comentario?: string
   resultado?: 'amei' | 'gostei' | 'esperava-mais'
+  /** Comprou algum produto (de qualquer marca)? */
   comprou?: boolean
-  /** Tocou em "Quero" na indicação de produtos. */
+  /** De quem era o produto que ela comprou. */
+  marca?: 'imperio' | 'outra'
+  /** Tocou em "Quero comprar" na oferta, e quais kits marcou. */
   querComprar?: boolean
+  interesse?: string[]
 }
 
 export interface Banco {

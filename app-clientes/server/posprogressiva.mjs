@@ -18,7 +18,7 @@ export const AVISOS_POS = [
   { dia: 3, titulo: 'Primeira lavagem pós-progressiva', texto: 'Shampoo suave ou pós-química e máscara só do comprimento às pontas. O passo a passo está no app.' },
   { dia: 7, titulo: 'Uma semana de liso', texto: 'Como está o brilho e o frizz? Registrar no diário ajuda a ver quanto o liso dura.', rota: '/diario' },
   { dia: 15, titulo: 'Dica pós-progressiva', texto: 'Protetor térmico sempre antes do secador ou da prancha: o liso dura mais e o fio agradece.' },
-  { dia: 21, titulo: 'Seus cuidados em casa', texto: 'Veja os produtos de manutenção da sua progressiva e como usar cada um.' },
+  { dia: 21, titulo: 'Seus cuidados em casa', texto: 'Hidratação toda semana e protetor térmico antes do calor fazem o liso durar mais.' },
   { dia: 30, titulo: 'Um mês de progressiva', texto: 'Hidratação toda semana e nutrição nas pontas mantêm o brilho. Confira a sua rotina.' },
   { dia: 45, titulo: 'Sol, piscina ou mar?', texto: 'Molhe o cabelo com água doce antes e passe leave-in. Depois, lave e hidrate.' },
   { dia: 60, titulo: 'Como está o seu liso?', texto: 'Por volta dos 2 meses o efeito começa a suavizar. É natural. Conte no diário.', rota: '/diario' },
@@ -57,7 +57,7 @@ export async function rodarPosProgressiva(db, enviar, ms = Date.now()) {
     const tipo = `pos:${data}:${a.dia}` // uma nova progressiva (retoque) recomeça a sequência
     if (ja.get(u.id, tipo)) continue
     marcar.run(u.id, tipo, dia)
-    const conteudo = { titulo: a.titulo, texto: a.texto, rota: a.rota ?? '/pos', tag: 'pos' }
+    const conteudo = { titulo: a.titulo, texto: a.texto, rota: a.rota ?? '/dicas', tag: 'pos' }
     db.prepare('INSERT INTO notificacoes (id, usuario_id, titulo, texto, rota, chave, criado_em) VALUES (?,?,?,?,?,?,?)')
       .run(crypto.randomUUID(), u.id, conteudo.titulo, conteudo.texto, conteudo.rota, tipo, quando)
     await enviarParaAparelhos(db, enviar, u.id, conteudo)

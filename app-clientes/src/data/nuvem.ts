@@ -119,7 +119,7 @@ export interface PainelAssinaturas {
   /** Clientes que vieram pelo link/QR Code da Império. */
   imperio?: {
     contas: number; notaMedia: number | null
-    porUnidade: Record<string, { contas: number; notaMedia: number | null; amei: number; gostei: number; esperavaMais: number; comprou: number; naoComprou: number; querComprar: number }>
+    porUnidade: Record<string, { contas: number; notaMedia: number | null; amei: number; gostei: number; esperavaMais: number; comprou: number; outraMarca: number; naoComprou: number; querComprar: number }>
     comentarios: { unidade: string; nota: number | null; resultado: string | null; texto: string; dia: string }[]
   }
 }

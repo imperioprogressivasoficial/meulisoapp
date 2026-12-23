@@ -51,8 +51,8 @@ export function Privacidade() {
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
           <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e testes da mecha que você registrar.</li>
-          <li><strong>Pós-progressiva:</strong> a data da sua progressiva e os produtos que você tem em casa, para montar as dicas e a rotina.</li>
-          <li><strong>Se você veio pela Império Progressivas:</strong> a unidade, o procedimento, a sua nota e o seu comentário sobre o atendimento e o resultado. A equipe da Império vê essas respostas para melhorar o atendimento.</li>
+          <li><strong>Pós-progressiva:</strong> a data da sua progressiva e os produtos que você tem em casa, para mandar as dicas certas.</li>
+          <li><strong>Se você veio pela Império Progressivas:</strong> a unidade, o procedimento, a sua nota e o seu comentário sobre o atendimento e o resultado, e se você levou produtos. A equipe da Império vê essas respostas para melhorar o atendimento.</li>
           <li><strong>Assistente:</strong> as perguntas que você fizer e as respostas, guardadas por 90 dias para a equipe melhorar as respostas (a equipe vê sem o seu nome e e-mail).</li>
           <li><strong>Técnicos:</strong> o endereço de avisos do seu aparelho, se você ativar os lembretes no celular; relatos de erro do app (sem nome nem e-mail); e contagens de uso sem identificar você (por exemplo, quantas pessoas abriram o app no dia).</li>
         </ul>

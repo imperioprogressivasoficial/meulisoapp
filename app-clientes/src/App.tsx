@@ -34,7 +34,6 @@ import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
 import { Assistente } from './screens/cliente/Assistente'
 import { Jornada } from './screens/cliente/Jornada'
-import { PosProgressiva } from './screens/cliente/PosProgressiva'
 import { guardarConvite } from './data/imperio'
 import { capituloPorId } from './conhecimento/jornada'
 import { Vendas } from './screens/publico/Vendas'
@@ -60,12 +59,12 @@ const ABAS = [
   { id: 'perfil', rotulo: 'Perfil', icone: AbaPerfil },
 ]
 const ABA_DA_ROTA: Record<string, string> = {
-  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', pos: 'inicio', calendario: 'cuidados', fase: 'cuidados', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
+  diagnostico: 'inicio', 'teste-da-mecha': 'inicio', calendario: 'cuidados', fase: 'cuidados', dicas: 'inicio', notificacoes: 'perfil', configuracoes: 'perfil', avisos: 'perfil', 'perfil-cabelo': 'perfil',
 }
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false, pos: false,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 /** Telas que continuam abertas depois do período grátis (conta, dados, ajuda). */
@@ -121,11 +120,11 @@ export default function App() {
   }, [])
 
   // Link/QR Code da Império (#/imperio/<unidade>): guarda o convite neste aparelho e segue para a entrada
-  // (quem já tem conta vai direto para o pós-progressiva).
+  // (quem já tem conta vai para o Início).
   useLayoutEffect(() => {
     if (raiz !== 'imperio') return
     guardarConvite(sub)
-    substituir(cliente ? '/pos' : '/')
+    substituir(cliente ? '/inicio' : '/')
   }, [raiz, sub, cliente])
 
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
@@ -181,7 +180,6 @@ export default function App() {
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break
     case 'assistente': tela = <Assistente cliente={cliente} />; break
     case 'jornada': tela = <Jornada cliente={cliente} capitulo={sub} />; break
-    case 'pos': tela = <PosProgressiva cliente={cliente} />; break
     default: tela = <Inicio cliente={cliente} />
   }
   // período grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos

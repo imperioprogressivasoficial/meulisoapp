@@ -815,13 +815,14 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         let i = {}
         try { i = JSON.parse(c.onboarding ?? '{}')?.imperio ?? {} } catch { /* respostas ilegíveis contam só a conta */ }
         const un = c.unidade ?? (UNIDADES_IMPERIO.includes(i.unidade) ? i.unidade : 'sem-unidade')
-        const g = (imperio.porUnidade[un] ??= { contas: 0, notaMedia: null, notas: 0, soma: 0, amei: 0, gostei: 0, esperavaMais: 0, comprou: 0, naoComprou: 0, querComprar: 0 })
+        const g = (imperio.porUnidade[un] ??= { contas: 0, notaMedia: null, notas: 0, soma: 0, amei: 0, gostei: 0, esperavaMais: 0, comprou: 0, outraMarca: 0, naoComprou: 0, querComprar: 0 })
         imperio.contas++; g.contas++
         if (Number.isInteger(i.atendimento) && i.atendimento >= 1 && i.atendimento <= 5) { g.notas++; g.soma += i.atendimento; notas++; somaNotas += i.atendimento }
         if (i.resultado === 'amei') g.amei++
         if (i.resultado === 'gostei') g.gostei++
         if (i.resultado === 'esperava-mais') g.esperavaMais++
-        if (i.comprou === true) g.comprou++
+        if (i.comprou === true && i.marca !== 'outra') g.comprou++
+        if (i.comprou === true && i.marca === 'outra') g.outraMarca++
         if (i.comprou === false) g.naoComprou++
         if (i.querComprar === true) g.querComprar++
         const texto = typeof i.comentario === 'string' ? i.comentario.trim().slice(0, 400) : ''

@@ -241,7 +241,7 @@ export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?:
             <ellipse cx="40" cy="23" rx="6.5" ry="6" fill="#E8D9B9" stroke="#C9B286" strokeWidth=".8" />
           </motion.svg>
           <div className="mom-cartao__topo"><SimboloMeuLiso altura={26} /><span className="mom-cartao__rotulo">Cartão presente</span></div>
-          <div className="mom-cartao__valor"><strong>{dias} dias</strong><span>de Meu Liso completo</span></div>
+          <div className="mom-cartao__valor"><strong>{dias} dias{imperio && <span aria-hidden> 🎁</span>}</strong><span>de Meu Liso completo</span></div>
           <div className="mom-cartao__rodape"><span>{nome ? <>Para <b>{nome}</b></> : 'Para você'}</span><span>{imperio ? 'Presente da Império Progressivas' : 'by Império Progressivas'}</span></div>
         </motion.div>
       </div>

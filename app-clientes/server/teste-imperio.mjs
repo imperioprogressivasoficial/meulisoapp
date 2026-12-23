@@ -80,7 +80,7 @@ try {
   assert.equal(await rodarPosProgressiva(db, env, ms), 2)
   const caixa = (id) => db.prepare('SELECT titulo, rota FROM notificacoes WHERE usuario_id = ?').all(id)
   assert.deepEqual(caixa('ana').map((x) => x.titulo), ['Uma semana de liso'])
-  assert.deepEqual(caixa('bia').map((x) => x.rota), ['/pos'])
+  assert.deepEqual(caixa('bia').map((x) => x.rota), ['/dicas'])
   assert.equal(caixa('cris').length, 0, 'quem desligou as dicas não recebe')
   assert.equal(push.length, 1, 'só a ana tem aparelho')
   assert.equal(await rodarPosProgressiva(db, env, ms + 3_600_000), 0, 'não repete')

@@ -207,10 +207,6 @@ export function montarPlanoInicial(r: Partial<RespostasOnboarding>): { cartoes: 
     texto: objetivos.includes('entender') ? 'Um minuto por dia para entender seu cabelo: o app mostra o que melhora e o que piora.' : 'Um minuto por dia: frizz, brilho e maciez num gráfico, para ver o que funciona.',
   })
 
-  // pós-progressiva acompanhado (data da progressiva informada)
-  if (r.pos?.dataProgressiva)
-    principais.unshift({ id: 'pos', ilustra: 'prancha', tom: 'areia', titulo: 'Seu pós-progressiva', texto: `Dicas de cada fase até o retoque${r.pos.produtos?.length || r.pos.casa?.length ? ', com os produtos que você tem' : ''}, e avisos no celular.` })
-
   const aviso = clareado
     ? 'Com descoloração, luzes ou mechas, evite outra química no mesmo cabelo sem orientação de um profissional e faça um teste de mecha antes.'
     : r.quimicas?.includes('relaxamento') && r.quimicas.includes('alisamento')
