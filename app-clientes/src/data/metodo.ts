@@ -54,7 +54,7 @@ export const FASES: Record<Fase, {
 }
 
 /** Fotografia de cada fase (modelos fictícias geradas para o app). */
-export const FOTO_FASE: Record<Fase, ChaveFoto> = { resgate: 'escova', fortalecimento: 'espelho', equilibrio: 'splash' }
+export const FOTO_FASE: Record<Fase, ChaveFoto> = { resgate: 'escova', fortalecimento: 'fios', equilibrio: 'splash' }
 
 export const faseDoEstado = (e: EstadoFio): Fase => (e === 'danificado' ? 'resgate' : e === 'ressecado' ? 'fortalecimento' : 'equilibrio')
 

@@ -23,6 +23,10 @@ export function temaEfetivo(p: PreferenciaTema = atual): 'claro' | 'escuro' {
 export function aplicarTema() {
   const t = temaEfetivo()
   const raiz = document.documentElement
+  // Safari do iPhone fora do app instalado: a barra de baixo fica por cima da página
+  const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const instalado = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+  raiz.classList.toggle('ios-navegador', ios && !instalado)
   raiz.dataset.tema = t
   raiz.style.colorScheme = t
   const cor = t === 'escuro' ? '#0E0D0C' : '#FFFFFF'

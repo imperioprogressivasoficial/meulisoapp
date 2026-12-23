@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { animate, motion } from 'motion/react'
-import { Check, Lock } from 'lucide-react'
+import { Check, Lock, Pencil, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { tocar } from '../../lib/sons'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
@@ -16,6 +16,7 @@ import type { EstadoFio, RespostasOnboarding } from '../../types'
 import './momentos.css'
 
 const CALMO = [0.22, 0.7, 0.2, 1] as const
+const sorteio = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 const entra = (atraso = 0) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay: atraso, ease: CALMO } })
 
 const LinkLegal = ({ rota, children }: { rota: string; children: string }) => (
@@ -23,33 +24,30 @@ const LinkLegal = ({ rota, children }: { rota: string; children: string }) => (
 )
 
 /* ---------- 1. Privacidade em primeiro lugar ---------- */
-const Marca = ({ ok }: { ok: boolean }) => <span className={`mom-check${ok ? ' mom-check--ok' : ''}`} aria-hidden>{ok && <Check size={14} strokeWidth={3} />}</span>
+
+const PROMESSAS = [
+  { icone: Sparkles, texto: 'Suas respostas servem só para montar o seu plano.' },
+  { icone: ShieldCheck, texto: 'Nunca vendemos seus dados nem postamos nas suas redes.' },
+  { icone: Trash2, texto: 'Você apaga tudo quando quiser.' },
+]
 
 export function Privacidade({ aoAceitar }: { aoAceitar: () => void }) {
-  const [dados, setDados] = useState(false)
-  const [termos, setTermos] = useState(false)
   return (
     <div className="mom mom--privacidade">
       <motion.div className="mom-escudo" {...entra()}>
         <span className="mom-escudo__halo" aria-hidden />
-        <SimboloMeuLiso altura={64} />
-        <span className="mom-escudo__cadeado"><Lock size={16} strokeWidth={2.4} /></span>
+        <SimboloMeuLiso altura={56} />
+        <span className="mom-escudo__cadeado"><Lock size={15} strokeWidth={2.4} /></span>
       </motion.div>
-      <motion.h1 className="mom-titulo" {...entra(0.1)}>Privacidade em primeiro lugar</motion.h1>
-      <motion.div className="mom-aceites" {...entra(0.2)}>
-        <button type="button" role="checkbox" aria-checked={dados} className="mom-aceite" onClick={() => setDados((v) => !v)}>
-          <Marca ok={dados} />
-          <span>Concordo que o Meu Liso use as respostas sobre o meu cabelo só para montar o meu plano. Veja a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>.</span>
-        </button>
-        <button type="button" role="checkbox" aria-checked={termos} className="mom-aceite" onClick={() => setTermos((v) => !v)}>
-          <Marca ok={termos} />
-          <span>Concordo com os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>.</span>
-        </button>
-        <p className="mom-nota"><Lock size={12} aria-hidden /> Nunca vendemos dados e não postamos nada nas suas redes.</p>
-      </motion.div>
+      <motion.h1 className="mom-titulo" {...entra(0.1)}>Sua privacidade vem primeiro</motion.h1>
+      <motion.ul className="mom-promessas" {...entra(0.2)}>
+        {PROMESSAS.map(({ icone: I, texto }) => (
+          <li key={texto}><span aria-hidden><I size={18} strokeWidth={1.8} /></span>{texto}</li>
+        ))}
+      </motion.ul>
       <div className="mom-rodape">
-        {!(dados && termos) && <button type="button" className="mom-link" onClick={() => { setDados(true); setTermos(true) }}>Aceitar tudo</button>}
-        <Botao disabled={!(dados && termos)} onClick={aoAceitar}>Continuar</Botao>
+        <p className="mom-legal">Ao continuar, você aceita os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>.</p>
+        <Botao onClick={aoAceitar}>Aceitar e continuar</Botao>
       </div>
     </div>
   )
@@ -58,11 +56,17 @@ export function Privacidade({ aoAceitar }: { aoAceitar: () => void }) {
 /* ---------- 2. Cada fio conta uma história ---------- */
 /** Um fio dourado se desenha devagar, ondulado no começo e alinhado no fim. */
 function FioDesenhado({ atraso = 0 }: { atraso?: number }) {
+  // uma mecha de verdade: vários fios castanhos, ondulados no começo e alinhados no fim, com reflexo dourado
+  const fios = Array.from({ length: 16 }, (_, i) => ({ d: (i - 7.5) * 1.15, cor: ['#4A3526', '#5B4330', '#6B4F38', '#7A5A3E'][i % 4]!, w: 0.8 + sorteio(i + 3) * 0.9 }))
   return (
     <svg className="mom-fio" viewBox="0 0 240 80" aria-hidden>
-      <motion.path d="M6 52 C 30 12, 52 12, 70 40 S 108 70, 128 42 S 168 26, 196 38 S 226 40, 234 40"
-        fill="none" stroke="var(--ml-dourado)" strokeWidth="3" strokeLinecap="round"
-        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: atraso, duration: 2.2, ease: CALMO }} />
+      {fios.map((f, i) => (
+        <motion.path key={i} d={`M6 ${52 + f.d} C 30 ${12 + f.d * 1.6}, 52 ${12 + f.d * 1.6}, 70 ${40 + f.d} S 108 ${70 + f.d * 1.3}, 128 ${42 + f.d} S 168 ${26 + f.d}, 196 ${38 + f.d * 0.6} S 226 ${40 + f.d * 0.5}, 234 ${40 + f.d * 0.5}`}
+          fill="none" stroke={f.cor} strokeWidth={f.w} strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.9 }} transition={{ delay: atraso + i * 0.035, duration: 2.2, ease: CALMO }} />
+      ))}
+      <motion.path d="M70 40 S 108 70, 128 42 S 168 26, 196 38 S 226 40, 234 40" fill="none" stroke="#E9D3A6" strokeWidth="1.4" strokeLinecap="round"
+        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.85 }} transition={{ delay: atraso + 0.8, duration: 2, ease: CALMO }} />
     </svg>
   )
 }
@@ -81,48 +85,88 @@ export function FioNome({ nome, aoTerminar }: { nome: string; aoTerminar: () => 
 /* ---------- 3. Ficha do fio: as respostas viram um cartão, como no salão ---------- */
 const rot = <T extends { id: unknown; rotulo: string }>(lista: T[], id: unknown) => lista.find((x) => x.id === id)?.rotulo
 
-export function FichaDoFio({ r, confirmar }: { r: RespostasOnboarding; confirmar: () => void }) {
+type CampoFicha = 'cabelo' | 'quimicas' | 'comprimento' | 'estado' | 'incomodos' | 'lavagens' | 'calor' | 'objetivos'
+
+export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; confirmar: () => void; editar?: (campo: CampoFicha) => void }) {
   const quimicas = (r.quimicas ?? []).map((q) => rot(QUIMICAS_ATUAIS, q)).filter(Boolean).join(', ')
-  const linhas = [
-    ['Tipo', rot(TIPOS, r.tipoCabelo)],
-    ['Química', quimicas === 'Nenhuma' ? 'Cabelo natural' : quimicas],
-    ['Comprimento', rot(COMPRIMENTOS, r.comprimento)],
-    ['Como está', rot(ESTADOS, r.estado)],
-    ['Incomoda mais', rot(INCOMODOS, r.incomodos?.[0])],
-    ['Lavagens', r.lavagens ? `${rot(LAVAGENS, r.lavagens)} por semana` : undefined],
-    ['Calor', rot(CALOR, r.calor)],
-    ['Quer', (r.objetivos ?? []).map((o) => rot(OBJETIVOS, o)).filter(Boolean).slice(0, 2).join(' · ')],
-  ].filter(([, v]) => v) as [string, string][]
+  const itens = ([
+    ['cabelo', 'Tipo de cabelo', rot(TIPOS, r.tipoCabelo)],
+    ['quimicas', 'Química', quimicas === 'Nenhuma' ? 'Cabelo natural' : quimicas.replace('Progressiva ou alisamento', 'Progressiva')],
+    ['comprimento', 'Comprimento', rot(COMPRIMENTOS, r.comprimento)],
+    ['estado', 'Como está', rot(ESTADOS, r.estado)],
+    ['incomodos', 'Incomoda mais', (r.incomodos ?? []).slice(0, 2).map((i) => rot(INCOMODOS, i)).filter(Boolean).join(', ')],
+    ['lavagens', 'Lavagens', r.lavagens ? `${rot(LAVAGENS, r.lavagens)} por semana` : undefined],
+    ['calor', 'Calor', rot(CALOR, r.calor)],
+    ['objetivos', 'Quer', (r.objetivos ?? []).map((o) => rot(OBJETIVOS, o)).filter(Boolean).slice(0, 2).join(', ')],
+  ] as [CampoFicha, string, string | undefined][]).filter(([, , v]) => v) as [CampoFicha, string, string][]
   return (
     <div className="mom">
-      <motion.p className="mom-sobre" {...entra()}>Antes de montar o plano</motion.p>
-      <motion.h1 className="mom-titulo" {...entra(0.08)}>Essa é a ficha do seu fio</motion.h1>
-      <motion.div className="mom-ficha" initial={{ opacity: 0, y: 16, rotate: -1.2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: CALMO }}>
+      <motion.h1 className="mom-titulo" {...entra()}>Essa é a ficha do seu fio</motion.h1>
+      <motion.p className="mom-texto" {...entra(0.06)}>Confira. Algo errado? Toque para corrigir.</motion.p>
+      <motion.div className="mom-ficha" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: CALMO }}>
         <div className="mom-ficha__topo">
-          <SimboloMeuLiso altura={30} />
-          <span><strong>Ficha do fio</strong><small>{r.apelido?.trim() || 'Meu Liso'}</small></span>
+          <SimboloMeuLiso altura={28} />
+          <span><strong>{r.apelido?.trim() || 'Meu Liso'}</strong><small>Ficha do fio</small></span>
         </div>
-        <dl>
-          {linhas.map(([k, v], i) => (
-            <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 + i * 0.16, duration: 0.6 }}>
-              <dt>{k}</dt><dd>{v}</dd>
-            </motion.div>
+        <div className="mom-ficha__grade">
+          {itens.map(([campo, k, v], i) => (
+            <motion.button type="button" key={campo} className="mom-ficha__item" onClick={() => editar?.(campo)} aria-label={`${k}: ${v}. Corrigir`}
+              initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.07, duration: 0.45 }}>
+              <small>{k}</small>
+              <strong>{v}</strong>
+              <Pencil className="mom-ficha__lapis" size={13} aria-hidden />
+            </motion.button>
           ))}
-        </dl>
+        </div>
       </motion.div>
-      <motion.p className="mom-nota" {...entra(0.6 + linhas.length * 0.16)}>Algo mudou? Você ajusta quando quiser em Meu perfil de cabelo.</motion.p>
       <div className="mom-rodape"><Botao onClick={confirmar}>Está certo</Botao></div>
     </div>
   )
 }
 
 /* ---------- 4. Deslize para alinhar os fios ---------- */
-const FIOS = [0, 1, 2, 3, 4]
-/** Caminho de um fio: quanto maior `onda`, mais ondulado. */
-const caminho = (x: number, onda: number, fase: number) => {
+/** Mecha de cabelo desenhada fio a fio: arrepiada e ondulada no começo, lisa e com brilho no fim. */
+const ALTURA_MECHA = 280
+const FIOS = Array.from({ length: 90 }, (_, i) => ({
+  pos: (i / 89 - 0.5) * 2 + (sorteio(i) - 0.5) * 0.05,
+  fase: sorteio(i + 7) * Math.PI * 2,
+  amp: 0.7 + sorteio(i + 13) * 0.6,
+  frizz: sorteio(i + 29),
+  largura: 0.45 + sorteio(i + 41) * 0.75,
+  cor: ['#4A3526', '#5B4330', '#6B4F38', '#7A5A3E', '#8A6747'][Math.floor(sorteio(i + 53) * 5)]!,
+  luz: sorteio(i + 61) > 0.72,
+}))
+function caminhoFio(f: (typeof FIOS)[number], p: number) {
+  const solto = 1 - p
   const pts: string[] = []
-  for (let y = 0; y <= 200; y += 10) pts.push(`${(x + Math.sin(y / 22 + fase) * onda).toFixed(1)} ${y}`)
+  for (let y = 0; y <= ALTURA_MECHA; y += 7) {
+    const t = y / ALTURA_MECHA
+    const abre = 12 + 30 * Math.pow(t, 0.9) // estreita no alto, abre pouco nas pontas
+    const onda = Math.sin(y / 34 + f.fase * 0.35) * 11 * f.amp * solto * (0.3 + t) // ondas quase em fase: parece uma mecha, não fios soltos
+    const arrepio = (sorteio(f.fase * 100 + y) - 0.5) * 7 * f.frizz * f.frizz * solto * t
+    pts.push(`${(100 + f.pos * abre + onda + arrepio).toFixed(1)} ${(y + 6).toFixed(1)}`)
+  }
   return `M${pts.join(' L')}`
+}
+function Mecha({ p, pronto }: { p: number; pronto: boolean }) {
+  return (
+    <motion.svg className={`mom-mecha${pronto ? ' mom-mecha--pronta' : ''}`} viewBox="0 0 200 300" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
+      <defs>
+        <linearGradient id="mom-brilho" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F1DDB5" stopOpacity="0" />
+          <stop offset=".35" stopColor="#F1DDB5" stopOpacity=".9" />
+          <stop offset=".55" stopColor="#F1DDB5" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {FIOS.map((f, i) => (
+        <path key={i} d={caminhoFio(f, p)} fill="none" stroke={f.cor} strokeWidth={f.largura} strokeLinecap="round" opacity={0.85} />
+      ))}
+      {FIOS.filter((f) => f.luz).map((f, i) => (
+        <path key={`l${i}`} d={caminhoFio(f, p)} fill="none" stroke="url(#mom-brilho)" strokeWidth={f.largura + 0.6} strokeLinecap="round" opacity={0.15 + p * 0.85} />
+      ))}
+      <rect x="86" y="0" width="28" height="12" rx="6" fill="var(--ml-dourado)" />
+    </motion.svg>
+  )
 }
 
 export function Alinhar({ aoTerminar }: { aoTerminar: () => void }) {
@@ -148,14 +192,11 @@ export function Alinhar({ aoTerminar }: { aoTerminar: () => void }) {
     arrastando.current = false
     animate(p, 0, { duration: 0.7, ease: CALMO, onUpdate: setP })
   }
-  const onda = 16 * (1 - p)
   return (
     <div className="mom mom--alinhar">
       <motion.h1 className="mom-titulo" {...entra()}>{pronto ? 'Assim é o cuidado' : 'Deslize para alinhar os fios'}</motion.h1>
       <motion.p className="mom-texto" {...entra(0.12)}>{pronto ? 'Um pouco a cada lavagem, até tudo ficar no lugar.' : 'Com constância, o fio vai se acertando. Experimente.'}</motion.p>
-      <motion.svg className={`mom-mecha${pronto ? ' mom-mecha--pronta' : ''}`} viewBox="0 0 200 200" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
-        {FIOS.map((i) => <path key={i} d={caminho(56 + i * 22, onda * (1 + (i % 2) * 0.35), i * 0.9)} />)}
-      </motion.svg>
+      <Mecha p={p} pronto={pronto} />
       <div className="mom-rodape">
         <div
           ref={trilho}
@@ -251,6 +292,33 @@ export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?:
         <li>Um dia antes de acabar, a gente avisa. Depois, você decide se continua.</li>
       </motion.ul>
       <div className="mom-rodape"><Botao onClick={avancar}>{dias > 31 ? 'Quero o meu presente' : 'Quero o meu mês'}</Botao></div>
+    </div>
+  )
+}
+
+
+/* ---------- 7. Criando a conta ---------- */
+export function CriandoConta({ nome, dias }: { nome?: string; dias?: number }) {
+  const passos = ['Guardando as suas respostas', 'Preparando o seu cronograma', dias ? `Liberando os seus ${dias} dias` : 'Liberando o seu período grátis']
+  const [feitos, setFeitos] = useState(0)
+  useEffect(() => {
+    const ts = [1, 2, 3].map((n) => setTimeout(() => { setFeitos(n); tocar(n === 3 ? 'sucesso' : 'toque') }, 50 + n * 650))
+    return () => ts.forEach(clearTimeout)
+  }, [])
+  return (
+    <div className="mom mom--centro mom--criando" role="status" aria-live="polite">
+      <div className="mom-criando__anel" aria-hidden>
+        <motion.span className="mom-criando__giro" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }} />
+        <SimboloMeuLiso altura={44} />
+      </div>
+      <motion.h1 className="mom-titulo" {...entra(0.1)}>{nome ? `${nome}, estamos criando a sua conta` : 'Estamos criando a sua conta'}</motion.h1>
+      <ul className="mom-criando__passos">
+        {passos.map((t, i) => (
+          <motion.li key={t} className={i < feitos ? 'feito' : ''} {...entra(0.2 + i * 0.12)}>
+            <span aria-hidden>{i < feitos && <Check size={13} strokeWidth={3} />}</span>{t}
+          </motion.li>
+        ))}
+      </ul>
     </div>
   )
 }

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus } from 'lucide-react'
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
@@ -6,10 +7,14 @@ import {
 import { ETAPA, faseAtual, lembreteDoDia, resumoHoje, useCronograma } from '../../data/cronograma'
 import { FASES } from '../../data/metodo'
 import { useDiario } from '../../data/diario'
-import { comoChamar, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
+import { comoChamar, cronogramaDasRespostas, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
+import { MontandoCronograma } from './MontandoCronograma'
+import { tocar } from '../../lib/sons'
 import type { Cliente, Incomodo } from '../../types'
 import { Cartao, ItemLista, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
+import { criarCronogramaDasRespostas } from '../../data/criarCronograma'
+import { festejar } from '../../ds/confete'
 import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
 import { useAssistente } from '../../data/assistente'
@@ -60,10 +65,11 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
   const r = resumoHoje(cliente)
   const hoje = hojeISO()
   const progresso = r ? r.feitas / Math.max(1, r.plano.length) : 0
+  const [montando, setMontando] = useState(false)
   let tom = 'neutro'
   let linha: string, grande: string, sub: string | undefined, acao: string, rota: string
   if (!r) {
-    linha = 'Comece pelo'; grande = 'cronograma'; sub = '4 semanas de cuidado, cada etapa no dia certo'
+    linha = 'Comece pelo'; grande = 'Cronograma'; sub = '4 semanas, cada cuidado no dia certo'
     acao = 'Montar meu cronograma'; rota = '/cuidados'
   } else if (r.deHoje) {
     const e = ETAPA[r.deHoje.etapa]
@@ -84,7 +90,7 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
     acao = 'Começar outro ciclo'; rota = '/cuidados'
   }
   return (
-    <div className={`circulo circulo--${tom}`}>
+    <div className={`circulo circulo--${tom}${!r ? ' circulo--pulsa' : ''}`}>
       <svg className="circulo__anel" viewBox="0 0 200 200" aria-hidden>
         <circle cx="100" cy="100" r="96" className="circulo__trilho" />
         {progresso > 0 && <circle cx="100" cy="100" r="96" className="circulo__feito" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - progresso * 100} transform="rotate(-90 100 100)" />}
@@ -93,8 +99,13 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
         <span className="circulo__linha">{linha}</span>
         <strong className="circulo__grande">{grande}</strong>
         {sub && <span className="circulo__sub">{sub}</span>}
-        <button className="circulo__botao" onClick={() => navegar(rota)}>{acao}</button>
+        <button className="circulo__botao" disabled={montando} onClick={() => {
+          // sem cronograma: o botão já monta com as respostas do cadastro, com uma animação curta
+          if (!r && cronogramaDasRespostas(cliente)) { setMontando(true); return }
+          navegar(rota)
+        }}>{acao}</button>
       </div>
+      <AnimatePresence>{montando && <MontandoCronograma aoTerminar={() => { criarCronogramaDasRespostas(cliente); festejar(); tocar('sucesso'); navegar('/cuidados') }} />}</AnimatePresence>
     </div>
   )
 }

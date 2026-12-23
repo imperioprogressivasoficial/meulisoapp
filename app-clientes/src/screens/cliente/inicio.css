@@ -23,15 +23,24 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   gap: 6px; padding: 0 var(--e-6); color: var(--texto);
 }
-.circulo__linha { font-size: var(--t-md); font-weight: 600; color: var(--texto-suave); }
-.circulo__grande { font-family: var(--fonte-marca); font-size: clamp(36px, 11vw, 46px); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
-.circulo__sub { font-size: var(--t-sm); color: var(--texto-suave); max-width: 200px; }
+.circulo__linha { font-size: 14px; font-weight: 600; color: var(--texto-suave); }
+.circulo__grande { font-family: var(--fonte-marca); font-size: clamp(30px, 9vw, 38px); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+.circulo__sub { font-size: 12.5px; line-height: 1.35; color: var(--texto-suave); max-width: 170px; }
 .circulo__botao {
-  margin-top: var(--e-3); min-height: 44px; padding: 0 var(--e-5); border: 0; border-radius: var(--r-pill);
-  background: var(--branco); color: var(--texto); font: inherit; font-weight: 700; font-size: var(--t-md);
+  margin-top: var(--e-2); min-height: 38px; padding: 0 18px; border: 0; border-radius: var(--r-pill);
+  background: var(--branco); color: var(--texto); font: inherit; font-weight: 700; font-size: 14px; align-self: center;
   box-shadow: 0 2px 10px rgba(58, 49, 40, .08);
 }
 .circulo__botao:active { transform: scale(.97); }
+/* sem cronograma ainda: o círculo pulsa devagar chamando para começar */
+.circulo--pulsa::before, .circulo--pulsa::after {
+  content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 2px solid var(--ml-dourado);
+  opacity: 0; animation: circulo-pulso 2.6s ease-out infinite; pointer-events: none;
+}
+.circulo--pulsa::after { animation-delay: 1.3s; }
+.circulo--pulsa .circulo__anel { animation: circulo-respira 2.6s ease-in-out infinite; }
+@keyframes circulo-pulso { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.14); } }
+@keyframes circulo-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 @keyframes circulo-entra { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
 /* ---------- faixa "Seu dia" ---------- */
@@ -64,7 +73,7 @@
 .ds-cartao.mais-lista { padding: var(--e-1) var(--e-3); gap: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .circulo { animation: none; }
+  .circulo, .circulo--pulsa .circulo__anel, .circulo--pulsa::before, .circulo--pulsa::after { animation: none; }
   .circulo__feito { transition: none; }
 }
 

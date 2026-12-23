@@ -31,6 +31,11 @@
   position: absolute; right: 18px; bottom: 22px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
   background: var(--fundo); color: var(--acento-texto); box-shadow: 0 0 0 1px var(--ml-nude-medio), 0 4px 12px rgba(46, 38, 30, .08);
 }
+.mom-promessas { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-3); text-align: left; }
+.mom-promessas li { display: flex; align-items: center; gap: var(--e-3); padding: 14px 16px; border-radius: 18px; background: var(--ml-nude); font-size: var(--t-md); line-height: 1.4; color: var(--texto); }
+.mom-promessas li > span { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--fundo); color: var(--acento-texto); }
+.mom-legal { margin: 0 0 var(--e-2); font-size: 13px; line-height: 1.45; color: var(--texto-suave); }
+.mom-legal a { color: var(--acento-texto); font-weight: 600; text-decoration: none; }
 .mom-aceites { display: flex; flex-direction: column; gap: var(--e-4); text-align: left; padding-top: var(--e-2); }
 .mom-aceite { display: flex; align-items: flex-start; gap: var(--e-3); text-align: left; font-size: var(--t-md); line-height: 1.45; color: var(--texto); padding: 2px 0; }
 .mom-aceite .mom-check { margin-top: 1px; }
@@ -40,7 +45,7 @@
 .mom-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* fase */
-.mom-foto--fase { height: min(42vh, 330px); }
+.mom-foto--fase { height: calc(min(42vh, 330px) + env(safe-area-inset-top)); margin-top: calc(var(--e-4) * -1); }
 .mom-foto--fase::after { content: ''; position: absolute; inset: auto 0 0; height: 55%; background: linear-gradient(to top, rgba(28, 22, 16, .62), transparent); }
 .mom-trilha { position: absolute; left: var(--e-5); right: var(--e-5); bottom: var(--e-4); z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .mom-trilha__parte { position: relative; display: flex; flex-direction: column; gap: 6px; color: rgba(255, 253, 248, .72); font-size: 12px; font-weight: 600; }
@@ -58,21 +63,23 @@
 .mom-fio { width: min(260px, 70%); height: auto; margin-bottom: var(--e-5); overflow: visible; }
 
 /* ficha do fio */
-.mom-ficha { margin-top: var(--e-2); padding: var(--e-5); border-radius: 24px; text-align: left; background: var(--fundo); box-shadow: 0 0 0 1px var(--ml-nude-medio), 0 18px 40px rgba(46, 38, 30, .07); }
-.mom-ficha__topo { display: flex; align-items: center; gap: var(--e-3); padding-bottom: var(--e-4); border-bottom: 1px dashed var(--ml-nude-medio); }
-.mom-ficha__topo strong { display: block; font-family: var(--fonte-marca); font-size: var(--t-lg); letter-spacing: -.01em; }
-.mom-ficha__topo small { color: var(--texto-fraco); font-size: var(--t-sm); }
-.mom-ficha dl { margin: var(--e-3) 0 0; display: flex; flex-direction: column; }
-.mom-ficha dl > div { display: grid; grid-template-columns: 112px 1fr; gap: var(--e-3); padding: 9px 0; border-bottom: 1px solid var(--ml-nude); }
-.mom-ficha dl > div:last-child { border-bottom: 0; }
-.mom-ficha dt { color: var(--texto-fraco); font-size: var(--t-sm); }
-.mom-ficha dd { margin: 0; color: var(--texto); font-size: var(--t-sm); font-weight: 600; }
+.mom-ficha { margin-top: var(--e-1); padding: var(--e-4); border-radius: 24px; text-align: left; background: var(--ml-nude); }
+.mom-ficha__topo { display: flex; align-items: center; gap: var(--e-3); padding: 0 var(--e-1) var(--e-4); }
+.mom-ficha__topo strong { display: block; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--texto); }
+.mom-ficha__topo small { color: var(--acento-texto); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.mom-ficha__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mom-ficha__item {
+  position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 68px; padding: 12px 28px 12px 14px; text-align: left;
+  border-radius: 16px; background: var(--fundo); border: 0; font: inherit; cursor: pointer; transition: transform .15s ease;
+}
+.mom-ficha__item:active { transform: scale(.97); }
+.mom-ficha__item small { font-size: 12px; color: var(--texto-fraco); }
+.mom-ficha__item strong { font-size: 14px; line-height: 1.3; color: var(--texto); }
+.mom-ficha__lapis { position: absolute; top: 12px; right: 11px; color: var(--texto-fraco); }
 
 /* alinhar os fios */
 .mom--alinhar { justify-content: flex-start; padding-top: var(--e-6); }
-.mom-mecha { width: min(240px, 66%); height: auto; margin: var(--e-5) auto 0; overflow: visible; }
-.mom-mecha path { fill: none; stroke: var(--ml-nude-medio); stroke-width: 5; stroke-linecap: round; transition: stroke 1.2s ease; }
-.mom-mecha--pronta path { stroke: var(--ml-dourado); }
+.mom-mecha { width: min(200px, 56%); height: auto; margin: var(--e-4) auto 0; overflow: visible; filter: drop-shadow(0 10px 18px rgba(46, 38, 30, .12)); }
 .mom-deslizar { position: relative; height: 64px; border-radius: 999px; background: var(--ml-nude); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; cursor: grab; }
 .mom-deslizar:focus-visible { outline: 2px solid var(--ml-dourado); outline-offset: 3px; }
 .mom-deslizar__brilho { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(198, 165, 106, .45)); }
@@ -116,5 +123,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mom-cartao__reflexo { animation: none; }
-  .mom-mecha path { transition: none; }
 }
+
+/* criando a conta */
+.mom--criando { gap: var(--e-5); }
+.mom-criando__anel { position: relative; width: 108px; height: 108px; display: grid; place-items: center; border-radius: 50%; background: var(--ml-nude); }
+.mom-criando__giro { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--ml-dourado); border-right-color: var(--ml-dourado); }
+.mom-criando__passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.mom-criando__passos li { display: flex; align-items: center; gap: 10px; font-size: var(--t-md); color: var(--texto-fraco); transition: color .4s ease; }
+.mom-criando__passos li.feito { color: var(--texto); font-weight: 600; }
+.mom-criando__passos li > span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--ml-nude-medio); color: var(--ml-sobre-dourado); transition: background .4s ease; }
+.mom-criando__passos li.feito > span { background: var(--ml-dourado); box-shadow: none; }

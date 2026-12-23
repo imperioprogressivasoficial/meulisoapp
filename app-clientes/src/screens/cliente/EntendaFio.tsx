@@ -1,8 +1,8 @@
 /**
- * "Entenda o seu fio": cinco cartões no começo do primeiro acesso, antes das perguntas.
+ * "Entenda o seu fio": seis cartões no começo do primeiro acesso, antes das perguntas.
  * Explica em linguagem simples como o cabelo nasce, o ciclo de vida do fio, as camadas,
- * o que desgasta e por que existe o cronograma capilar. Cada cartão traz a fonte.
- * O progresso é um fio dourado dividido em cinco trechos, que vai se preenchendo.
+ * o que desgasta, por que tratar antes e depois da química e por que existe o cronograma capilar. Cada cartão traz a fonte.
+ * O progresso é um fio dourado dividido em seis trechos, que vai se preenchendo.
  */
 import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -57,7 +57,13 @@ const CARTOES: Cartao[] = [
     fontes: ['robbins2012', 'gavazzoni2015'],
   },
   {
-    sobre: '5 · O cronograma capilar', titulo: 'Cada etapa repõe uma coisa',
+    img: 'anatomia', sobre: '5 · Química e tratamento', titulo: 'Por que tratar antes e depois da química',
+    texto: <>A progressiva age <strong>dentro do fio</strong>, no córtex. Um fio ressecado ou fraco recebe a química pior e sofre mais. Tratado, ele chega forte, e o liso fica mais bonito e dura mais.</>,
+    destaque: 'Tratamento não é um extra: é o que mantém o cabelo saudável entre uma progressiva e outra.',
+    fontes: ['robbins2012', 'gavazzoni2015'],
+  },
+  {
+    sobre: '6 · O cronograma capilar', titulo: 'Cada etapa repõe uma coisa',
     texto: 'O Meu Liso decide qual etapa vem em cada lavagem, de acordo com o seu fio. Você só marca o que fez.',
     fontes: ['gavazzoni2015', 'keis2005', 'malinauskyte2021'],
   },

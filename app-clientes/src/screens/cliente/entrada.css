@@ -10,8 +10,11 @@
 
 .ob-tela {
   flex: 1; display: flex; flex-direction: column; gap: var(--e-5);
-  padding: var(--e-4) var(--e-5) calc(env(safe-area-inset-bottom) + var(--e-6));
+  padding: var(--e-4) var(--e-5) calc(env(safe-area-inset-bottom) + 44px);
 }
+/* Safari do iPhone: a barra de endereço flutua sobre o fim da tela; o botão fica acima dela */
+.ios-navegador .ob-tela { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+.ios-navegador .ob { min-height: 100svh; }
 
 /* ---------- topo: voltar + pontinhos ---------- */
 .ob-topo {
@@ -168,6 +171,10 @@
 .ob-lembrete__lista { list-style: none; margin: 0; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); border-radius: var(--r-lg); background: var(--ml-nude); }
 .ob-lembrete__lista li { display: flex; align-items: center; gap: var(--e-3); font-weight: 600; color: var(--texto); }
 .ob-lembrete__lista svg { color: var(--acento-icone); flex-shrink: 0; }
+.ob-lembrete__ok { display: flex; flex-direction: column; align-items: center; gap: var(--e-3); padding: var(--e-6) var(--e-5); border-radius: var(--r-lg); background: var(--ml-nude); text-align: center; }
+.ob-lembrete__ok strong { font-size: 22px; line-height: 1.2; color: var(--texto); }
+.ob-lembrete__ok p { margin: 0; font-size: var(--t-md); line-height: 1.5; color: var(--texto-suave); }
+.ob-lembrete__ok-icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ml-dourado); color: var(--ml-sobre-dourado); }
 .ob-tela--lembretes .ob-pergunta { text-align: center; }
 
 /* ---------- Meu perfil de cabelo (mesmas perguntas, dentro do app) ---------- */
@@ -218,5 +225,6 @@
 .ob-tile--sel, .ob-escolha--sel { background: var(--ml-dourado); border-color: var(--ml-dourado); color: var(--ml-sobre-dourado); }
 .ob-tile--sel small, .ob-escolha--sel small, .ob-escolha--sel .ob-escolha__texto small { color: var(--ml-sobre-dourado); opacity: .78; }
 .ob-tile__marca, .ob-escolha__marca { background: transparent; border-color: var(--ml-nude-medio); }
-.ob-tile--sel .ob-tile__marca, .ob-escolha--sel .ob-escolha__marca { background: var(--fundo); border-color: var(--fundo); color: var(--ml-sobre-dourado); }
+/* marcado: disco claro com ✓ escuro, igual no modo claro e no escuro */
+.ob-tile--sel .ob-tile__marca, .ob-escolha--sel .ob-escolha__marca { background: #FFFDF8; border-color: #FFFDF8; color: #2E261E; }
 .ob--embutido .ob-pergunta { text-align: left; align-items: stretch; }

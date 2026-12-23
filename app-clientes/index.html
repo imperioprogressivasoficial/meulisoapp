@@ -25,9 +25,21 @@
         } catch (e) {}
       })()
     </script>
+    <style>
+      .abertura { position: fixed; inset: 0; display: grid; place-items: center; background: #FFFDF8; }
+      [data-tema='escuro'] .abertura { background: #1A1917; }
+      .abertura img { width: 64px; height: auto; animation: abertura-pulsa 1.6s ease-in-out infinite; }
+      @keyframes abertura-pulsa { 0%, 100% { opacity: .45; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .abertura img { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- enquanto o app carrega: o símbolo pulsando (o React troca isto pela primeira tela) -->
+      <div class="abertura" aria-label="Carregando o Meu Liso" role="status">
+        <img src="/marca/simbolo.png" alt="" width="64" height="64" />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

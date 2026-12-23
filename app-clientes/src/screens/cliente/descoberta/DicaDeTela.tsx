@@ -8,7 +8,6 @@ import './primeiros-passos.css'
 
 /** Na primeira vez em cada tela, uma folha curta explica para que ela serve (só uma vez por tela). */
 const DICAS: Record<string, { foto: ChaveFoto; titulo: string; itens: string[] }> = {
-  cuidados: { foto: 'splash', titulo: 'Este é o seu cronograma', itens: ['Hidratação, nutrição e reconstrução, cada uma no dia certo.', 'Toque numa etapa para ver o passo a passo.', 'Marque como feita e o anel do Início avança.'] },
   diario: { foto: 'espelho', titulo: 'Este é o seu diário', itens: ['Dê uma nota de 1 a 5 para frizz, brilho e maciez.', 'Leva um minuto, uma vez por dia.', 'Com alguns dias, o gráfico mostra o que está melhorando.'] },
   evolucao: { foto: 'costas', titulo: 'Aqui fica a sua evolução', itens: ['Uma foto por semana, com a mesma luz e no mesmo lugar.', 'As fotos ficam só na sua conta.', 'Escolha duas e compare o antes e o depois.'] },
   jornada: { foto: 'fios', titulo: 'A Jornada do fio', itens: ['Capítulos curtos, da raiz às pontas, com animações.', 'Cada informação mostra a fonte científica.', 'Comece pelo capítulo sugerido para o seu cabelo.'] },

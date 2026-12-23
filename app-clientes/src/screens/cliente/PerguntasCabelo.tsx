@@ -8,7 +8,6 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Bell, Check, ChevronDown, Lock } from 'lucide-react'
 import { Botao, Campo } from '../../ds/componentes'
-import { toast } from '../../ds/extras'
 import { IlAgendar, IlCabelo, IlCronograma, IlDiagnostico, IlHidratacao, IlNutricao, IlPrancha, IlRaiz, IlReconstrucao, type Icone } from '../../ds/ilustras'
 import {
   CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, temQuimica,
@@ -99,6 +98,7 @@ function useEscolher(mudar: PropsPergunta['mudar'], avancar: () => void) {
 export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continuar' }: PropsPergunta) {
   const escolher = useEscolher(mudar, avancar)
   const [pedindo, setPedindo] = useState(false)
+  const [lembreteOk, setLembreteOk] = useState<'celular' | 'app' | null>(null)
 
   switch (id) {
     case 'nome':
@@ -164,6 +164,23 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
         </>
       )
     case 'quimicas':
+      // veio da Império: a progressiva já está anotada, só pergunta se tem outra química
+      if (r.pos?.dataProgressiva) {
+        const outras: QuimicaAtual[] = (r.quimicas ?? []).filter((x) => x !== 'alisamento' && x !== 'nenhuma')
+        return (
+          <>
+            <Pergunta porque={PORQUE[id]} titulo="Além da progressiva, tem outra química?" texto="A progressiva já está anotada. Marque se tiver mais alguma." />
+            <div className="ob-lista" role="group" aria-label="Outra química no cabelo">
+              <Escolha multipla rotulo="Só a progressiva" selecionada={!outras.length} onClick={() => mudar({ quimicas: ['alisamento'] })} />
+              {QUIMICAS_ATUAIS.filter((o) => o.id !== 'nenhuma' && o.id !== 'alisamento').map((o) => (
+                <Escolha key={o.id} multipla rotulo={o.rotulo} detalhe={o.detalhe} selecionada={outras.includes(o.id)}
+                  onClick={() => mudar({ quimicas: ['alisamento', ...alternar(outras, o.id)] })} />
+              ))}
+            </div>
+            <div className="ob-rodape"><Botao onClick={avancar}>{rotuloAvancar}</Botao></div>
+          </>
+        )
+      }
       return (
         <>
           <Pergunta porque={PORQUE[id]} titulo="Tem química no cabelo?" texto="Pode marcar mais de uma. Isso muda o cuidado com o seu fio." />
@@ -230,23 +247,30 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
         <>
           <div className="ob-lembrete__icone"><IlAgendar size={96} /></div>
           <Pergunta porque={PORQUE[id]} titulo="Quer receber lembretes?" texto="A gente avisa só o que importa para o seu cabelo:" />
+          {lembreteOk ? (
+            <motion.div className="ob-lembrete__ok" role="status" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+              <span className="ob-lembrete__ok-icone" aria-hidden><Check size={26} strokeWidth={2.6} /></span>
+              <strong>{lembreteOk === 'celular' ? 'Lembretes ativados' : 'Combinado!'}</strong>
+              <p>{lembreteOk === 'celular' ? 'Vamos avisar no seu celular no dia de cada cuidado.' : 'Os lembretes aparecem dentro do app. Se quiser no celular, é só ativar depois em Configurações.'}</p>
+            </motion.div>
+          ) : (
           <ul className="ob-lembrete__lista">
             <li><Check size={16} strokeWidth={3} /> No dia de cada etapa do cronograma</li>
             <li><Check size={16} strokeWidth={3} /> Cuidados extras depois de uma química</li>
             <li><Check size={16} strokeWidth={3} /> Quando for hora de uma foto nova na Evolução</li>
           </ul>
-          <div className="ob-rodape pilha-sm">
+          )}
+          {lembreteOk ? <div className="ob-rodape"><Botao onClick={avancar}>Continuar</Botao></div> : <div className="ob-rodape pilha-sm">
             <Botao icone={Bell} disabled={pedindo} onClick={async () => {
               setPedindo(true)
               // o navegador mostra a pergunta dele; se demorar ou não houver suporte, segue com os lembretes do app
               const ok = suportaNotificacoes() ? await Promise.race([pedirPermissao().catch(() => false), new Promise<boolean>((res) => setTimeout(() => res(false), 4000))]) : false
               setPedindo(false)
-              toast(ok ? 'Lembretes ativados.' : 'Combinado: os lembretes aparecem dentro do app. Dá para ativar os avisos do celular em Configurações.')
               mudar({ lembretes: true })
-              avancar()
+              setLembreteOk(ok ? 'celular' : 'app')
             }}>Ativar lembretes</Botao>
             <Botao variante="texto" onClick={() => { mudar({ lembretes: false }); avancar() }}>Agora não</Botao>
-          </div>
+          </div>}
         </>
       )
   }

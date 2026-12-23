@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ultimoTesteMecha } from '../../data/testeMecha'
-import { Bell, CalendarDays, Check, ChevronRight, Clock, Pencil, RotateCcw } from 'lucide-react'
+import { Bell, CalendarDays, Check, ChevronRight, Clock, RotateCcw } from 'lucide-react'
 import { FASES, FOTO_FASE } from '../../data/metodo'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
@@ -11,6 +11,7 @@ import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloDestaque, TituloSe
 import { Alerta, Foto, toast } from '../../ds/extras'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
 import { atualizarOnboarding } from '../../data/acoes'
+import { criarCronogramaDasRespostas } from '../../data/criarCronograma'
 import { cronogramaDasRespostas, quimicaRecente } from '../../data/perfilCabelo'
 import {
   ETAPA, ROTULO_ESTADO, alternarFeito, fecharCiclo, montarPlano, recomecar, situacaoDoCiclo, salvarPerfil, segundaDe, sequenciaDoPlano, useCronograma,
@@ -73,27 +74,17 @@ function Configurar({ cliente }: { cliente: Cliente }) {
     <Alerta tom="info">Você contou que fez uma química recente. Nas duas primeiras semanas o plano usa só hidratação, para proteger o fio.</Alerta>
   )
 
-  if (doCadastro && !editar)
-    return (
-      <Cartao className="cuid-config">
-        <span className="cuid-config__icone"><IlCronograma size={72} /></span>
-        <h2 className="centro">Seu cronograma está quase pronto</h2>
-        <p className="suave centro">Usamos as respostas do seu cadastro. Se algo mudou, é só ajustar.</p>
-        <div className="cuid-respostas">
-          <span><small>Seu fio hoje</small><strong>{ROTULO_ESTADO[doCadastro.estado].titulo}</strong></span>
-          <span><small>Lavagens por semana</small><strong>{doCadastro.lavagens}x</strong></span>
-        </div>
-        {avisoQuimica}
-        <Botao onClick={() => criar(doCadastro.estado, doCadastro.lavagens, doCadastro.lembretes)}>Criar com as respostas do seu cadastro</Botao>
-        <Botao variante="texto" icone={Pencil} onClick={() => setEditar(true)}>Ajustar as respostas</Botao>
-      </Cartao>
-    )
+  // com as respostas do cadastro o cronograma é montado na hora, sem perguntar de novo
+  useEffect(() => {
+    if (doCadastro && !editar) criarCronogramaDasRespostas(cliente)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (doCadastro && !editar) return null
 
   return (
     <Cartao className="cuid-config">
       <span className="cuid-config__icone"><IlCronograma size={72} /></span>
       <h2 className="centro">Monte seu cronograma</h2>
-      <p className="suave centro">Duas perguntas e o plano das próximas 4 semanas fica pronto.</p>
+      <p className="suave centro">Duas perguntas e pronto.</p>
 
       <TituloSecao>Como está seu cabelo hoje?</TituloSecao>
       <div className="pilha-sm">

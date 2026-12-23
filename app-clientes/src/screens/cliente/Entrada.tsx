@@ -10,13 +10,14 @@ import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
-import { Alinhar, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
+import { Alinhar, CriandoConta, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
 import { EntendaFio } from './EntendaFio'
 import { VoceSabia, type IdSaiba } from './VoceSabia'
 import { festejar } from '../../ds/confete'
 import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
 import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
+import { urlLocal, type ChaveFoto } from '../../data/fotos'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
 import { BoasVindasImperio, CorpoImperio } from './PerguntasImperio'
@@ -25,7 +26,7 @@ import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
 type Passagem = 'privacidade' | 'fio' | 'entenda' | 'ficha' | 'alinhar' | 'fase' | 'presente'
-type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
+type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro' | 'criando'
 /**
  * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
  * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
@@ -37,7 +38,7 @@ const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatM
 /** Clientes da Império (link/QR Code): logo depois da privacidade, as perguntas do atendimento e do pós-progressiva. */
 const QUIZ_IMPERIO: Etapa[] = ['privacidade', ...ORDEM_IMPERIO, ...QUIZ.slice(1)]
 /** Telas que só passam (sem botão de voltar para elas). */
-const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar']
+const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar', 'criando']
 const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
@@ -86,6 +87,18 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
     if (ok) { esquecerConvite(); navegar('/inicio') }
   }
 
+  // baixa as fotos do caminho logo no começo: cada tela já abre com a imagem pronta
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const base = import.meta.env.BASE_URL
+      const urls = [
+        ...(['espelho', 'fios', 'splash', 'escova', 'retrato', 'costas'] as ChaveFoto[]).map(urlLocal),
+        ...['raiz', 'ciclo', 'anatomia', 'dano'].map((n) => `${base}img/jornada/${n}-640.webp`),
+      ]
+      urls.forEach((u) => { const img = new Image(); img.decoding = 'async'; img.src = u })
+    }, 300)
+    return () => clearTimeout(t)
+  }, [])
   useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setIds(v)); return () => { vivo = false } }, [])
   useEffect(() => { if (ids?.google) void prepararGoogle() }, [ids?.google])
 
@@ -138,6 +151,8 @@ export function Entrada() {
   const mudar = (p: Partial<RespostasOnboarding>) => setR((x) => ({ ...x, ...p }))
   // a escolha avança depois de um instante: lê as respostas já atualizadas
   const rAtual = useRef(r)
+  // corrigindo uma resposta pela ficha: depois dela, volta para a ficha
+  const corrigindo = useRef(false)
   useLayoutEffect(() => { rAtual.current = r }, [r])
   // login
   const [tel, setTel] = useState('')
@@ -167,6 +182,7 @@ export function Entrada() {
     setDirecao(1); setHistorico((h) => [...h, e]); window.scrollTo({ top: 0 })
   }
   const voltar = () => {
+    corrigindo.current = false
     setDirecao(-1)
     // a tela "Montando o seu plano" é só uma transição: voltar do plano vai direto à última pergunta
     setHistorico((h) => { let n = h.slice(0, -1); while (n.length > 1 && SO_PASSA.includes(n[n.length - 1]!)) n = n.slice(0, -1); return n.length ? n : h })
@@ -175,6 +191,13 @@ export function Entrada() {
   /** Avança a partir de uma pergunta (dois toques rápidos não pulam a seguinte). */
   const avancarDe = (de: Etapa) => {
     const r = rAtual.current
+    if (corrigindo.current && ehPergunta(de)) {
+      corrigindo.current = false
+      setDirecao(1)
+      setHistorico((h) => (h[h.length - 1] === de ? [...h.slice(0, -2), 'ficha'] : h))
+      window.scrollTo({ top: 0 })
+      return
+    }
     let i = quiz.indexOf(de) + 1
     const pula = (e: Etapa) => (ehPergunta(e) && (pularPergunta(e, r) || (e === 'ultima' && !!r.pos?.dataProgressiva)))
       || (ehImperio(e) && pularImperio(e, r, convite?.unidade)) || (e === 'fio' && !r.apelido?.trim())
@@ -198,7 +221,7 @@ export function Entrada() {
 
   let tela: ReactNode
   if (etapa === 'boas-vindas' && convite)
-    tela = <BoasVindasImperio unidade={convite.unidade} onComecar={() => irPara('privacidade')} onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')} />
+    tela = <BoasVindasImperio onComecar={() => irPara('privacidade')} />
   else if (etapa === 'boas-vindas')
     tela = (
       <Intro
@@ -227,7 +250,7 @@ export function Entrada() {
   else if (etapa === 'entenda')
     tela = <EntendaFio aoTerminar={() => avancarDe('entenda')} aoVoltar={voltar} />
   else if (etapa === 'ficha')
-    tela = <FichaDoFio r={r} confirmar={() => avancarDe('ficha')} />
+    tela = <FichaDoFio r={r} confirmar={() => avancarDe('ficha')} editar={(campo) => { corrigindo.current = true; irPara(campo) }} />
   else if (etapa === 'alinhar')
     tela = <Alinhar aoTerminar={() => avancarDe('alinhar')} />
   else if (etapa === 'fase' && r.estado)
@@ -266,6 +289,8 @@ export function Entrada() {
       </>
     )
   }
+  else if (etapa === 'criando')
+    tela = <CriandoConta nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} />
   else if (etapa === 'conta')
     tela = (
       <>
@@ -375,6 +400,9 @@ export function Entrada() {
           e.preventDefault()
           if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
           setEnviando(true)
+          irPara('criando')
+          // a animação de "criando sua conta" roda antes: quando a conta existe, o app já abre o Início
+          await new Promise((ok) => setTimeout(ok, 2300))
           const id = await cadastrar({
             marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
             telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
@@ -382,7 +410,7 @@ export function Entrada() {
             ...origem,
           })
           setEnviando(false)
-          if (!id) return // o erro já apareceu num aviso
+          if (!id) { setDirecao(-1); setHistorico((h) => (h[h.length - 1] === 'criando' ? h.slice(0, -1) : h)); return } // o erro já apareceu num aviso
           esquecerConvite()
           navegar('/inicio')
         }}
@@ -425,7 +453,7 @@ export function Entrada() {
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
   return (
     <div className="ob">
-      {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda'].includes(etapa) && (
+      {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda', 'fase', 'criando'].includes(etapa) && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
           {passo >= 0 && (ehPergunta(etapa) || ehImperio(etapa)) ? (

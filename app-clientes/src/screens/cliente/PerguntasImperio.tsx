@@ -17,26 +17,24 @@ import { Escolha, Pergunta } from './PerguntasCabelo'
 import './imperio.css'
 
 /* ---------- boas-vindas de quem chega pelo link ---------- */
-export function BoasVindasImperio({ unidade, onComecar, onTenhoConta }: { unidade?: string; onComecar: () => void; onTenhoConta: () => void }) {
-  const nome = UNIDADES.find((u) => u.id === unidade)?.nome
+export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
         <Foto chave="espelho" prioridade />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
-          <span>Presente da Império</span>
-          <strong>{DIAS_IMPERIO} dias grátis <span aria-hidden>🎁</span></strong>
+          <span>A Império te dá</span>
+          <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
         </motion.div>
       </motion.div>
       <motion.div className="imp-boas__texto" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
         <SimboloMeuLiso altura={34} />
-        <p className="imp-boas__sobre">Cliente Império Progressivas{nome ? ` · ${nome}` : ''}</p>
+        <p className="imp-boas__sobre">Cliente Império Progressivas</p>
         <h1>Seu liso merece continuar lindo em casa</h1>
         <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
       </motion.div>
       <div className="ob-rodape">
         <Botao onClick={onComecar}>Começar</Botao>
-        <Botao variante="texto" onClick={onTenhoConta}>Já tenho conta</Botao>
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Check, ChevronRight, Clock, Lock, X } from 'lucide-react'
 import { focoFoto, urlLocal, type ChaveFoto } from '../../../data/fotos'
 import { useDiario } from '../../../data/diario'
@@ -79,51 +79,40 @@ export function PrimeirosPassos({ cliente }: { cliente: Cliente }) {
         <button className="pp__fechar" onClick={fechar} aria-label="Ocultar a primeira semana"><X size={18} /></button>
       </header>
 
-      <AnimatePresence mode="wait">
-        {atual ? (
-          <motion.button
-            key={atual.id} className="pp__agora" onClick={() => navegar(atual.rota)}
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <motion.img src={urlLocal(atual.foto)} alt="" className="pp__agora-foto" style={focoFoto(atual.foto)}
-              initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: reduzido ? 0 : 1.2, ease: [0.2, 0.8, 0.2, 1] }} />
-            <span className="pp__agora-veu" aria-hidden />
-            <span className="pp__agora-texto">
-              <span className="pp__selo"><Clock size={13} aria-hidden /> Agora · {atual.tempo}</span>
-              <strong>{atual.titulo}</strong>
-              <span>{atual.porque}</span>
-              <span className="pp__agora-acao">{atual.acao} <ChevronRight size={17} aria-hidden /></span>
-            </span>
-          </motion.button>
-        ) : (
-          <motion.div key="espera" className="pp__espera" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            {completa
-              ? <><strong>Você já conhece tudo.</strong><span>Agora é seguir o plano. O círculo do Início mostra o cuidado de cada dia.</span><button onClick={fechar}>Ocultar este quadro</button></>
-              : <><strong>Por hoje é isso.</strong><span>{proximoBloqueado ? `${liberaEm(proximoBloqueado)}: ${proximoBloqueado.titulo.toLowerCase()}.` : ''} Um passo por dia, no seu ritmo.</span></>}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <ol className="pp__lista">
+      <ol className="pp__bolas">
         {passos.map((p, i) => {
           const bloqueado = !p.feito && p.dia > diaAtual
           const estado = p.feito ? 'feito' : bloqueado ? 'bloqueado' : p === atual ? 'atual' : 'livre'
           return (
-            <motion.li key={p.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduzido ? 0 : 0.04 * i }}>
+            <motion.li key={p.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduzido ? 0 : 0.05 * i }}>
               <button
-                className={`pp__passo pp__passo--${estado}`}
+                className={`pp__bola pp__bola--${estado}`}
                 onClick={() => (bloqueado ? toast(`${liberaEm(p)}. Um passo por dia, para não virar obrigação.`) : navegar(p.rota))}
                 aria-label={`${p.titulo}${p.feito ? ', feito' : bloqueado ? `, ${liberaEm(p).toLowerCase()}` : ''}`}
               >
-                <img src={urlLocal(p.foto)} alt="" loading="lazy" style={focoFoto(p.foto)} />
-                <span className="pp__passo-marca" aria-hidden>{p.feito ? <Check size={14} strokeWidth={3} /> : bloqueado ? <Lock size={12} /> : i + 1}</span>
-                <span className="pp__passo-titulo">{bloqueado ? liberaEm(p) : p.titulo}</span>
+                <span className="pp__bola-anel">
+                  <img src={urlLocal(p.foto)} alt="" loading="lazy" style={focoFoto(p.foto)} />
+                  <span className="pp__bola-marca" aria-hidden>{p.feito ? <Check size={12} strokeWidth={3} /> : bloqueado ? <Lock size={11} /> : i + 1}</span>
+                </span>
+                <span className="pp__bola-rotulo">{bloqueado ? liberaEm(p).replace('Libera ', '') : p.titulo}</span>
               </button>
             </motion.li>
           )
         })}
       </ol>
+
+      {atual ? (
+        <button className="pp__agora" onClick={() => navegar(atual.rota)}>
+          <span><small><Clock size={12} aria-hidden /> Agora · {atual.tempo}</small><strong>{atual.titulo}</strong></span>
+          <ChevronRight size={20} aria-hidden />
+        </button>
+      ) : (
+        <div className="pp__espera">
+          {completa
+            ? <><strong>Você já conhece tudo.</strong><button onClick={fechar}>Ocultar</button></>
+            : <><strong>Por hoje é isso.</strong><span>{proximoBloqueado ? `${liberaEm(proximoBloqueado)}: ${proximoBloqueado.titulo.toLowerCase()}.` : 'Um passo por dia.'}</span></>}
+        </div>
+      )}
     </section>
   )
 }
