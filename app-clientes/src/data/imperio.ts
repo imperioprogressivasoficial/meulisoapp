@@ -71,7 +71,7 @@ export const CASA = [
   { id: 'leave-in', rotulo: 'Leave-in' },
   { id: 'protetor', rotulo: 'Protetor térmico' },
   { id: 'oleo', rotulo: 'Óleo ou sérum' },
-  { id: 'nada', rotulo: 'Quase nada' },
+  { id: 'nada', rotulo: 'Não tenho nenhum' },
 ] as const
 export type TipoCasa = (typeof CASA)[number]['id']
 
@@ -111,18 +111,18 @@ export function aplicarProgressiva(r: RespostasOnboarding, data: string, hoje: s
 
 /* ---------- perguntas do link da Império (telas em screens/cliente/PerguntasImperio.tsx) ---------- */
 export type IdImperio = 'imp-unidade' | 'imp-quando' | 'imp-procedimento' | 'imp-tratamento' | 'imp-atendimento' | 'imp-resultado' | 'imp-comprou' | 'imp-marca' | 'imp-kit' | 'imp-indicacao' | 'imp-casa'
-export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-quando', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-comprou', 'imp-marca', 'imp-kit', 'imp-indicacao', 'imp-casa']
+export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-quando', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-comprou', 'imp-marca', 'imp-kit', 'imp-casa', 'imp-indicacao']
 export const ehImperio = (e: string): e is IdImperio => (ORDEM_IMPERIO as string[]).includes(e)
 
 /**
  * Comprou algum produto? → foi da Império? → qual kit a profissional recomendou.
- * Quem não comprou, ou comprou de outra marca, vê a oferta dos kits.
+ * Quem não comprou, ou comprou de outra marca, diz o que tem em casa e vê a oferta dos kits.
  */
 export function pularImperio(id: IdImperio, r: RespostasOnboarding, unidadeDoLink?: string) {
   const i = r.imperio
   if (id === 'imp-unidade') return !!unidadeDoLink
   if (id === 'imp-marca') return i?.comprou !== true
   if (id === 'imp-kit') return !(i?.comprou === true && i.marca === 'imperio')
-  if (id === 'imp-indicacao') return i?.comprou === true && i.marca === 'imperio'
+  if (id === 'imp-casa' || id === 'imp-indicacao') return i?.comprou === true && i.marca === 'imperio'
   return false
 }

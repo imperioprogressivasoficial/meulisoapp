@@ -203,7 +203,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
     case 'imp-casa':
       return (
         <>
-          <Pergunta titulo="O que você tem em casa?" texto="Marque tudo o que você usa hoje, de qualquer marca. A rotina do pós-progressiva aproveita o que você já tem." />
+          <Pergunta titulo="Quais produtos você tem em casa?" texto="Marque tudo o que você usa hoje, de qualquer marca. Se não tiver nenhum, tudo bem: o seu plano começa do zero." />
           <div className="ob-chips" aria-label="Produtos que você tem">
             {CASA.map((c) => {
               const sel = (pos.casa ?? []).includes(c.id)

@@ -154,6 +154,28 @@ const FINALIZACAO: Record<TipoCabelo, Omit<CartaoPlano, 'id' | 'ilustra'>> = {
  * Monta de 2 a 5 cartões a partir de todas as respostas, do mais urgente ao mais geral.
  * `aviso` aparece abaixo dos cartões quando há um cuidado importante (ex.: descoloração).
  */
+/** Produtos que ela tem em casa (link da Império): o que já dá para fazer e o que falta no cronograma. */
+const MASCARAS = [
+  { id: 'mascara-hidratacao', nome: 'hidratação' },
+  { id: 'mascara-nutricao', nome: 'nutrição' },
+  { id: 'mascara-reconstrucao', nome: 'reconstrução' },
+]
+function cartaoCasa(casa?: string[]): CartaoPlano | undefined {
+  if (!casa?.length) return undefined
+  const tem = MASCARAS.filter((m) => casa.includes(m.id)).map((m) => m.nome)
+  const falta = MASCARAS.filter((m) => !casa.includes(m.id)).map((m) => m.nome)
+  const lista = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}` : xs[0]
+  const semProtetor = !casa.includes('protetor')
+  const texto = casa.includes('nada') || !casa.some((c) => c !== 'nada')
+    ? 'Para começar o cronograma, o básico é um shampoo suave e uma máscara de hidratação. Depois entram nutrição e reconstrução.'
+    : falta.length === 0
+      ? `Você já tem as três máscaras do cronograma: dá para seguir completo desde a primeira semana.${semProtetor ? ' Só falta um protetor térmico para os dias de calor.' : ''}`
+      : tem.length
+        ? `Com a máscara de ${lista(tem)} você já começa. Para o cronograma completo, falta máscara de ${lista(falta)}.`
+        : `Você ainda não tem máscara. Comece por uma de hidratação; depois entram ${lista(falta.filter((f) => f !== 'hidratação'))}.`
+  return { id: 'casa', ilustra: 'hidratacao', tom: 'areia', titulo: 'Seus produtos em casa', texto }
+}
+
 export function montarPlanoInicial(r: Partial<RespostasOnboarding>): { cartoes: CartaoPlano[]; aviso?: string } {
   const objetivos = r.objetivos ?? []
   const incomodos = r.incomodos ?? []
@@ -199,9 +221,11 @@ export function montarPlanoInicial(r: Partial<RespostasOnboarding>): { cartoes: 
   if (r.calor === 'sempre')
     cartoes.push({ id: 'calor', ilustra: 'prancha', tom: 'rosa', titulo: 'Proteção do calor', texto: 'Protetor térmico sempre antes do secador, do difusor ou da chapinha, e temperatura moderada.' })
 
-  // até 3 cuidados mais urgentes, depois o cronograma (sempre) e o diário
+  // até 3 cuidados mais urgentes, depois o cronograma (sempre), o que ela tem em casa e o diário
   const cronograma = cartoes.find((c) => c.id === 'cronograma')!
   const principais = [...cartoes.filter((c) => c !== cronograma).slice(0, 3), cronograma]
+  const casa = cartaoCasa(r.pos?.casa)
+  if (casa) principais.push(casa)
   principais.push({
     id: 'diario', ilustra: 'diario', tom: 'areia', titulo: 'Diário do cabelo',
     texto: objetivos.includes('entender') ? 'Um minuto por dia para entender seu cabelo: o app mostra o que melhora e o que piora.' : 'Um minuto por dia: frizz, brilho e maciez num gráfico, para ver o que funciona.',
