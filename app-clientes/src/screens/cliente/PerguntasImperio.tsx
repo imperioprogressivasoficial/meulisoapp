@@ -6,8 +6,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Camera, Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
-import { VideoLoop } from '../../ds/extras'
-import { FOTOS, urlLocal } from '../../data/fotos'
+import { Foto } from '../../ds/extras'
 import {
   CASA, DIAS_IMPERIO, KITS, LOJA, PROCEDIMENTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
   aplicarProgressiva, dataDaProgressiva, linkComprar, type IdImperio, type KitImperio,
@@ -48,7 +47,7 @@ export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
-        <VideoLoop nome="boas-vindas-movimento" rotulo={FOTOS.boasVindas.alt} foco={FOTOS.boasVindas.foco} poster={urlLocal('boasVindas')} prioridade />
+        <Foto chave="boasVindas" prioridade />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
           <span>Você ganhou</span>
           <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
