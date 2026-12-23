@@ -34,6 +34,15 @@ services:
       SMTP_DE: ${SMTP_DE:-}
       # Contas que veem "Números do app" no Perfil (e-mails separados por vírgula).
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # App Android: impressões SHA-256 das chaves (a de envio e a da Play Console), separadas por vírgula.
+      # Com elas o site responde /.well-known/assetlinks.json e o app abre em tela cheia.
+      ANDROID_SHA256: ${ANDROID_SHA256:-}
+      # Assistente: chave da Anthropic (só aqui, nunca no código) e ASSISTENTE_LIBERADO=1 para abrir a todas.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASSISTENTE_LIBERADO: ${ASSISTENTE_LIBERADO:-}
+      # Entrar com Google e com Apple: IDs públicos dos clientes OAuth (sem eles, esse login fica desligado).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
     volumes:
       - meuliso_dados:/data
     labels:

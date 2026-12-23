@@ -22,6 +22,12 @@ sem publicar versão nova na loja.
 3. O arquivo sai em `app/build/outputs/bundle/release/app-release.aab`.
 4. A cada versão nova, aumente `versionCode` (e `appVersionCode` em `twa-manifest.json`).
 
+## Testar no celular antes da loja
+
+`./gradlew assembleRelease` gera `app/build/outputs/apk/release/app-release.apk`, assinado com a mesma chave de envio.
+Instale no Android (permitir "fontes desconhecidas"). Como a impressão da chave de envio já está na VPS, ele abre em
+tela cheia, com notificações nativas.
+
 ## Depois do primeiro envio: tela cheia (sem barra do navegador)
 
 No Play Console: **Configuração → Integridade do app → Assinatura de apps**, copie a impressão **SHA-256** da
@@ -65,9 +71,10 @@ chave de assinatura do app. Na VPS (Docker Manager, projeto meuliso), coloque na
 **Site:** https://meuliso.n8nimperio.tech/#/conheca
 **Política de privacidade:** https://meuliso.n8nimperio.tech/#/privacidade
 
-**Imagens** (geradas a partir do app atual):
+**Imagens** (geradas a partir do app atual, com a conta de demonstração):
 - Ícone 512×512: `store_icon.png` (nesta pasta)
-- Imagem de destaque 1024×500 e 6 capturas de tela de celular 1080×1920: enviadas no chat
+- Imagem de destaque 1024×500: `loja/destaque-1024x500.png`
+- 7 capturas de tela de celular 1080×1920: `loja/captura-1.png` a `loja/captura-7.png`
 
 ---
 
@@ -83,7 +90,7 @@ chave de assinatura do app. Na VPS (Docker Manager, projeto meuliso), coloque na
 | Recursos financeiros | Não oferece |
 | Saúde | Não é app de saúde/medicina; é de beleza (cuidado com o cabelo) |
 | Status do comerciante | Não vende nada pelo app por enquanto |
-| Detalhes do login | Login com e-mail e senha. Criar uma conta de teste e colar a senha no Console (o Bruno cola a senha) |
+| Detalhes do login | Login com e-mail e senha. Conta de teste para o revisor: **demo@meuliso.app** / **meuliso2026** (conta de demonstração com dados fictícios; volta ao início todo dia e não pode ser excluída nem ter a senha trocada) |
 
 ### Segurança dos dados
 
@@ -110,5 +117,9 @@ Não coletado: localização, contatos, dados financeiros, mensagens, áudio, ar
 
 - [ ] Política de Privacidade e Termos **sem a faixa de rascunho**: preencher razão social, CNPJ e e-mail do
       encarregado de dados e fazer a revisão jurídica (o Google lê a política).
-- [ ] Conta de teste criada e senha colada em "Detalhes do login".
+- [x] Conta de teste criada (demo@meuliso.app); falta colar em "Detalhes do login".
+- [x] `.aab` 1.0.0 (versionCode 1) gerado e assinado com a chave de envio; impressão SHA-256 da chave de envio já
+      configurada na VPS (`ANDROID_SHA256`), então o `.apk` de teste abre em tela cheia.
+- [ ] Depois do primeiro envio, somar a impressão da **chave de assinatura do app** (Play Console) em `ANDROID_SHA256`,
+      separada por vírgula.
 - [ ] Países: só Brasil.
