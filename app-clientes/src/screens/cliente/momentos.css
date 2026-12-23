@@ -65,20 +65,56 @@
 /* fio que se desenha */
 .mom-fio { width: min(260px, 70%); height: auto; margin-bottom: var(--e-5); overflow: visible; }
 
-/* ficha do fio */
-.mom-ficha { margin-top: var(--e-1); padding: var(--e-4); border-radius: 24px; text-align: left; background: var(--ml-nude); }
-.mom-ficha__topo { display: flex; align-items: center; gap: var(--e-3); padding: 0 var(--e-1) var(--e-4); }
-.mom-ficha__topo strong { display: block; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--texto); }
-.mom-ficha__topo small { color: var(--acento-texto); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.mom-ficha__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mom-ficha__item {
-  position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 68px; padding: 12px 28px 12px 14px; text-align: left;
-  border-radius: 16px; background: var(--fundo); border: 0; font: inherit; cursor: pointer; transition: transform .15s ease;
+/* ficha do fio: um recibo saindo da impressora (papel claro nos dois temas, como papel de verdade) */
+.mom--ficha { gap: 0; }
+.recibo-impressora { position: relative; width: min(330px, 100%); margin: var(--e-4) auto 0; }
+.recibo-impressora__fenda {
+  position: relative; z-index: 2; height: 14px; margin: 0 -10px; border-radius: 999px;
+  background: linear-gradient(180deg, #3A3027, #1E1813); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .5);
 }
-.mom-ficha__item:active { transform: scale(.97); }
-.mom-ficha__item small { font-size: 12px; color: var(--texto-fraco); }
-.mom-ficha__item strong { font-size: 14px; line-height: 1.3; color: var(--texto); }
-.mom-ficha__lapis { position: absolute; top: 12px; right: 11px; color: var(--texto-fraco); }
+:root[data-tema='escuro'] .recibo-impressora__fenda { background: linear-gradient(180deg, #0B0907, #000); box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, .08); }
+.recibo-impressora__saida { position: relative; margin: -7px 6px 0; overflow: hidden; padding: 0 10px 22px; }
+/* sombra fica num invólucro: a máscara do picotado cortaria a sombra do próprio papel */
+.recibo-sombra { filter: drop-shadow(0 10px 14px rgba(46, 38, 30, .16)) drop-shadow(0 1px 1px rgba(46, 38, 30, .10)); }
+:root[data-tema='escuro'] .recibo-sombra { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
+.recibo {
+  --papel: #FFFDF8; --tinta: #2E261E; --tinta-fraca: #8A7B66; --dente: 9px;
+  position: relative; padding: 18px 18px 26px; color: var(--tinta); text-align: left;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(198, 165, 106, .07), transparent 70%),
+    linear-gradient(180deg, #FFFEFA, var(--papel) 40%, #FBF7EE);
+  /* picotado embaixo (o alto sai da fenda) */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--dente) * 2) var(--dente) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--dente) + 1px) no-repeat;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--dente) * 2) var(--dente) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--dente) + 1px) no-repeat;
+}
+.recibo__topo { display: grid; justify-items: center; gap: 2px; padding-bottom: 12px; text-align: center; }
+.recibo__topo strong { margin-top: 4px; font-size: 15px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.recibo__topo span { font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #9A7B45; }
+.recibo__dados { display: grid; gap: 3px; margin: 0; padding: 10px 0 12px; border-top: 1px dashed rgba(46, 38, 30, .28); }
+.recibo__dados div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.recibo__dados dt { color: var(--tinta-fraca); }
+.recibo__dados dd { margin: 0; font-weight: 600; text-align: right; }
+/* linha de corte: tracejado com os dois furinhos nas laterais, como recibo de tesoura */
+.recibo__corte { position: relative; height: 1px; margin: 2px -18px; border-top: 1.5px dashed rgba(46, 38, 30, .32); }
+.recibo__corte::before, .recibo__corte::after { content: ''; position: absolute; top: -8px; width: 15px; height: 15px; border-radius: 50%; background: var(--fundo); }
+.recibo__corte::before { left: -8px; } .recibo__corte::after { right: -8px; }
+.recibo__linhas { list-style: none; margin: 0; padding: 8px 0; }
+.recibo__linhas button {
+  position: relative; display: flex; align-items: baseline; gap: 6px; width: 100%; padding: 8px 18px 8px 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 6px; transition: background .15s ease;
+}
+.recibo__linhas button:active { background: rgba(198, 165, 106, .16); }
+.recibo__rotulo { flex-shrink: 0; font-size: 12.5px; color: var(--tinta-fraca); }
+.recibo__pontos { flex: 1; min-width: 12px; border-bottom: 1.5px dotted rgba(46, 38, 30, .28); transform: translateY(-3px); }
+.recibo__linhas strong { max-width: 56%; font-size: 13.5px; font-weight: 700; text-align: right; line-height: 1.25; }
+.recibo__lapis { position: absolute; right: 0; top: 50%; translate: 0 -50%; color: #B79A66; }
+.recibo__total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 12px 0 14px; }
+.recibo__total span { white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-fraca); }
+.recibo__total strong { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.recibo__barras { display: block; width: 72%; height: 34px; margin: 0 auto; fill: var(--tinta); opacity: .86; }
+.recibo__rodape { margin: 8px 0 0; text-align: center; font-size: 11px; letter-spacing: .08em; color: var(--tinta-fraca); }
 
 /* alinhar os fios */
 .mom--alinhar { justify-content: flex-start; padding-top: var(--e-6); }

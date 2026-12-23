@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, Eye, EyeOff, MessageCircle } from 'lucide-react'
 import { Botao, Campo, CampoAniversario, TituloDestaque } from '../../ds/componentes'
@@ -26,19 +26,21 @@ import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
 type Passagem = 'privacidade' | 'fio' | 'entenda' | 'ficha' | 'alinhar' | 'fase' | 'presente'
-type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro' | 'criando'
+type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro' | 'cadastro-whats' | 'cadastro-senha' | 'cadastro-niver' | 'criando'
 /**
  * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
  * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
  */
 const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
-  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha', 'alinhar'],
+  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha'], // 'alinhar' volta quando chegar o vídeo realista da mecha
 }
 const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
 /** Clientes da Império (link/QR Code): logo depois da privacidade, as perguntas do atendimento e do pós-progressiva. */
 const QUIZ_IMPERIO: Etapa[] = ['privacidade', ...ORDEM_IMPERIO, ...QUIZ.slice(1)]
 /** Telas que só passam (sem botão de voltar para elas). */
 const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar', 'criando']
+/** Cadastro (com servidor) em etapas curtas: nome e e-mail, WhatsApp, senha, aniversário. */
+const CADASTRO: Etapa[] = ['cadastro', 'cadastro-whats', 'cadastro-senha', 'cadastro-niver']
 const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
@@ -246,7 +248,7 @@ export function Entrada() {
   else if (ehImperio(etapa))
     tela = <CorpoImperio id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
   else if (ehPergunta(etapa))
-    tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
+    tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} primeiroAcesso />
   else if (ehSaiba(etapa))
     tela = <VoceSabia id={etapa} r={r} avancar={() => avancarDe(etapa)} />
   else if (etapa === 'presente')
@@ -400,65 +402,114 @@ export function Entrada() {
     const online = modoNuvem()
     const senhaOk = senha.length >= 8
     const emailOk = EMAIL_OK.test(email.trim())
-    const whatsOk = online ? digitosWhats.length === 0 || digitosWhats.length >= 10 : !pedirWhats || digitosWhats.length >= 10
-    tela = (
-      <form
-        className="pilha"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
-          setEnviando(true)
-          irPara('criando')
-          // a animação de "criando sua conta" roda antes: quando a conta existe, o app já abre o Início
-          await new Promise((ok) => setTimeout(ok, 2300))
-          const id = await cadastrar({
-            marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
-            telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
-            ...(online ? { email: email.trim(), senha } : {}),
-            ...origem,
-          })
-          setEnviando(false)
-          if (!id) { setDirecao(-1); setHistorico((h) => (h[h.length - 1] === 'criando' ? h.slice(0, -1) : h)); return } // o erro já apareceu num aviso
-          esquecerConvite()
-          navegar('/inicio')
-        }}
-      >
-        <Pergunta titulo="Faça seu cadastro" texto={online ? (temProvedor ? 'Entre com Google ou Apple, ou crie com e-mail e senha.' : 'Crie com e-mail e senha para guardar o seu plano.') : 'Só o essencial para guardar o seu plano.'} />
-        {online && <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing, ...origem }} />}
+    const nomeOk = nome.trim().length >= 2
+    const whatsCompleto = digitosWhats.length >= 10 && digitosWhats.length <= 11
+    const whatsOk = online ? whatsCompleto : !pedirWhats || digitosWhats.length >= 10
+    const niverOk = /^\d{2}-\d{2}$/.test(aniversario)
+    const criarConta = async () => {
+      if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
+      setEnviando(true)
+      irPara('criando')
+      // a animação de "criando sua conta" roda antes: quando a conta existe, o app já abre o Início
+      await new Promise((ok) => setTimeout(ok, 2300))
+      const id = await cadastrar({
+        marketing, nome: nome.trim(), aniversario: aniversario || undefined, onboarding: respostas,
+        telefone: online ? digitosWhats : pedirWhats ? digitosWhats : digitos,
+        ...(online ? { email: email.trim(), senha } : {}),
+        ...origem,
+      })
+      setEnviando(false)
+      if (!id) { setDirecao(-1); setHistorico((h) => (h[h.length - 1] === 'criando' ? h.slice(0, -1) : h)); return } // o erro já apareceu num aviso
+      esquecerConvite()
+      navegar('/inicio')
+    }
+    const aceiteTermos = (
+      <label className="aceite">
+        <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
+        <span>Li e aceito os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>. Minhas respostas sobre o cabelo são usadas só para personalizar o app.</span>
+      </label>
+    )
+    const avancarCadastro = (e: FormEvent, pode: boolean) => {
+      e.preventDefault()
+      if (!pode) return
+      const i = CADASTRO.indexOf(etapa)
+      if (i >= 0 && i < CADASTRO.length - 1) irPara(CADASTRO[i + 1]!)
+      else void criarConta()
+    }
+    if (online && etapa === 'cadastro')
+      tela = (
+        <form className="ob-form ob-cad" onSubmit={(e) => avancarCadastro(e, nomeOk && emailOk)}>
+          <Pergunta titulo="Crie a sua conta" texto={temProvedor ? 'Entre com Google ou Apple, ou comece pelo seu nome e e-mail.' : 'Primeiro, o seu nome e o seu e-mail.'} />
+          <BotoesProvedores extra={{ onboarding: respostas, nome: nome.trim() || r.apelido?.trim() || undefined, marketing, ...origem }} />
+          <Campo rotulo="Nome completo" placeholder="Seu nome e sobrenome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" autoFocus={!nome} />
+          <Campo rotulo="E-mail" placeholder="Seu melhor e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" autoFocus={!!nome} />
+          {email.includes('@') && !emailOk && email.length > 5 && <Alerta tom="aviso">Confira o e-mail: falta alguma parte, como o .com.</Alerta>}
+          <div className="ob-rodape pilha-sm">
+            <Botao type="submit" disabled={!nomeOk || !emailOk}>Continuar</Botao>
+            <Botao type="button" variante="texto" onClick={() => irPara('entrar')}>Já tenho conta</Botao>
+          </div>
+        </form>
+      )
+    else if (online && etapa === 'cadastro-whats')
+      tela = (
+        <form className="ob-form ob-cad" onSubmit={(e) => avancarCadastro(e, whatsCompleto)}>
+          <Pergunta titulo="Qual é o seu WhatsApp?" texto="Para a equipe do Meu Liso falar com você quando precisar." />
+          <Campo rotulo="WhatsApp com DDD" placeholder="(71) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" autoFocus />
+          {whats && !whatsCompleto && digitosWhats.length >= 8 && <Alerta tom="aviso">Digite o DDD e o número, por exemplo (71) 99999-9999.</Alerta>}
+          <label className="aceite">
+            <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+            <span>Quero receber dicas e novidades do Meu Liso pelo WhatsApp (opcional).</span>
+          </label>
+          <div className="ob-rodape"><Botao type="submit" disabled={!whatsCompleto}>Continuar</Botao></div>
+        </form>
+      )
+    else if (online && etapa === 'cadastro-senha')
+      tela = (
+        <form className="ob-form ob-cad" onSubmit={(e) => avancarCadastro(e, senhaOk)}>
+          <Pergunta titulo="Crie uma senha" texto="Com ela você entra no app em qualquer celular." />
+          <Campo rotulo="Senha" placeholder="Mínimo de 8 caracteres" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Senha" autoFocus />
+          <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
+          <div className="ob-senha-forca" aria-hidden><i style={{ width: `${Math.min(100, (senha.length / 8) * 100)}%` }} className={senhaOk ? 'ok' : ''} /></div>
+          <small className="ob-senha-dica">{senhaOk ? 'Senha boa.' : `Faltam ${8 - senha.length} ${8 - senha.length === 1 ? 'caractere' : 'caracteres'}.`}</small>
+          <div className="ob-rodape"><Botao type="submit" disabled={!senhaOk}>Continuar</Botao></div>
+        </form>
+      )
+    else if (online && etapa === 'cadastro-niver')
+      tela = (
+        <form className="ob-form ob-cad" onSubmit={(e) => avancarCadastro(e, niverOk && aceite && !enviando)}>
+          <Pergunta titulo="Quando é o seu aniversário?" texto="Só o dia e o mês, para a gente lembrar do seu dia." />
+          <CampoAniversario rotulo="Aniversário" valor={aniversario || undefined} onTrocar={(v) => setAniversario(v ?? '')} />
+          {aceiteTermos}
+          <div className="ob-rodape"><Botao type="submit" disabled={!niverOk || !aceite || enviando}>{enviando ? 'Criando…' : 'Criar minha conta'}</Botao></div>
+        </form>
+      )
+    else
+      tela = (
+      <form className="pilha" onSubmit={(e) => { e.preventDefault(); void criarConta() }}>
+        <Pergunta titulo="Faça seu cadastro" texto="Só o essencial para guardar o seu plano." />
         <Campo rotulo="Nome completo" placeholder="Como você quer ser chamada" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" aria-label="Nome completo" />
-        {online && (
+        {pedirWhats && (
           <>
-            <Campo rotulo="E-mail" placeholder="Seu melhor e-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" autoComplete="email" aria-label="E-mail" required />
-            <Campo rotulo="Senha" placeholder="Crie uma senha (mínimo 8 caracteres)" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" aria-label="Senha" required />
-            <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
-            {senha.length > 0 && !senhaOk && <Alerta tom="aviso">A senha precisa ter pelo menos 8 caracteres.</Alerta>}
-          </>
-        )}
-        {(online || pedirWhats) && (
-          <>
-            <Campo rotulo={online ? 'Seu WhatsApp (opcional)' : 'Seu WhatsApp (para entrar na conta)'} placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required={!online} />
+            <Campo rotulo="Seu WhatsApp (para entrar na conta)" placeholder="(11) 99999-9999" value={whats} onChange={(e) => setWhats(mascara(e.target.value))} inputMode="tel" autoComplete="tel" aria-label="Seu WhatsApp" required />
             {whats && digitosWhats.length < 10 && <Alerta tom="aviso">Digite o DDD e o número, por exemplo (11) 99999-9999.</Alerta>}
           </>
         )}
         <CampoAniversario rotulo="Aniversário (opcional)" valor={aniversario || undefined} onTrocar={(v) => setAniversario(v ?? '')} />
-        <label className="aceite">
-          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
-          <span>Li e aceito os <LinkLegal rota="/termos">Termos de Uso</LinkLegal> e a <LinkLegal rota="/privacidade">Política de Privacidade</LinkLegal>. Minhas respostas sobre o cabelo são usadas só para personalizar o app.</span>
-        </label>
+        {aceiteTermos}
         <label className="aceite">
           <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
           <span>Quero receber dicas e novidades do Meu Liso pelo WhatsApp (opcional).</span>
         </label>
-        <Botao type="submit" disabled={nome.trim().length < 2 || !aceite || !whatsOk || (online && (!emailOk || !senhaOk)) || enviando}>
+        <Botao type="submit" disabled={!nomeOk || !aceite || !whatsOk || enviando}>
           {enviando ? 'Criando…' : 'Criar minha conta'}
         </Botao>
-        {online && <Botao type="button" variante="texto" onClick={() => irPara('entrar')}>Já tenho conta</Botao>}
       </form>
     )
   }
 
   const passo = quiz.indexOf(etapa)
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
+  const passoCad = CADASTRO.indexOf(etapa)
   return (
     <div className="ob">
       {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda', 'fase', 'criando'].includes(etapa) && (
@@ -467,6 +518,10 @@ export function Entrada() {
           {passo >= 0 && (ehPergunta(etapa) || ehImperio(etapa)) ? (
             <div className="ob-barra" role="progressbar" aria-label={`Passo ${passo + 1} de ${quiz.length}`} aria-valuemin={0} aria-valuemax={quiz.length} aria-valuenow={passo + 1}>
               <motion.span initial={false} animate={{ width: `${((passo + 1) / quiz.length) * 100}%` }} transition={TRANSICAO} />
+            </div>
+          ) : passoCad >= 0 && modoNuvem() ? (
+            <div className="ob-cad-passos" role="progressbar" aria-label={`Cadastro: etapa ${passoCad + 1} de ${CADASTRO.length}`} aria-valuemin={1} aria-valuemax={CADASTRO.length} aria-valuenow={passoCad + 1}>
+              {CADASTRO.map((c, i) => <span key={c} className={i < passoCad ? 'feito' : i === passoCad ? 'agora' : ''}><motion.i initial={false} animate={{ scaleX: i <= passoCad ? 1 : 0 }} transition={TRANSICAO} /></span>)}
             </div>
           ) : <span />}
           {podePular ? <button className="ob-pular" onClick={() => avancarDe(etapa)}>Pular</button> : <span className="ob-topo__espaco" />}

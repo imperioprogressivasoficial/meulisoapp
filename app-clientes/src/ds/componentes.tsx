@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import type { Icone as IconeIlustrado } from './ilustras'
 export type QualquerIcone = LucideIcon | IconeIlustrado
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { tocar } from '../lib/sons'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
@@ -299,11 +299,19 @@ export function MarcaMeuLiso({ tamanho = 'md', assinatura = true, horizontal }: 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const DIAS_NO_MES = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 export function CampoAniversario({ rotulo = 'Aniversário', valor, onTrocar }: { rotulo?: string; valor?: string; onTrocar: (mmdd: string | undefined) => void }) {
-  const [mm, dd] = valor && /^\d{2}-\d{2}$/.test(valor) ? valor.split('-') : ['', '']
+  // guarda a escolha pela metade (só o dia ou só o mês): sem isso, escolher o dia primeiro apagava o dia
+  const [parcial, setParcial] = useState<{ mm: string; dd: string }>(() => {
+    const [m, d] = valor && /^\d{2}-\d{2}$/.test(valor) ? valor.split('-') : ['', '']
+    return { mm: m!, dd: d! }
+  })
+  const [mmV, ddV] = valor && /^\d{2}-\d{2}$/.test(valor) ? valor.split('-') : ['', '']
+  const mm = mmV || parcial.mm
+  const dd = ddV || parcial.dd
   const trocar = (m: string, d: string) => {
-    if (!m || !d) return onTrocar(m || d ? undefined : undefined)
-    const max = DIAS_NO_MES[Number(m) - 1]
-    onTrocar(`${m}-${String(Math.min(Number(d), max)).padStart(2, '0')}`)
+    const max = m ? DIAS_NO_MES[Number(m) - 1]! : 31
+    const dia = d ? String(Math.min(Number(d), max)).padStart(2, '0') : ''
+    setParcial({ mm: m, dd: dia })
+    onTrocar(m && dia ? `${m}-${dia}` : undefined)
   }
   const limite = mm ? DIAS_NO_MES[Number(mm) - 1] : 31
   return (

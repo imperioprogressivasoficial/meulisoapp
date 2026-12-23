@@ -10,7 +10,7 @@ import { Bell, Check, ChevronDown, Lock } from 'lucide-react'
 import { Botao, Campo } from '../../ds/componentes'
 import { IlAgendar, IlCabelo, IlCronograma, IlDiagnostico, IlHidratacao, IlNutricao, IlPrancha, IlRaiz, IlReconstrucao, type Icone } from '../../ds/ilustras'
 import {
-  CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, temQuimica,
+  CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, progressivaRecente, temQuimica,
 } from '../../data/perfilCabelo'
 import { pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
 import type { QuimicaAtual, RespostasOnboarding } from '../../types'
@@ -88,6 +88,8 @@ export interface PropsPergunta {
   avancar: () => void
   /** Texto do botão das perguntas de múltipla escolha. */
   rotuloAvancar?: string
+  /** No primeiro acesso, quem acabou de fazer a progressiva responde sobre o fio de antes (no perfil, sempre o de hoje). */
+  primeiroAcesso?: boolean
 }
 
 /** Pergunta de resposta única: marca e já avança. */
@@ -95,8 +97,10 @@ function useEscolher(mudar: PropsPergunta['mudar'], avancar: () => void) {
   return (p: Partial<RespostasOnboarding>) => { mudar(p); setTimeout(avancar, 260) }
 }
 
-export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continuar' }: PropsPergunta) {
+export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continuar', primeiroAcesso = false }: PropsPergunta) {
   const escolher = useEscolher(mudar, avancar)
+  // acabou de sair do salão: o fio de hoje está lindo, então perguntamos o natural e o de antes
+  const posSalao = primeiroAcesso && progressivaRecente(r)
   const [pedindo, setPedindo] = useState(false)
   const [lembreteOk, setLembreteOk] = useState<'celular' | 'app' | null>(null)
 
@@ -141,7 +145,9 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'cabelo':
       return (
         <>
-          <Pergunta porque={PORQUE[id]} titulo="Como é o seu cabelo hoje?" texto="Se ele tem alisamento, escolha como ele está agora. Dá para mudar depois." />
+          {posSalao
+            ? <Pergunta porque="A raiz que cresce vem com o seu formato natural. Com isso cuidamos da raiz nova e sabemos o que o fio pede até o retoque." titulo="Como é o seu cabelo natural?" texto="Sem a progressiva, do jeito que ele nasce na raiz." />
+            : <Pergunta porque={PORQUE[id]} titulo="Como é o seu cabelo hoje?" texto="Se ele tem alisamento, escolha como ele está agora. Dá para mudar depois." />}
           <div className="ob-cabelos" role="radiogroup" aria-label="Tipo de cabelo">
             {TIPOS.map((o) => (
               <button key={o.id} role="radio" aria-checked={r.tipoCabelo === o.id} className={`ob-cabelo${r.tipoCabelo === o.id ? ' ob-cabelo--sel' : ''}`} onClick={() => escolher({ tipoCabelo: o.id })}>
@@ -197,7 +203,9 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
     case 'estado':
       return (
         <>
-          <Pergunta porque={PORQUE[id]} titulo="Como está seu fio hoje?" texto="Com isso o cronograma capilar já sai pronto." />
+          {posSalao
+            ? <Pergunta porque="A progressiva alinha o fio, mas não desfaz o que ele já passou. É o principal dado do cronograma: decide quantas hidratações, nutrições e reconstruções entram no mês." titulo="Antes da progressiva, como estava o seu fio?" texto="Hoje ele está lindo. Conta como ele era, para o cuidado de casa manter esse resultado." />
+            : <Pergunta porque={PORQUE[id]} titulo="Como está seu fio hoje?" texto="Com isso o cronograma capilar já sai pronto." />}
           <div className="ob-lista" role="radiogroup" aria-label="Estado do fio">
             {ESTADOS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.estado === o.id} onClick={() => escolher({ estado: o.id })} />)}
           </div>
@@ -207,9 +215,11 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       const marcados = r.incomodos ?? []
       return (
         <>
-          <Pergunta porque={PORQUE[id]} titulo="O que mais te incomoda?" texto="Marque na ordem: o primeiro é o que mais pesa para você." />
-          <div className="ob-chips" role="group" aria-label="O que mais incomoda">
-            {INCOMODOS.map((o) => {
+          {posSalao
+            ? <Pergunta porque={PORQUE[id]} titulo="O que você não quer que volte?" texto="Marque na ordem: o primeiro é o que mais pesa. O cronograma vai proteger o seu resultado." />
+            : <Pergunta porque={PORQUE[id]} titulo="O que mais te incomoda?" texto="Marque na ordem: o primeiro é o que mais pesa para você." />}
+          <div className="ob-chips" role="group" aria-label={posSalao ? 'O que não quer que volte' : 'O que mais incomoda'}>
+            {INCOMODOS.filter((o) => !posSalao || o.id !== 'definicao').map((o) => {
               const ordem = marcados.indexOf(o.id)
               return (
                 <button key={o.id} className={`ob-chip${ordem >= 0 ? ' ob-chip--sel' : ''}`} aria-pressed={ordem >= 0} onClick={() => mudar({ incomodos: alternar(marcados, o.id) })}>

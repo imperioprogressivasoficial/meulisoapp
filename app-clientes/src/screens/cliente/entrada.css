@@ -228,3 +228,13 @@
 /* marcado: disco claro com ✓ escuro, igual no modo claro e no escuro */
 .ob-tile--sel .ob-tile__marca, .ob-escolha--sel .ob-escolha__marca { background: #FFFDF8; border-color: #FFFDF8; color: #2E261E; }
 .ob--embutido .ob-pergunta { text-align: left; align-items: stretch; }
+
+/* cadastro em etapas: quatro tracinhos no topo, preenchendo da esquerda para a direita */
+.ob-cad-passos { width: min(220px, 100%); justify-self: center; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ob-cad-passos span { position: relative; height: 4px; border-radius: 999px; overflow: hidden; background: var(--ml-nude); }
+.ob-cad-passos i { position: absolute; inset: 0; border-radius: inherit; background: var(--ml-dourado); transform-origin: left center; }
+.ob-cad > .ds-campo + .ds-campo { margin-top: var(--e-2); }
+.ob-senha-forca { height: 6px; margin-top: var(--e-3); border-radius: 999px; overflow: hidden; background: var(--ml-nude); }
+.ob-senha-forca i { display: block; height: 100%; border-radius: inherit; background: var(--ml-dourado-claro, #E8D9B9); transition: width .25s ease, background .25s ease; }
+.ob-senha-forca i.ok { background: var(--ml-sucesso-forte, #4E7A5D); }
+.ob-senha-dica { display: block; margin-top: 6px; font-size: 12.5px; color: var(--texto-fraco); }

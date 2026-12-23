@@ -5,13 +5,14 @@
  * Tudo calmo: entradas lentas, nada piscando, nenhum número inventado.
  */
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion } from 'motion/react'
+import { animate, motion, useReducedMotion } from 'motion/react'
 import { Check, Lock, Pencil, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { tocar } from '../../lib/sons'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { FASES, FOTO_FASE, ORDEM_FASES, faseDoEstado } from '../../data/metodo'
-import { CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS } from '../../data/perfilCabelo'
+import { CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, progressivaRecente } from '../../data/perfilCabelo'
+import { UNIDADES } from '../../data/imperio'
 import type { EstadoFio, RespostasOnboarding } from '../../types'
 import './momentos.css'
 
@@ -87,39 +88,92 @@ const rot = <T extends { id: unknown; rotulo: string }>(lista: T[], id: unknown)
 
 type CampoFicha = 'cabelo' | 'quimicas' | 'comprimento' | 'estado' | 'incomodos' | 'lavagens' | 'calor' | 'objetivos'
 
+/** Código de barras do recibo: só enfeite, desenhado a partir do nome (sempre o mesmo para a mesma pessoa). */
+function CodigoBarras({ semente }: { semente: string }) {
+  let h = 7
+  for (const c of semente) h = (h * 31 + c.charCodeAt(0)) % 9973
+  const barras: { x: number; w: number }[] = []
+  for (let x = 0, i = 0; x < 196; i++) {
+    const w = 1 + Math.floor(sorteio(h + i) * 3)
+    if (i % 2 === 0) barras.push({ x, w })
+    x += w + (i % 2 ? 1 : 0)
+  }
+  return (
+    <svg className="recibo__barras" viewBox="0 0 196 34" aria-hidden preserveAspectRatio="none">
+      {barras.map((b) => <rect key={b.x} x={b.x} y="0" width={b.w} height="34" />)}
+    </svg>
+  )
+}
+
+/**
+ * Ficha do fio em forma de recibo: sai de uma fenda, como um recibo sendo impresso, com as bordas picotadas.
+ * Cada linha é um botão: toque para corrigir a resposta.
+ */
 export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; confirmar: () => void; editar?: (campo: CampoFicha) => void }) {
+  const reduzido = useReducedMotion()
+  const posSalao = progressivaRecente(r)
   const quimicas = (r.quimicas ?? []).map((q) => rot(QUIMICAS_ATUAIS, q)).filter(Boolean).join(', ')
   const itens = ([
-    ['cabelo', 'Tipo de cabelo', rot(TIPOS, r.tipoCabelo)],
+    ['cabelo', posSalao ? 'Cabelo natural' : 'Tipo de cabelo', rot(TIPOS, r.tipoCabelo)],
     ['quimicas', 'Química', quimicas === 'Nenhuma' ? 'Cabelo natural' : quimicas.replace('Progressiva ou alisamento', 'Progressiva')],
     ['comprimento', 'Comprimento', rot(COMPRIMENTOS, r.comprimento)],
-    ['estado', 'Como está', rot(ESTADOS, r.estado)],
-    ['incomodos', 'Incomoda mais', (r.incomodos ?? []).slice(0, 2).map((i) => rot(INCOMODOS, i)).filter(Boolean).join(', ')],
+    ['estado', posSalao ? 'Antes da progressiva' : 'Como está', rot(ESTADOS, r.estado)],
+    ['incomodos', posSalao ? 'Não quer que volte' : 'Incomoda mais', (r.incomodos ?? []).slice(0, 2).map((i) => rot(INCOMODOS, i)).filter(Boolean).join(', ')],
     ['lavagens', 'Lavagens', r.lavagens ? `${rot(LAVAGENS, r.lavagens)} por semana` : undefined],
     ['calor', 'Calor', rot(CALOR, r.calor)],
     ['objetivos', 'Quer', (r.objetivos ?? []).map((o) => rot(OBJETIVOS, o)).filter(Boolean).slice(0, 2).join(', ')],
   ] as [CampoFicha, string, string | undefined][]).filter(([, , v]) => v) as [CampoFicha, string, string][]
+  const unidade = UNIDADES.find((u) => u.id === r.imperio?.unidade)?.nome
+  const [agora] = useState(() => new Date())
+  const quando = `${agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ')} · ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+  const nome = r.apelido?.trim() || 'Você'
+  useEffect(() => { if (!reduzido) { const t = setTimeout(() => tocar('pagina'), 350); return () => clearTimeout(t) } }, [reduzido])
+
   return (
-    <div className="mom">
+    <div className="mom mom--ficha">
       <motion.h1 className="mom-titulo" {...entra()}>Essa é a ficha do seu fio</motion.h1>
-      <motion.p className="mom-texto" {...entra(0.06)}>Confira. Algo errado? Toque para corrigir.</motion.p>
-      <motion.div className="mom-ficha" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: CALMO }}>
-        <div className="mom-ficha__topo">
-          <SimboloMeuLiso altura={28} />
-          <span><strong>{r.apelido?.trim() || 'Meu Liso'}</strong><small>Ficha do fio</small></span>
+      <motion.p className="mom-texto" {...entra(0.06)}>Confira. Algo errado? Toque na linha para corrigir.</motion.p>
+      <div className="recibo-impressora">
+        <div className="recibo-impressora__fenda" aria-hidden />
+        <div className="recibo-impressora__saida">
+          <motion.div className="recibo-sombra"
+            initial={reduzido ? false : { y: '-101%' }} animate={{ y: '0%' }}
+            transition={{ duration: 2.1, delay: 0.35, ease: [0.25, 0.1, 0.25, 1], times: [0, 1] }}>
+            <div className="recibo" role="group" aria-label={`Ficha do fio de ${nome}`}>
+              <header className="recibo__topo">
+                <SimboloMeuLiso altura={30} />
+                <strong>Meu Liso</strong>
+                <span>Ficha do fio</span>
+              </header>
+              <dl className="recibo__dados">
+                <div><dt>Cliente</dt><dd>{nome}</dd></div>
+                {unidade && <div><dt>Unidade</dt><dd>Império {unidade}</dd></div>}
+                <div><dt>Data</dt><dd>{quando}</dd></div>
+              </dl>
+              <div className="recibo__corte" aria-hidden />
+              <ul className="recibo__linhas">
+                {itens.map(([campo, k, v]) => (
+                  <li key={campo}>
+                    <button type="button" onClick={() => editar?.(campo)} aria-label={`${k}: ${v}. Corrigir`}>
+                      <span className="recibo__rotulo">{k}</span>
+                      <span className="recibo__pontos" aria-hidden />
+                      <strong>{v}</strong>
+                      <Pencil className="recibo__lapis" size={12} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="recibo__corte" aria-hidden />
+              <p className="recibo__total"><span>Próximo passo</span><strong>Seu plano de cuidado</strong></p>
+              <CodigoBarras semente={nome} />
+              <p className="recibo__rodape">Obrigada por cuidar do seu fio</p>
+            </div>
+          </motion.div>
         </div>
-        <div className="mom-ficha__grade">
-          {itens.map(([campo, k, v], i) => (
-            <motion.button type="button" key={campo} className="mom-ficha__item" onClick={() => editar?.(campo)} aria-label={`${k}: ${v}. Corrigir`}
-              initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.07, duration: 0.45 }}>
-              <small>{k}</small>
-              <strong>{v}</strong>
-              <Pencil className="mom-ficha__lapis" size={13} aria-hidden />
-            </motion.button>
-          ))}
-        </div>
+      </div>
+      <motion.div className="mom-rodape" initial={reduzido ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduzido ? 0 : 2.3, duration: 0.4 }}>
+        <Botao onClick={confirmar}>Está certo</Botao>
       </motion.div>
-      <div className="mom-rodape"><Botao onClick={confirmar}>Está certo</Botao></div>
     </div>
   )
 }

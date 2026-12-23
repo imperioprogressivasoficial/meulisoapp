@@ -258,3 +258,14 @@ export function dicaDoPerfil(c: Cliente): DicaPerfil | undefined {
   const principal = c.onboarding?.incomodos?.find((i) => i in DICAS)
   return principal ? { incomodo: principal, ...DICAS[principal] } : undefined
 }
+
+/**
+ * Acabou de fazer a progressiva (até um mês, data vinda do link da Império)?
+ * Nesse caso o "como está o fio hoje" não diz nada: perguntamos como ele era antes e o que ela não quer que volte.
+ */
+export function progressivaRecente(r?: Pick<RespostasOnboarding, 'pos'>, hoje = new Date()): boolean {
+  const d = r?.pos?.dataProgressiva
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false
+  const dias = (hoje.getTime() - new Date(`${d}T12:00:00`).getTime()) / 86_400_000
+  return dias >= -1 && dias <= 31
+}
