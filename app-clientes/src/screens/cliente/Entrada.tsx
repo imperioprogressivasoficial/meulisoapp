@@ -11,6 +11,7 @@ import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
 import { Alinhar, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
+import { EntendaFio } from './EntendaFio'
 import { VoceSabia, type IdSaiba } from './VoceSabia'
 import { festejar } from '../../ds/confete'
 import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
@@ -21,14 +22,14 @@ import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, p
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Passagem = 'privacidade' | 'fio' | 'ficha' | 'alinhar' | 'fase' | 'presente'
+type Passagem = 'privacidade' | 'fio' | 'entenda' | 'ficha' | 'alinhar' | 'fase' | 'presente'
 type Etapa = 'boas-vindas' | IdPergunta | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
 /**
  * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
  * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
  */
 const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
-  nome: ['fio'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha', 'alinhar'],
+  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha', 'alinhar'],
 }
 const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
 /** Telas que só passam (sem botão de voltar para elas). */
@@ -206,6 +207,8 @@ export function Entrada() {
     tela = <Privacidade aoAceitar={() => { setAceite(true); avancarDe('privacidade') }} />
   else if (etapa === 'fio')
     tela = <FioNome nome={primeiroNomeDe(r.apelido ?? '')} aoTerminar={() => avancarDe('fio')} />
+  else if (etapa === 'entenda')
+    tela = <EntendaFio aoTerminar={() => avancarDe('entenda')} aoVoltar={voltar} />
   else if (etapa === 'ficha')
     tela = <FichaDoFio r={r} confirmar={() => avancarDe('ficha')} />
   else if (etapa === 'alinhar')
@@ -403,7 +406,7 @@ export function Entrada() {
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
   return (
     <div className="ob">
-      {!['boas-vindas', 'montando', 'fio', 'alinhar'].includes(etapa) && (
+      {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda'].includes(etapa) && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
           {passo >= 0 && ehPergunta(etapa) ? (

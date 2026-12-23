@@ -1,0 +1,25 @@
+/* Entenda o seu fio: cartões de abertura do primeiro acesso */
+.ent { flex: 1; display: flex; flex-direction: column; gap: var(--e-4); }
+.ent-topo { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--e-3); }
+.ent-voltar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); }
+.ent-pular { min-height: 40px; padding: 0 4px; color: var(--texto-fraco); font-weight: 600; font-size: var(--t-sm); }
+.ent-fio { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.ent-fio__trecho { height: 4px; border-radius: 999px; background: var(--ml-nude-medio); overflow: hidden; }
+.ent-fio__trecho i { display: block; height: 100%; background: var(--ml-dourado); transform-origin: left; border-radius: inherit; }
+
+.ent-cartao { display: flex; flex-direction: column; gap: var(--e-3); }
+.ent-imagem { border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 3; background: #F3EEE5; }
+.ent-imagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ent-sobre { margin: var(--e-2) 0 0; color: var(--acento-texto); font-weight: 600; font-size: var(--t-sm); }
+.ent-cartao h1 { margin: 0; font-family: var(--fonte-marca); font-weight: 700; font-size: clamp(24px, 6.6vw, 28px); line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
+.ent-texto { margin: 0; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.55; text-wrap: pretty; }
+.ent-texto strong { color: var(--texto); }
+.ent-destaque { margin: 0; padding: var(--e-3) var(--e-4); border-radius: 16px; background: var(--ml-nude); color: var(--texto); font-size: var(--t-sm); line-height: 1.5; }
+.ent-fonte { margin: 0; font-size: 12px; color: var(--texto-fraco); line-height: 1.4; }
+.ent-rodape { margin-top: auto; padding-top: var(--e-3); }
+
+.ent-etapas { list-style: none; margin: 0; padding: var(--e-4); border-radius: 28px; background: var(--ml-nude); display: flex; flex-direction: column; gap: var(--e-4); }
+.ent-etapas li { display: grid; grid-template-columns: 56px 1fr; gap: var(--e-3); align-items: center; font-size: var(--t-md); color: var(--texto-suave); line-height: 1.35; }
+.ent-etapas strong { color: var(--texto); }
+.ent-etapas small { display: block; margin-top: 2px; color: var(--acento-texto); font-weight: 600; font-size: var(--t-sm); }
+.ent-etapas__il { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--fundo); }
