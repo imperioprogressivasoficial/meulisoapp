@@ -219,12 +219,32 @@ export function Presente({ nome, avancar }: { nome?: string; avancar: () => void
     <div className="mom">
       <motion.p className="mom-sobre" {...entra()}>{nome ? `${nome}, isso é para você` : 'Isso é para você'}</motion.p>
       <motion.h1 className="mom-titulo" {...entra(0.08)}>30 dias de Meu Liso completo, por nossa conta</motion.h1>
-      <motion.div className="mom-cartao" initial={{ opacity: 0, y: 24, rotateX: 18 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1.1, delay: 0.25, ease: CALMO }}>
-        <span className="mom-cartao__reflexo" aria-hidden />
-        <div className="mom-cartao__topo"><SimboloMeuLiso altura={34} /><span>Cartão presente</span></div>
-        <strong className="mom-cartao__valor">1 mês</strong>
-        <span className="mom-cartao__rodape">Meu Liso · by Império Progressivas</span>
-      </motion.div>
+      <div className="mom-presente">
+        <span className="mom-presente__halo" aria-hidden />
+        <motion.div className="mom-cartao" role="img" aria-label="Cartão presente de 30 dias do Meu Liso"
+          initial={{ opacity: 0, y: 28, rotateX: 22, rotateZ: -3 }} animate={{ opacity: 1, y: 0, rotateX: 0, rotateZ: -1.5 }} transition={{ duration: 1.2, delay: 0.25, ease: CALMO }}>
+          <div className="mom-cartao__fundo" aria-hidden>
+            <svg className="mom-cartao__fios" viewBox="0 0 330 208" preserveAspectRatio="none" aria-hidden>
+              {[0, 1, 2, 3, 4, 5].map((k) => (
+                <motion.path key={k} d={`M-10 ${150 + k * 9} C 70 ${95 + k * 12}, 150 ${215 - k * 6}, 340 ${70 + k * 14}`}
+                  initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.16 + k * 0.05 }} transition={{ duration: 2.4, delay: 0.6 + k * 0.12, ease: CALMO }} />
+              ))}
+            </svg>
+            <span className="mom-cartao__fita" />
+            <span className="mom-cartao__reflexo" />
+          </div>
+          <motion.svg className="mom-cartao__laco" viewBox="0 0 80 56" aria-hidden initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.1, type: 'spring', stiffness: 220, damping: 14 }}>
+            <defs><linearGradient id="mom-laco" x1="0" x2="1"><stop offset="0" stopColor="#D9C7A2" /><stop offset=".5" stopColor="#F1E6CE" /><stop offset="1" stopColor="#CDB88F" /></linearGradient></defs>
+            <path d="M40 22 C 22 2, 2 8, 8 22 C 12 32, 30 30, 40 22 Z" fill="url(#mom-laco)" />
+            <path d="M40 22 C 58 2, 78 8, 72 22 C 68 32, 50 30, 40 22 Z" fill="url(#mom-laco)" />
+            <path d="M37 24 L 28 54 L 34 50 L 38 55 L 40 26 Z M43 24 L 52 54 L 46 50 L 42 55 L 40 26 Z" fill="#D2BE96" />
+            <ellipse cx="40" cy="23" rx="6.5" ry="6" fill="#E8D9B9" stroke="#C9B286" strokeWidth=".8" />
+          </motion.svg>
+          <div className="mom-cartao__topo"><SimboloMeuLiso altura={26} /><span className="mom-cartao__rotulo">Cartão presente</span></div>
+          <div className="mom-cartao__valor"><strong>30 dias</strong><span>de Meu Liso completo</span></div>
+          <div className="mom-cartao__rodape"><span>{nome ? <>Para <b>{nome}</b></> : 'Para você'}</span><span>by Império Progressivas</span></div>
+        </motion.div>
+      </div>
       <motion.ul className="mom-foco" {...entra(0.7)}>
         <li>Cronograma, lembretes, diário e fotos: tudo liberado.</li>
         <li>Sem cartão de crédito agora.</li>

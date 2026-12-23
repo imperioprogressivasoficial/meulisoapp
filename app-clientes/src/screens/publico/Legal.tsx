@@ -1,23 +1,26 @@
 import type { ReactNode } from 'react'
-import { Alerta } from '../../ds/extras'
 import { Cabecalho } from '../../ds/componentes'
+import { EMAIL_SUPORTE } from '../../data/config'
+import { PLANOS } from '../../lib/assinatura'
 import { voltar } from '../../lib/rotas'
 
 /**
  * Política de Privacidade e Termos de Uso do Meu Liso.
- * RASCUNHO: precisa de revisão jurídica e dos dados marcados com [preencher] antes de publicar.
+ * Para completar: a razão social e o CNPJ (aparecem sozinhos quando preenchidos abaixo).
+ * Vale uma revisão de um advogado antes de lançar nas lojas.
  */
-const EMPRESA = 'Império Progressivas [razão social — preencher]'
-const CNPJ = '[CNPJ — preencher]'
-const CONTATO = '[e-mail do encarregado de dados — preencher]'
-const ATUALIZADO = '19 de dezembro de 2026'
+const RAZAO_SOCIAL: string | null = null
+const CNPJ: string | null = null
+const EMPRESA = RAZAO_SOCIAL ? `Império Progressivas (${RAZAO_SOCIAL}${CNPJ ? `, CNPJ ${CNPJ}` : ''})` : 'Império Progressivas'
+const CONTATO = <a href={`mailto:${EMAIL_SUPORTE}`}>{EMAIL_SUPORTE}</a>
+const ATUALIZADO = '23 de dezembro de 2026'
+const precos = PLANOS.map((p) => `${p.nome} ${p.preco} ${p.periodo}`).join(' ou ')
 
 function Documento({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>
       <Cabecalho titulo={titulo} onVoltar={() => voltar('/')} />
       <article className="tela legal">
-        <Alerta tom="aviso">Rascunho para revisão jurídica antes de publicar.</Alerta>
         <p className="fraco">Última atualização: {ATUALIZADO}</p>
         {children}
       </article>
@@ -39,7 +42,7 @@ export function Privacidade() {
     <Documento titulo="Política de Privacidade">
       <p>O Meu Liso é um aplicativo de cuidado com o cabelo, by Império Progressivas. Esta política explica quais dados usamos, por quê e como você controla tudo isso, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
       <Secao titulo="1. Quem é o controlador">
-        <p>{EMPRESA}, CNPJ {CNPJ}. Encarregado de dados (DPO): {CONTATO}.</p>
+        <p>{EMPRESA}, Salvador, Bahia. Canal do encarregado de dados (DPO) e de qualquer pedido sobre privacidade: {CONTATO}.</p>
       </Secao>
       <Secao titulo="2. Dados que coletamos">
         <ul>
@@ -59,13 +62,13 @@ export function Privacidade() {
           <li>Manter sua conta segura e cumprir obrigações legais.</li>
           <li>Enviar novidades apenas se você aceitar (pode desligar a qualquer momento em Configurações).</li>
         </ul>
-        <p>Não vendemos seus dados e não publicamos nada nas suas redes.</p>
+        <p>Não vendemos seus dados, não usamos para anúncios de outras empresas e não publicamos nada nas suas redes.</p>
       </Secao>
       <Secao titulo="4. Bases legais">
-        <p>Execução do serviço que você contratou ao criar a conta; consentimento (dados de saúde, fotos, lembretes e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
+        <p>Execução do serviço que você contratou ao criar a conta; consentimento, que você dá na primeira tela do app, marcando cada opção, e pode retirar quando quiser (dados de saúde, fotos, lembretes e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
       </Secao>
       <Secao titulo="5. Com quem compartilhamos">
-        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger) o provedor de e-mail que envia o link para redefinir a senha e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger), o provedor de e-mail que envia o link para redefinir a senha; a Kiwify, plataforma de pagamento, quando você assina (ela recebe o seu nome, e-mail e os dados do pagamento; o número do cartão nunca passa por nós); e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é. Fotos ficam em armazenamento privado e só você acessa.</p>
         <p>Se você ativar os lembretes no celular, o aviso passa pelo serviço de notificações do seu aparelho (Google, Apple ou o do seu navegador), cifrado: esse serviço entrega o aviso, mas não consegue ler o conteúdo.</p>
         <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail, telefone ou fotos) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta. Isso só acontece depois que você permite, na primeira vez que abre a assistente, e você pode retirar a permissão em <strong>Perfil → Configurações e privacidade</strong>. A Anthropic fica nos Estados Unidos: essa transferência internacional se apoia no seu consentimento específico (art. 33 da LGPD), e o provedor não usa esses dados para treinar modelos. Respostas da assistente podem ser denunciadas no próprio app.</p>
       </Secao>
@@ -96,33 +99,43 @@ export function Termos() {
     <Documento titulo="Termos de Uso">
       <p>Ao usar o Meu Liso, você concorda com estes termos. Leia com atenção.</p>
       <Secao titulo="1. O que é o Meu Liso">
-        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, teste da mecha, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}, CNPJ {CNPJ}.</p>
+        <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, teste da mecha, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}.</p>
       </Secao>
-      <Secao titulo="2. Orientações, não tratamento">
+      <Secao titulo="2. Mês grátis e assinatura">
+        <ul>
+          <li>Toda conta nova ganha <strong>30 dias grátis</strong> com tudo liberado, sem precisar de cartão.</li>
+          <li>Um dia antes de terminar, avisamos no app. Para continuar depois disso, é preciso assinar: {precos}. Os preços podem mudar, mas uma mudança nunca vale para o período que você já pagou.</li>
+          <li>O pagamento é feito pela Kiwify. A assinatura renova sozinha no fim de cada período até você cancelar.</li>
+          <li>Você pode cancelar quando quiser, sem multa: o acesso continua até o fim do período já pago.</li>
+          <li>Se mudar de ideia, pode pedir o dinheiro de volta em até 7 dias depois da compra (art. 49 do Código de Defesa do Consumidor).</li>
+          <li>Se você não assinar, a conta e os seus registros continuam guardados, e você pode assinar depois ou excluir a conta.</li>
+        </ul>
+      </Secao>
+      <Secao titulo="3. Orientações, não tratamento">
         <p>As recomendações do app são orientações gerais de cuidado e não substituem avaliação de profissional habilitado ou de dermatologista. Em caso de queda intensa, feridas, coceira forte ou reação a produtos, procure um médico. Faça teste de mecha e de alergia antes de usar produtos novos.</p>
       </Secao>
-      <Secao titulo="3. Sua conta">
+      <Secao titulo="4. Sua conta">
         <p>Você é responsável pelas informações que cadastra e por manter sua senha e seu e-mail seguros. Não crie conta em nome de outra pessoa.</p>
       </Secao>
-      <Secao titulo="4. Conteúdo que você envia">
+      <Secao titulo="5. Conteúdo que você envia">
         <p>Fotos e registros continuam sendo seus. Você nos autoriza a armazená-los e processá-los só para prestar o serviço. Não envie fotos de terceiros sem autorização.</p>
       </Secao>
-      <Secao titulo="5. Uso adequado">
+      <Secao titulo="6. Uso adequado">
         <p>Não use o app para fins ilegais, não tente acessar dados de outras pessoas nem interferir no funcionamento do serviço.</p>
       </Secao>
-      <Secao titulo="6. Disponibilidade e mudanças">
+      <Secao titulo="7. Disponibilidade e mudanças">
         <p>Podemos atualizar, incluir ou retirar funções, sempre avisando no app quando a mudança for importante.</p>
       </Secao>
-      <Secao titulo="7. Encerramento">
+      <Secao titulo="8. Encerramento">
         <p>Você pode excluir sua conta a qualquer momento em Configurações. Podemos suspender contas que violem estes termos.</p>
       </Secao>
-      <Secao titulo="8. Responsabilidade">
+      <Secao titulo="9. Responsabilidade">
         <p>Não nos responsabilizamos por resultados de produtos ou procedimentos feitos fora do app, nem por uso diferente das orientações.</p>
       </Secao>
-      <Secao titulo="9. Lei e foro">
+      <Secao titulo="10. Lei e foro">
         <p>Estes termos seguem a lei brasileira. Foro do domicílio do consumidor, conforme o Código de Defesa do Consumidor.</p>
       </Secao>
-      <Secao titulo="10. Contato">
+      <Secao titulo="11. Contato">
         <p>{CONTATO}</p>
       </Secao>
     </Documento>
