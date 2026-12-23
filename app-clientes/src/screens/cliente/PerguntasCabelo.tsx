@@ -76,19 +76,22 @@ const ICONE_OBJETIVO: Record<string, Icone> = {
 
 /** Foto de cada tipo de cabelo e de cada incômodo (Google Flow, modelos fictícias). */
 const FOTO_TIPO: Record<string, ChaveFoto> = { liso: 'tipoLiso', ondulado: 'tipoOndulado', cacheado: 'tipoCacheado', crespo: 'tipoCrespo' }
+const FOTO_COMPRIMENTO: Record<string, ChaveFoto> = { curto: 'comprimentoCurto', medio: 'comprimentoMedio', longo: 'comprimentoLongo', 'muito-longo': 'comprimentoMuitoLongo' }
+const FOTO_ESTADO: Record<string, ChaveFoto> = { saudavel: 'fioSaudavel', ressecado: 'fioRessecado', danificado: 'fioDanificado' }
+const FOTO_CALOR: Record<string, ChaveFoto> = { nunca: 'calorNunca', 'as-vezes': 'calorAsVezes', sempre: 'calorSempre' }
 const FOTO_INCOMODO: Record<string, ChaveFoto> = {
   frizz: 'incFrizz', volume: 'incVolume', definicao: 'incDefinicao', pontas: 'incPontas', quebra: 'incQuebra', oleosidade: 'incOleosidade', brilho: 'incBrilho', queda: 'incQueda',
 }
 
 /** Opção com foto: a foto aparece devagar e, marcada, ganha o anel dourado e o selo (✓ ou a ordem). */
-function OpcaoFoto({ chave, rotulo, selecionada, ordem, radio, onClick }: { chave: ChaveFoto; rotulo: string; selecionada: boolean; ordem?: number; radio?: boolean; onClick: () => void }) {
+function OpcaoFoto({ chave, rotulo, detalhe, selecionada, ordem, radio, onClick }: { chave: ChaveFoto; rotulo: string; detalhe?: string; selecionada: boolean; ordem?: number; radio?: boolean; onClick: () => void }) {
   const [pronta, setPronta] = useState(false)
   return (
     <motion.button type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? selecionada : undefined} aria-pressed={radio ? undefined : selecionada}
       className={`ob-foto${selecionada ? ' ob-foto--sel' : ''}`} onClick={onClick} whileTap={{ scale: 0.96 }}>
       <img src={urlMenor(chave)} alt="" style={focoFoto(chave)} className={pronta ? 'pronta' : ''} decoding="async"
         onLoad={() => setPronta(true)} ref={(el) => { if (el?.complete && el.naturalWidth) setPronta(true) }} />
-      <span className="ob-foto__rotulo">{rotulo}</span>
+      <span className="ob-foto__rotulo">{rotulo}{detalhe && <small>{detalhe}</small>}</span>
       <AnimatePresence>
         {selecionada && (
           <motion.span className="ob-foto__selo" aria-hidden initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }}>
@@ -188,8 +191,8 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       return (
         <>
           <Pergunta porque={PORQUE[id]} titulo="Qual o comprimento do seu cabelo?" texto="Ajuda a saber quanto produto usar em cada etapa." />
-          <div className="ob-lista" role="radiogroup" aria-label="Comprimento">
-            {COMPRIMENTOS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.comprimento === o.id} onClick={() => escolher({ comprimento: o.id })} />)}
+          <div className="ob-fotos ob-fotos--2" role="radiogroup" aria-label="Comprimento">
+            {COMPRIMENTOS.map((o) => <OpcaoFoto key={o.id} radio chave={FOTO_COMPRIMENTO[o.id]!} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.comprimento === o.id} onClick={() => escolher({ comprimento: o.id })} />)}
           </div>
         </>
       )
@@ -230,8 +233,8 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
           {posSalao
             ? <Pergunta porque="A progressiva alinha o fio, mas não desfaz o que ele já passou. É o principal dado do cronograma: decide quantas hidratações, nutrições e reconstruções entram no mês." titulo="Antes da progressiva, como estava o seu fio?" texto="Hoje ele está lindo. Conta como ele era, para o cuidado de casa manter esse resultado." />
             : <Pergunta porque={PORQUE[id]} titulo="Como está seu fio hoje?" texto="Com isso o cronograma capilar já sai pronto." />}
-          <div className="ob-lista" role="radiogroup" aria-label="Estado do fio">
-            {ESTADOS.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.estado === o.id} onClick={() => escolher({ estado: o.id })} />)}
+          <div className="ob-fotos ob-fotos--3 ob-fotos--legenda" role="radiogroup" aria-label="Estado do fio">
+            {ESTADOS.map((o) => <OpcaoFoto key={o.id} radio chave={FOTO_ESTADO[o.id]!} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.estado === o.id} onClick={() => escolher({ estado: o.id })} />)}
           </div>
         </>
       )
@@ -266,8 +269,8 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
       return (
         <>
           <Pergunta porque={PORQUE[id]} titulo="Usa secador, difusor ou chapinha?" texto="O calor pede proteção extra para o fio." />
-          <div className="ob-lista" role="radiogroup" aria-label="Uso de calor">
-            {CALOR.map((o) => <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.calor === o.id} onClick={() => escolher({ calor: o.id })} />)}
+          <div className="ob-fotos ob-fotos--3 ob-fotos--legenda" role="radiogroup" aria-label="Uso de calor">
+            {CALOR.map((o) => <OpcaoFoto key={o.id} radio chave={FOTO_CALOR[o.id]!} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={r.calor === o.id} onClick={() => escolher({ calor: o.id })} />)}
           </div>
         </>
       )

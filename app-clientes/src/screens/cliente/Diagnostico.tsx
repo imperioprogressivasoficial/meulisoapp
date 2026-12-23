@@ -9,7 +9,8 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Clock3, Droplets, Hand, RefreshCw, Scissors, SunMedium, Timer } from 'lucide-react'
 import type { Cliente, Diagnostico as Diag } from '../../types'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloSecao } from '../../ds/componentes'
-import { EntradaFoto, Foto, FotoSalva, toast } from '../../ds/extras'
+import { EntradaFoto, FotoSalva, VideoLoop, toast } from '../../ds/extras'
+import { FOTOS } from '../../data/fotos'
 import { salvarDiagnostico } from '../../data/acoes'
 import { ETAPA, ROTULO_ESTADO, salvarPerfil, useCronograma } from '../../data/cronograma'
 import { temQuimica } from '../../data/perfilCabelo'
@@ -117,7 +118,9 @@ export function Diagnostico({ cliente }: { cliente: Cliente }) {
           const p = PASSOS[passo - 1]
           return (
             <>
-              <span className="mecha-icone" aria-hidden><p.icone size={28} strokeWidth={1.6} /></span>
+              {p.id === 'elastico'
+                ? <div className="mecha-video"><VideoLoop nome="teste-elastico" rotulo="Dedos esticando devagar um fio de cabelo molhado" prioridade /></div>
+                : <span className="mecha-icone" aria-hidden><p.icone size={28} strokeWidth={1.6} /></span>}
               <Pergunta titulo={p.titulo} />
               <ol className="mecha-instrucao">{p.instrucao.map((t) => <li key={t}>{t}</li>)}</ol>
               {p.cronometro && <Cronometro segundos={p.cronometro} />}
@@ -148,7 +151,7 @@ function Abertura({ cliente, onComecar }: { cliente: Cliente; onComecar: () => v
   const historico = cliente.diagnosticos.filter((d) => d.origem === 'mecha').slice(0, 4)
   return (
     <>
-      <div className="mecha-capa"><Foto chave="mechaTeste" prioridade /></div>
+      <div className="mecha-capa"><VideoLoop nome="teste-agua" rotulo={FOTOS.mechaTeste.alt} prioridade /></div>
       <div className="mecha-topo">
         <span className="mecha-topo__tempo"><Clock3 size={16} aria-hidden /> 5 minutos</span>
         <h1>Teste da mecha</h1>

@@ -275,3 +275,7 @@
 @media (prefers-reduced-motion: reduce) { .ob-foto img { transition: none; transform: none; } }
 .ob-lembrete__passos { margin: var(--e-2) 0 0; padding-left: 1.2em; text-align: left; display: grid; gap: 6px; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.45; }
 .ob-lembrete__passos strong { color: var(--texto); }
+/* rótulo com detalhe (comprimento, estado do fio, calor) */
+.ob-foto__rotulo small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; opacity: .92; line-height: 1.25; }
+.ob-fotos--3 .ob-foto__rotulo small { font-size: 10px; }
+.ob-fotos--legenda > .ob-foto { aspect-ratio: 3 / 4.4; }

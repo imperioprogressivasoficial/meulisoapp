@@ -1,0 +1,8 @@
+.voltar { position: relative; display: grid; grid-template-columns: 38% 1fr; gap: var(--e-4); align-items: center; padding: 12px; border-radius: 24px; background: var(--superficie, #FFFDF8); box-shadow: 0 6px 22px rgba(46, 38, 30, .07); overflow: hidden; }
+.voltar__foto { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: var(--ml-nude); }
+.voltar__texto { display: grid; gap: 4px; padding-right: 22px; }
+.voltar__sobre { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--acento-texto, #756653); }
+.voltar__texto strong { font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+.voltar__texto p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--texto-fraco); }
+.voltar__unidade { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--acento-texto, #756653); }
+.voltar__fechar { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ml-nude); color: var(--texto-fraco); cursor: pointer; }

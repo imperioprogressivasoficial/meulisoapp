@@ -33,7 +33,7 @@ type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'mont
  * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
  */
 const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
-  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha'], // 'alinhar' volta quando chegar o vídeo realista da mecha
+  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], incomodos: ['alinhar'], lembretes: ['ficha'],
 }
 const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
 /** Clientes da Império (link/QR Code): logo depois da privacidade, as perguntas do atendimento e do pós-progressiva. */
@@ -103,7 +103,9 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
       const base = import.meta.env.BASE_URL
       const urls = [
         ...(['faseResgate', 'faseFortalecimento', 'faseEquilibrio'] as ChaveFoto[]).map(urlLocal),
-        ...(['tipoLiso', 'tipoOndulado', 'tipoCacheado', 'tipoCrespo', 'incFrizz', 'incVolume', 'incDefinicao', 'incPontas', 'incQuebra', 'incOleosidade', 'incBrilho', 'incQueda'] as ChaveFoto[]).map(urlMenor),
+        ...(['tipoLiso', 'tipoOndulado', 'tipoCacheado', 'tipoCrespo', 'incFrizz', 'incVolume', 'incDefinicao', 'incPontas', 'incQuebra', 'incOleosidade', 'incBrilho', 'incQueda',
+          'comprimentoCurto', 'comprimentoMedio', 'comprimentoLongo', 'comprimentoMuitoLongo', 'fioSaudavel', 'fioRessecado', 'fioDanificado', 'calorNunca', 'calorAsVezes', 'calorSempre', 'mechaAntes'] as ChaveFoto[]).map(urlMenor),
+        ...Array.from({ length: 39 }, (_, i) => `${base}img/mecha/q${String(i + 1).padStart(2, '0')}.webp`),
         ...['raiz', 'ciclo', 'anatomia', 'dano'].map((n) => `${base}img/jornada/${n}-640.webp`),
       ]
       urls.forEach((u) => { const img = new Image(); img.decoding = 'async'; img.src = u })

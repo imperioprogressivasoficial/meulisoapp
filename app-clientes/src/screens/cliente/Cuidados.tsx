@@ -8,7 +8,8 @@ import { festejar } from '../../ds/confete'
 import { BaseCientifica } from './BaseCientifica'
 import { regrasDaEtapa } from '../../conhecimento/regras'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloDestaque, TituloSecao } from '../../ds/componentes'
-import { Alerta, Foto, toast } from '../../ds/extras'
+import { Alerta, Foto, VideoLoop, toast } from '../../ds/extras'
+import { FOTOS } from '../../data/fotos'
 import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao, type Icone } from '../../ds/ilustras'
 import { IconeEtapa, IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
 import { atualizarOnboarding } from '../../data/acoes'
@@ -292,6 +293,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
   const hoje = hojeISO()
   const sessaoHoje = salvo.perfil ? montarPlano(salvo.perfil, cliente, salvo.feitos).find((s) => s.data === hoje && s.etapa === etapa) : undefined
   const foto = etapa === 'H' ? 'etapaHidratacao' : etapa === 'N' ? 'etapaNutricao' : 'etapaReconstrucao'
+  const video = etapa === 'H' ? 'etapa-hidratacao' : etapa === 'N' ? 'etapa-nutricao' : 'etapa-reconstrucao'
   const tipo = cliente.onboarding?.tipoCabelo || undefined
 
   return (
@@ -326,7 +328,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
 
         <BaseCientifica regras={regrasDaEtapa(etapa, cliente.onboarding?.tipoCabelo)} />
 
-        <div className="cuid-foto"><Foto chave={foto} /></div>
+        <div className="cuid-foto"><VideoLoop nome={video} rotulo={FOTOS[foto].alt} foco={etapa === 'R' ? '50% 22%' : etapa === 'H' ? '50% 30%' : '50% 50%'} /></div>
 
         <section className="cuid-produtos">
           <span className="cuid-sobre">Para ter em casa</span>

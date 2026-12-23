@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { AnimatePresence, animate, motion, useInView } from 'motion/react'
+import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { Camera, ImagePlus, Star, type LucideIcon } from 'lucide-react'
 import QRCode from 'qrcode'
 import { lerImagem, salvarImagem } from '../lib/imagem'
@@ -181,6 +181,37 @@ export function Toaster() {
 }
 
 /* ---------- Fotografia editorial ---------- */
+
+/**
+ * Vídeo curto em loop (public/video/<nome>.mp4, sem som), com a primeira imagem (<nome>.webp) enquanto carrega.
+ * Só toca quando aparece na tela; com "reduzir movimento", fica parado na imagem.
+ */
+export function VideoLoop({ nome, rotulo, className, foco, poster, prioridade }: { nome: string; rotulo: string; className?: string; foco?: string; poster?: string; prioridade?: boolean }) {
+  const reduzido = useReducedMotion()
+  const ref = useRef<HTMLVideoElement>(null)
+  const base = import.meta.env.BASE_URL
+  const capa = poster ?? `${base}video/${nome}.webp`
+  const [pronto, setPronto] = useState(false)
+  // aparece suave como as fotos: quando a imagem de capa ou o próprio vídeo chegar
+  useEffect(() => {
+    const im = new Image()
+    im.onload = () => setPronto(true)
+    im.src = capa
+  }, [capa])
+  useEffect(() => {
+    const v = ref.current
+    if (!v || reduzido) return
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) v.play().catch(() => { /* sem autoplay: fica na imagem */ }); else v.pause() }, { threshold: 0.2 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [reduzido])
+  return (
+    <video ref={ref} className={cx('ds-imagem ds-video', pronto && 'ds-imagem--pronta', className)} muted loop playsInline preload={prioridade ? 'auto' : 'metadata'}
+      onLoadedData={() => setPronto(true)} poster={capa} role="img" aria-label={rotulo} style={foco ? { objectPosition: foco } : undefined}>
+      <source src={`${base}video/${nome}.mp4`} type="video/mp4" />
+    </video>
+  )
+}
 
 /**
  * Foto do app em dois tamanhos (480 e 900 px de largura): o celular baixa só o que a tela precisa.

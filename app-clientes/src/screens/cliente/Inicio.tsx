@@ -22,6 +22,7 @@ import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 import { JornadaDestaque, PainelFio, ResumoPerfil } from './PainelFio'
 import { Historias } from './descoberta/Historias'
 import { PrimeirosPassos } from './descoberta/PrimeirosPassos'
+import { VoltarSalao } from './descoberta/VoltarSalao'
 import './inicio.css'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -181,6 +182,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           <Historias cliente={cliente} />
         </div>
         <PrimeirosPassos cliente={cliente} />
+        <VoltarSalao cliente={cliente} />
         <div className="inicio__dia">
           <TituloSecao>Seu dia</TituloSecao>
           <SeuDia cliente={cliente} />

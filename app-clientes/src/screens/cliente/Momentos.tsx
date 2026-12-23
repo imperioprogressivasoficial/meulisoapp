@@ -9,7 +9,7 @@ import { animate, motion, useReducedMotion } from 'motion/react'
 import { Check, Lock, Pencil, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { tocar } from '../../lib/sons'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
-import { Foto } from '../../ds/extras'
+import { Foto, VideoLoop } from '../../ds/extras'
 import { FASES, FOTO_FASE, ORDEM_FASES, faseDoEstado } from '../../data/metodo'
 import { CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, progressivaRecente } from '../../data/perfilCabelo'
 import type { EstadoFio, RespostasOnboarding } from '../../types'
@@ -181,47 +181,43 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
 }
 
 /* ---------- 4. Deslize para alinhar os fios ---------- */
-/** Mecha de cabelo desenhada fio a fio: arrepiada e ondulada no começo, lisa e com brilho no fim. */
-const ALTURA_MECHA = 280
-const FIOS = Array.from({ length: 90 }, (_, i) => ({
-  pos: (i / 89 - 0.5) * 2 + (sorteio(i) - 0.5) * 0.05,
-  fase: sorteio(i + 7) * Math.PI * 2,
-  amp: 0.7 + sorteio(i + 13) * 0.6,
-  frizz: sorteio(i + 29),
-  largura: 0.45 + sorteio(i + 41) * 0.75,
-  cor: ['#4A3526', '#5B4330', '#6B4F38', '#7A5A3E', '#8A6747'][Math.floor(sorteio(i + 53) * 5)]!,
-  luz: sorteio(i + 61) > 0.72,
-}))
-function caminhoFio(f: (typeof FIOS)[number], p: number) {
-  const solto = 1 - p
-  const pts: string[] = []
-  for (let y = 0; y <= ALTURA_MECHA; y += 7) {
-    const t = y / ALTURA_MECHA
-    const abre = 12 + 30 * Math.pow(t, 0.9) // estreita no alto, abre pouco nas pontas
-    const onda = Math.sin(y / 34 + f.fase * 0.35) * 11 * f.amp * solto * (0.3 + t) // ondas quase em fase: parece uma mecha, não fios soltos
-    const arrepio = (sorteio(f.fase * 100 + y) - 0.5) * 7 * f.frizz * f.frizz * solto * t
-    pts.push(`${(100 + f.pos * abre + onda + arrepio).toFixed(1)} ${(y + 6).toFixed(1)}`)
-  }
-  return `M${pts.join(' L')}`
-}
-function Mecha({ p, pronto }: { p: number; pronto: boolean }) {
+/**
+ * A mecha de verdade (Google Flow): 39 quadros do vídeo "mecha alisando". O dedo escolhe o quadro,
+ * então a mecha se alinha de cima para baixo enquanto ela desliza. Desenha num canvas para trocar de
+ * quadro sem piscar; até os quadros chegarem, aparece a foto da mecha antes.
+ */
+const QUADROS_MECHA = 39
+const urlQuadro = (i: number) => `${import.meta.env.BASE_URL}img/mecha/q${String(i + 1).padStart(2, '0')}.webp`
+function MechaReal({ p, pronto }: { p: number; pronto: boolean }) {
+  const tela = useRef<HTMLCanvasElement>(null)
+  const quadros = useRef<HTMLImageElement[]>([])
+  const [carregou, setCarregou] = useState(false)
+  useEffect(() => {
+    let vivos = true, prontos = 0
+    quadros.current = Array.from({ length: QUADROS_MECHA }, (_, i) => {
+      const im = new Image()
+      im.decoding = 'async'
+      im.onload = () => { prontos += 1; if (prontos === QUADROS_MECHA && vivos) setCarregou(true) }
+      im.src = urlQuadro(i)
+      return im
+    })
+    return () => { vivos = false }
+  }, [])
+  useEffect(() => {
+    const c = tela.current, im = quadros.current[Math.round(p * (QUADROS_MECHA - 1))]
+    if (!c || !carregou || !im) return
+    const ctx = c.getContext('2d'); if (!ctx) return
+    // mesmo enquadramento de object-fit: cover, no centro
+    const esc = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight)
+    const w = im.naturalWidth * esc, h = im.naturalHeight * esc
+    ctx.drawImage(im, (c.width - w) / 2, (c.height - h) * 0.15, w, h) // perto do alto: a presilha aparece
+  }, [p, carregou])
   return (
-    <motion.svg className={`mom-mecha${pronto ? ' mom-mecha--pronta' : ''}`} viewBox="0 0 200 300" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
-      <defs>
-        <linearGradient id="mom-brilho" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F1DDB5" stopOpacity="0" />
-          <stop offset=".35" stopColor="#F1DDB5" stopOpacity=".9" />
-          <stop offset=".55" stopColor="#F1DDB5" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {FIOS.map((f, i) => (
-        <path key={i} d={caminhoFio(f, p)} fill="none" stroke={f.cor} strokeWidth={f.largura} strokeLinecap="round" opacity={0.85} />
-      ))}
-      {FIOS.filter((f) => f.luz).map((f, i) => (
-        <path key={`l${i}`} d={caminhoFio(f, p)} fill="none" stroke="url(#mom-brilho)" strokeWidth={f.largura + 0.6} strokeLinecap="round" opacity={0.15 + p * 0.85} />
-      ))}
-      <rect x="86" y="0" width="28" height="12" rx="6" fill="var(--ml-dourado)" />
-    </motion.svg>
+    <motion.div className={`mom-mecha-real${pronto ? ' mom-mecha-real--pronta' : ''}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: CALMO }}>
+      <Foto chave="mechaAntes" prioridade sizes="(max-width: 600px) 70vw, 360px" />
+      <canvas ref={tela} width={540} height={800} aria-hidden style={{ opacity: carregou ? 1 : 0 }} />
+      <span className="mom-mecha-real__reflexo" aria-hidden />
+    </motion.div>
   )
 }
 
@@ -234,7 +230,7 @@ export function Alinhar({ aoTerminar }: { aoTerminar: () => void }) {
     if (pronto) return
     setPronto(true); setP(1); tocar('alinhar')
     try { navigator.vibrate?.(14) } catch { /* sem vibração */ }
-    setTimeout(aoTerminar, 1500)
+    setTimeout(aoTerminar, 3000)
   }
   const mover = (clientX: number) => {
     const el = trilho.current; if (!el || pronto) return
@@ -252,7 +248,7 @@ export function Alinhar({ aoTerminar }: { aoTerminar: () => void }) {
     <div className="mom mom--alinhar">
       <motion.h1 className="mom-titulo" {...entra()}>{pronto ? 'Assim é o cuidado' : 'Deslize para alinhar os fios'}</motion.h1>
       <motion.p className="mom-texto" {...entra(0.12)}>{pronto ? 'Um pouco a cada lavagem, até tudo ficar no lugar.' : 'Com constância, o fio vai se acertando. Experimente.'}</motion.p>
-      <Mecha p={p} pronto={pronto} />
+      <MechaReal p={p} pronto={pronto} />
       <div className="mom-rodape">
         <div
           ref={trilho}
@@ -364,6 +360,7 @@ export function CriandoConta({ nome, dias }: { nome?: string; dias?: number }) {
   }, [])
   return (
     <div className="mom mom--centro mom--criando" role="status" aria-live="polite">
+      <div className="mom-criando__fundo" aria-hidden><VideoLoop nome="fios-brilho" rotulo="" prioridade /></div>
       <div className="mom-criando__anel" aria-hidden>
         <motion.span className="mom-criando__giro" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }} />
         <SimboloMeuLiso altura={44} />
