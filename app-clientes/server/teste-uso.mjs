@@ -37,7 +37,7 @@ try {
   await bia('POST', '/api/cadastro', conta('bia@exemplo.com'))
   await admin('POST', '/api/cadastro', conta('contato@exemplo.com'))
   await ana('GET', '/api/eu'); await ana('GET', '/api/eu')
-  await ana('PUT', '/api/diario', { dias: [{ data: '2026-12-01', frizz: 3, brilho: 3, maciez: 3 }] })
+  await ana('PUT', '/api/diario', { dias: [{ data: '2026-10-01', frizz: 3, brilho: 3, maciez: 3 }] })
   await bia('GET', '/api/eu')
 
   /* cliente comum não vê o painel nem a marca de admin */
@@ -54,12 +54,13 @@ try {
   assert.equal(p.corpo.contas, 3); assert.equal(p.corpo.novas7, 3)
   assert.equal(p.corpo.ativasHoje, 3); assert.equal(p.corpo.ativas7, 3)
   assert.equal(p.corpo.totais.cadastro, 3); assert.equal(p.corpo.totais.diario, 1)
-  assert.equal(p.corpo.dias.length, 14); assert.equal(p.corpo.dias.at(-1).ativas, 3)
+  assert.equal(p.corpo.dias.length, 30); assert.equal(p.corpo.dias.at(-1).ativas, 3); assert.equal(p.corpo.dias.at(-1).contasNovas, 3)
+  assert.ok(p.corpo.perfis && typeof p.corpo.perfis.tipoCabelo === 'object', 'perfil das clientes no painel')
   ok('admin vê contas, ativas (cada pessoa conta 1 vez por dia) e eventos do dia')
 
   /* nada pessoal na resposta */
   const texto = JSON.stringify(p.corpo)
-  for (const proibido of ['ana@', 'bia@', 'Teste', '2026-12-01']) assert.ok(!texto.includes(proibido), proibido)
+  for (const proibido of ['ana@', 'bia@', 'Teste', '2026-10-01']) assert.ok(!texto.includes(proibido), proibido)
   ok('números sem nome, e-mail nem conteúdo do diário')
 
   /* excluir a conta apaga também o rastro de uso */

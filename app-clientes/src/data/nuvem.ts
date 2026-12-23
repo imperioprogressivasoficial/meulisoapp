@@ -91,7 +91,7 @@ export interface CronogramaDaNuvem { perfil: Record<string, unknown> | null; fei
 export interface DiaDaNuvem { dia: string; frizz: number; brilho: number; maciez: number; atualizado_em: string }
 
 /* ---------- números do app (só admin) ---------- */
-export interface DiaDeUso { dia: string; ativas: number; cadastro?: number; diario?: number; cronograma?: number; foto?: number; diagnostico?: number }
+export interface DiaDeUso { dia: string; ativas: number; contasNovas?: number; avisos?: number; vendas?: number; cadastro?: number; diario?: number; cronograma?: number; foto?: number; diagnostico?: number }
 export interface NumerosDeUso {
   contas: number; novas7: number; novas30?: number; ativasHoje: number; ativas7: number; ativas30: number
   retencao3aSemana: { turma: number; voltaram: number }
@@ -99,6 +99,8 @@ export interface NumerosDeUso {
   teste?: { perfilCompleto: number; turmaSemana2: number; etapaSemana2: number; diario3: number }
   totais: Record<string, number>
   dias: DiaDeUso[]
+  ativas14?: number
+  perfis?: { tipoCabelo: Record<string, number>; estado: Record<string, number>; quimicas: Record<string, number>; incomodos: Record<string, number>; comprimento: Record<string, number> }
 }
 export const numerosDeUso = () => chamar<NumerosDeUso>('GET', '/painel/uso')
 

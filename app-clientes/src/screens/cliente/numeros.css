@@ -54,3 +54,40 @@
   .num-painel > .num-totais, .num-painel > .num-ret, .num-painel > .num-dias { grid-column: auto; }
   .num-painel .num-grade { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- gráficos do painel ---------- */
+.graf { align-content: start; margin: 0; padding: 16px 18px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--borda); display: grid; gap: 10px; min-width: 0; --graf-cor: #9A7B45; }
+:root[data-tema='escuro'] .graf { --graf-cor: #C6A56A; }
+.graf__topo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.graf__titulo { font-weight: 600; color: var(--texto); }
+.graf__total { color: var(--texto-suave); font-size: 13px; }
+.graf__alternar { margin-left: auto; border: 0; background: none; color: var(--texto-suave); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px; }
+.graf__area { position: relative; }
+.graf__area svg { display: block; width: 100%; height: auto; overflow: visible; }
+.graf__grade { stroke: var(--borda); stroke-width: 1; }
+.graf__base { stroke: var(--texto-suave); stroke-width: 1; opacity: .5; }
+.graf__eixo { fill: var(--texto-suave); font-size: 11px; font-family: inherit; }
+.graf__barra { fill: var(--graf-cor); transition: opacity .15s; }
+.graf__area svg:hover .graf__barra:not(.ativa) { opacity: .55; }
+.graf__linha { fill: none; stroke: var(--graf-cor); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graf__preenchimento { fill: var(--graf-cor); opacity: .12; }
+.graf__mira { stroke: var(--texto-suave); stroke-width: 1; stroke-dasharray: 3 3; }
+.graf__ponto { fill: var(--graf-cor); stroke: var(--superficie); stroke-width: 2; }
+.graf__dica { position: absolute; top: -6px; transform: translate(-50%, -100%); background: var(--texto); color: var(--fundo); border-radius: 8px; padding: 5px 9px; font-size: 12px; display: grid; justify-items: center; pointer-events: none; white-space: nowrap; }
+.graf__dica strong { font-size: 14px; }
+.graf__tabela { max-height: 220px; overflow: auto; }
+.graf__tabela table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.graf__tabela th, .graf__tabela td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--borda); }
+.graf__tabela td:last-child, .graf__tabela th:last-child { text-align: right; }
+.graf__partes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.graf__partes li { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.graf__rotulo { color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.graf__trilho { height: 10px; border-radius: 999px; background: var(--ml-nude); overflow: hidden; }
+.graf__trilho span { display: block; height: 100%; border-radius: 999px; background: var(--graf-cor); }
+.graf__num { font-variant-numeric: tabular-nums; color: var(--texto); min-width: 56px; text-align: right; }
+.graf__num small { color: var(--texto-suave); }
+.num-filtro { justify-self: start; display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ml-nude); align-self: start; }
+.num-filtro button { border: 0; background: none; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 9px; color: var(--texto-suave); cursor: pointer; }
+.num-filtro button[aria-pressed='true'] { background: var(--superficie); color: var(--texto); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.num-graficos { display: grid; gap: var(--e-4, 16px); }
+@media (min-width: 1100px) { .num-graficos { grid-template-columns: 1fr 1fr; } }

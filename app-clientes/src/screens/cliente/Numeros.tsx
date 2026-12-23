@@ -8,13 +8,15 @@ import { voltar } from '../../lib/rotas'
 import './numeros.css'
 import { PainelAssistente } from './PainelAssistente'
 import { PainelAssinaturas } from './PainelAssinaturas'
+import { GraficoDias, GraficoPartes } from './Grafico'
+import { ESTADOS, INCOMODOS, QUIMICAS_ATUAIS, TIPOS } from '../../data/perfilCabelo'
 
 const NOMES: Record<string, string> = {
   cadastro: 'Cadastros', entrada: 'Entradas na conta', diario: 'Registros no diário', cronograma: 'Cronogramas salvos',
   foto: 'Fotos da evolução', diagnostico: 'Diagnósticos', opiniao: 'Opiniões enviadas', pesquisa_1: 'Questionários da 1ª semana', pesquisa_3: 'Questionários da 3ª semana', erro_app: 'Erros no app', pedido_nova_senha: 'Pedidos de nova senha', nova_senha: 'Senhas redefinidas', exclusao: 'Contas excluídas',
   assistente: 'Perguntas à assistente', assistente_loja: 'Assistente: encaminhou para a loja', assistente_dermatologista: 'Assistente: encaminhou para dermatologista', assistente_falha: 'Assistente: falhas da IA',
 }
-const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
+const PERIODOS = [7, 14, 30] as const
 
 /** Painel da equipe: contas, uso, assinaturas e avisos. Nome e e-mail de cliente só aparecem na busca, para suporte. */
 export function Numeros({ cliente }: { cliente: Cliente }) {
@@ -22,6 +24,7 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
   const [erro, setErro] = useState('')
   const [op, setOp] = useState<OpinioesDaEquipe | null>(null)
   const [pq, setPq] = useState<PesquisasDaEquipe | null>(null)
+  const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]>(30)
   useEffect(() => {
     numerosDeUso().then(setDados, (e) => setErro(mensagemErro(e)))
     opinioesDaEquipe().then(setOp, () => undefined)
@@ -30,30 +33,48 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
 
   if (!cliente.admin) return <><Cabecalho titulo="Números do app" onVoltar={() => voltar('/perfil')} /><div className="tela"><Alerta tom="aviso">Esta área é só para a equipe do Meu Liso.</Alerta></div></>
 
-  const maxAtivas = Math.max(1, ...(dados?.dias.map((d) => d.ativas) ?? [1]))
+  const dias = dados?.dias.slice(-periodo) ?? []
+  const serie = (k: 'contasNovas' | 'ativas' | 'vendas' | 'avisos') => dias.map((d) => ({ dia: d.dia, valor: d[k] ?? 0 }))
+  const soma = (k: 'contasNovas') => dias.reduce((a, d) => a + (d[k] ?? 0), 0)
+  const partes = (k: keyof NonNullable<NumerosDeUso['perfis']>, nomes: { id: string; rotulo: string }[]) =>
+    Object.entries(dados?.perfis?.[k] ?? {}).map(([id, valor]) => ({ rotulo: nomes.find((n) => n.id === id)?.rotulo ?? id, valor }))
   const ret = dados?.retencao3aSemana
   const pct = ret && ret.turma ? Math.round((ret.voltaram / ret.turma) * 100) : null
 
   return (
     <>
-      <Cabecalho titulo="Números do app" onVoltar={() => voltar('/perfil')} />
+      <Cabecalho titulo="Painel do Meu Liso" onVoltar={() => voltar('/perfil')} />
       <div className="tela painel-largo num-painel">
         {erro && <Alerta tom="erro">{erro}</Alerta>}
         {!dados && !erro && <p className="suave">Carregando…</p>}
         {dados && (
           <>
+            <div className="num-filtro" role="group" aria-label="Período dos gráficos">
+              {PERIODOS.map((n) => <button key={n} aria-pressed={periodo === n} onClick={() => setPeriodo(n)}>{n} dias</button>)}
+            </div>
             <div className="num-grade">
               <Cartao className="num-bloco"><span className="num-valor">{dados.contas}</span><span className="num-rotulo">contas no total</span></Cartao>
-              <Cartao className="num-bloco"><span className="num-valor">{dados.novas7}</span><span className="num-rotulo">novas em 7 dias</span></Cartao>
+              <Cartao className="num-bloco"><span className="num-valor">{soma('contasNovas')}</span><span className="num-rotulo">contas novas em {periodo} dias</span></Cartao>
               <Cartao className="num-bloco"><span className="num-valor">{dados.ativasHoje}</span><span className="num-rotulo">usaram hoje</span></Cartao>
-              <Cartao className="num-bloco"><span className="num-valor">{dados.ativas7}</span><span className="num-rotulo">usaram em 7 dias</span></Cartao>
+              <Cartao className="num-bloco"><span className="num-valor">{periodo === 7 ? dados.ativas7 : periodo === 14 ? (dados.ativas14 ?? '—') : dados.ativas30}</span><span className="num-rotulo">usaram em {periodo} dias</span></Cartao>
+            </div>
+            <div className="num-graficos">
+              <GraficoDias titulo="Contas novas por dia" dados={serie('contasNovas')} />
+              <GraficoDias titulo="Pessoas que usaram por dia" dados={serie('ativas')} tipo="linha" />
+              <GraficoDias titulo="Vendas e renovações por dia" dados={serie('vendas')} />
+              <GraficoDias titulo="Avisos enviados por dia" dados={serie('avisos')} />
             </div>
 
-            <div className="num-grade">
-              <Cartao className="num-bloco"><span className="num-valor">{dados.ativas30}</span><span className="num-rotulo">usaram em 30 dias</span></Cartao>
-              <Cartao className="num-bloco"><span className="num-valor">{dados.novas30 ?? '—'}</span><span className="num-rotulo">novas em 30 dias</span></Cartao>
-            </div>
             <PainelAssinaturas />
+
+            <h2 className="num-secao">Perfil das clientes</h2>
+            <div className="num-graficos">
+              <GraficoPartes titulo="Tipo de cabelo" itens={partes('tipoCabelo', TIPOS)} />
+              <GraficoPartes titulo="Maiores incômodos" itens={partes('incomodos', INCOMODOS)} nota="Cada cliente pode marcar mais de um." />
+              <GraficoPartes titulo="Química no cabelo" itens={partes('quimicas', QUIMICAS_ATUAIS)} nota="Cada cliente pode marcar mais de uma." />
+              <GraficoPartes titulo="Como está o fio" itens={partes('estado', ESTADOS)} />
+            </div>
+
             <h2 className="num-secao">Uso do app</h2>
             <Cartao className="num-ret">
               <strong>Voltaram na 3ª semana</strong>
@@ -72,18 +93,6 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
               </Cartao>
             )}
 
-            <Cartao className="num-dias">
-              <strong>Pessoas que usaram, por dia</strong>
-              <ul aria-label="Pessoas que usaram o app nos últimos 14 dias">
-                {dados.dias.map((d) => (
-                  <li key={d.dia}>
-                    <span className="num-dia">{diaCurto(d.dia)}</span>
-                    <span className="num-barra"><span style={{ width: `${(d.ativas / maxAtivas) * 100}%` }} /></span>
-                    <span className="num-qtd">{d.ativas}</span>
-                  </li>
-                ))}
-              </ul>
-            </Cartao>
 
             <Cartao className="num-totais">
               <strong>Desde o início</strong>

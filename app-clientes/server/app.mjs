@@ -292,10 +292,26 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     const turma = q(`SELECT id FROM usuarios WHERE ${SO_REAIS} AND criado_em >= ? AND criado_em < ?`).all(diaHa(21), diaHa(14))
     const voltaram = turma.filter((t) => q('SELECT 1 FROM uso_ativos WHERE chave = ? AND dia >= ?').get(chaveUso(t.id), diaHa(6))).length
     const dias = []
-    for (let i = 13; i >= 0; i--) {
+    for (let i = 29; i >= 0; i--) {
       const d = diaHa(i)
       const ev = Object.fromEntries(q('SELECT evento, total FROM uso WHERE dia = ?').all(d).map((r) => [r.evento, r.total]))
-      dias.push({ dia: d, ativas: um('SELECT COUNT(*) AS n FROM uso_ativos WHERE dia = ?', d), ...ev })
+      dias.push({
+        dia: d, ...ev,
+        ativas: um('SELECT COUNT(*) AS n FROM uso_ativos WHERE dia = ?', d),
+        contasNovas: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS} AND substr(datetime(criado_em, '-3 hours'), 1, 10) = ?`, d),
+        avisos: um('SELECT COUNT(*) AS n FROM avisos_enviados WHERE dia = ?', d),
+        vendas: um("SELECT COUNT(*) AS n FROM kiwify_eventos WHERE aplicado = 1 AND tipo IN ('order_approved', 'subscription_renewed') AND substr(datetime(recebido_em, '-3 hours'), 1, 10) = ?", d),
+      })
+    }
+    // perfil das clientes (sem identificar ninguém): tipo de cabelo, química e lavagens, das respostas do primeiro acesso
+    const perfis = { tipoCabelo: {}, estado: {}, quimicas: {}, incomodos: {}, comprimento: {} }
+    for (const r of q(`SELECT onboarding FROM usuarios WHERE ${SO_REAIS} AND onboarding IS NOT NULL`).all()) {
+      try {
+        const o = JSON.parse(r.onboarding)
+        for (const k of Object.keys(perfis)) {
+          for (const v of [o[k]].flat()) if (typeof v === 'string' && v) perfis[k][v] = (perfis[k][v] ?? 0) + 1
+        }
+      } catch { /* resposta antiga */ }
     }
     // os 3 números do teste fechado
     const perfilCompleto = q(`SELECT onboarding FROM usuarios WHERE ${SO_REAIS} AND onboarding IS NOT NULL`).all()
@@ -314,10 +330,10 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       teste: { perfilCompleto, turmaSemana2: turma2.length, etapaSemana2, diario3 },
       novas7: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS} AND criado_em >= ?`, diaHa(6)),
       novas30: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS} AND criado_em >= ?`, diaHa(29)),
-      ativasHoje: ativos(hoje()), ativas7: ativos(diaHa(6)), ativas30: ativos(diaHa(29)),
+      ativasHoje: ativos(hoje()), ativas7: ativos(diaHa(6)), ativas14: ativos(diaHa(13)), ativas30: ativos(diaHa(29)),
       retencao3aSemana: { turma: turma.length, voltaram },
       totais: Object.fromEntries(q('SELECT evento, SUM(total) AS t FROM uso GROUP BY evento').all().map((r) => [r.evento, r.t])),
-      dias,
+      dias, perfis,
     }
   }
 
