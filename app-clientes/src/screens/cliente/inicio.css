@@ -7,13 +7,13 @@
   position: relative; width: min(300px, 80vw); aspect-ratio: 1; margin: var(--e-2) auto 0;
   animation: circulo-entra .5s cubic-bezier(.2, .8, .2, 1) both;
 }
-.circulo--azul { --c-fundo: #F1E8D6; }
-.circulo--areia { --c-fundo: #E8D9B9; }
-.circulo--lavanda { --c-fundo: #ECE6DD; }
+.circulo--azul { --c-fundo: var(--etapa-h-fundo); }
+.circulo--areia { --c-fundo: var(--etapa-n-fundo); }
+.circulo--lavanda { --c-fundo: var(--etapa-r-fundo); }
 :root[data-tema='escuro'] .circulo { --c-fundo: #23211F; }
-:root[data-tema='escuro'] .circulo--azul { --c-fundo: #2A2419; }
-:root[data-tema='escuro'] .circulo--areia { --c-fundo: #33291A; }
-:root[data-tema='escuro'] .circulo--lavanda { --c-fundo: #2A2724; }
+:root[data-tema='escuro'] .circulo--azul { --c-fundo: var(--etapa-h-fundo); }
+:root[data-tema='escuro'] .circulo--areia { --c-fundo: var(--etapa-n-fundo); }
+:root[data-tema='escuro'] .circulo--lavanda { --c-fundo: var(--etapa-r-fundo); }
 
 .circulo__anel { position: absolute; inset: 0; width: 100%; height: 100%; }
 .circulo__trilho { fill: none; stroke: var(--ml-nude-medio); stroke-width: 3; }

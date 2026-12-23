@@ -3,12 +3,18 @@
  * Hidratação = gota com ondas (água), Nutrição = conta-gotas de óleo com brilho, Reconstrução = fio com as pontes refeitas (proteína).
  */
 import { COR_ETAPA, type EtapaIcone } from '../data/corEtapa'
+import type { IconeProps } from './ilustras'
+
+/** Versões no formato dos ícones do app (para trocar onde hoje há IlHidratacao, IlNutricao, IlReconstrucao). */
+export const IlEtapaH = ({ size = 48 }: IconeProps) => <IconeEtapa etapa="H" size={Number(size)} />
+export const IlEtapaN = ({ size = 48 }: IconeProps) => <IconeEtapa etapa="N" size={Number(size)} />
+export const IlEtapaR = ({ size = 48 }: IconeProps) => <IconeEtapa etapa="R" size={Number(size)} />
 
 export function IconeEtapa({ etapa, size = 48 }: { etapa: EtapaIcone; size?: number }) {
   const c = COR_ETAPA[etapa]
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="24" fill={c.fundo} className="icone-etapa__fundo" />
+      <circle cx="24" cy="24" r="24" fill={`var(--etapa-${etapa.toLowerCase()}-fundo, ${c.fundo})`} />
       {etapa === 'H' && <>
         <path d="M24 10c5.4 6.4 9.4 11 9.4 15.8a9.4 9.4 0 0 1-18.8 0C14.6 21 18.6 16.4 24 10Z" fill={c.cor} />
         <path d="M15.4 27.6c2.6-1.6 4.8-1.6 7.2 0s4.8 1.6 7.4 0" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />

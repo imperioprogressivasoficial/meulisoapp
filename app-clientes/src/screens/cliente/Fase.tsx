@@ -3,7 +3,8 @@ import { ArrowRight, Check } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho } from '../../ds/componentes'
 import { Anel, Foto } from '../../ds/extras'
-import { IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
+import { type Icone } from '../../ds/ilustras'
+import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
 import { ETAPA, situacaoDoCiclo, useCronograma, type Etapa } from '../../data/cronograma'
 import { useDiario } from '../../data/diario'
 import { ADESAO_MINIMA, CICLOS_NO_ANO, FASES, FOTO_FASE, ORDEM_FASES } from '../../data/metodo'
@@ -11,7 +12,7 @@ import { formatarData } from '../../lib/regras'
 import { navegar, voltar } from '../../lib/rotas'
 import './fase.css'
 
-const ICONE: Record<Etapa, Icone> = { H: IlHidratacao, N: IlNutricao, R: IlReconstrucao }
+const ICONE: Record<Etapa, Icone> = { H: IlEtapaH, N: IlEtapaN, R: IlEtapaR }
 const entrar = (i: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: 0.08 * i, ease: [0.2, 0.8, 0.2, 1] as const } })
 
 /** Fase do cabelo: onde ela está, como o cronograma cuida dessa fase e o que falta para a próxima. */

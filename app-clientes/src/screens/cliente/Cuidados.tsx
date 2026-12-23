@@ -9,7 +9,8 @@ import { BaseCientifica } from './BaseCientifica'
 import { regrasDaEtapa } from '../../conhecimento/regras'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloDestaque, TituloSecao } from '../../ds/componentes'
 import { Alerta, Foto, toast } from '../../ds/extras'
-import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
+import { IlCabelo, IlCronograma, IlDiagnostico, IlEstrela, IlGaleria, IlNutricao, type Icone } from '../../ds/ilustras'
+import { IconeEtapa, IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
 import { atualizarOnboarding } from '../../data/acoes'
 import { criarCronogramaDasRespostas } from '../../data/criarCronograma'
 import { cronogramaDasRespostas, quimicaRecente } from '../../data/perfilCabelo'
@@ -22,7 +23,7 @@ import { TIPOS } from '../../data/perfilCabelo'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData, hojeISO, parseData } from '../../lib/regras'
 
-export const ICONE_ETAPA: Record<Etapa, Icone> = { H: IlHidratacao, N: IlNutricao, R: IlReconstrucao }
+export const ICONE_ETAPA: Record<Etapa, Icone> = { H: IlEtapaH, N: IlEtapaN, R: IlEtapaR }
 
 /* ---------------- hub ---------------- */
 export function Cuidados({ cliente }: { cliente: Cliente }) {
@@ -240,7 +241,7 @@ function Bolinha({ s, hoje, id }: { s: Sessao; hoje: string; id: string }) {
       disabled={s.data > hoje}
       onClick={() => { alternarFeito(id, s.data); if (!s.feita) festejar({ y: 0.55, forte: false }) }}
     >
-      {s.feita ? <Check size={14} strokeWidth={3} /> : s.etapa}
+      {s.feita ? <Check size={14} strokeWidth={3} /> : <IconeEtapa etapa={s.etapa} size={38} />}
     </button>
   )
 }
@@ -347,8 +348,10 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
 
 /* ---------------- produto (foto real em public/img/produtos/<id>.webp; sem a foto, a ilustração da etapa) ---------------- */
 const idProduto = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** Fotos de produto que já estão em public/img/produtos (pelo id). Só estas são buscadas; as outras mostram o ícone da etapa. */
+const FOTOS_PRODUTO = new Set<string>([])
 function CartaoProduto({ nome, detalhe, etapa }: { nome: string; detalhe: string; etapa: Etapa }) {
-  const [semFoto, setSemFoto] = useState(false)
+  const [semFoto, setSemFoto] = useState(!FOTOS_PRODUTO.has(idProduto(nome)))
   const I = ICONE_ETAPA[etapa]
   return (
     <article className={`cuid-produto cuid-produto--${ETAPA[etapa].tom}`}>

@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft } from 'lucide-react'
 import { Botao } from '../../ds/componentes'
-import { IlHidratacao, IlNutricao, IlReconstrucao } from '../../ds/ilustras'
+import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
 import { fontePorId } from '../../conhecimento/fontes'
 import { tocar } from '../../lib/sons'
 import './entenda.css'
@@ -26,9 +26,9 @@ function curta(id: string) {
 interface Cartao { img?: string; sobre: string; titulo: string; texto: ReactNode; destaque?: ReactNode; fontes: string[] }
 
 const ETAPAS = [
-  { Il: IlHidratacao, nome: 'Hidratação', devolve: 'devolve água', efeito: 'maciez e movimento' },
-  { Il: IlNutricao, nome: 'Nutrição', devolve: 'devolve óleos e fecha a cutícula', efeito: 'brilho e menos frizz' },
-  { Il: IlReconstrucao, nome: 'Reconstrução', devolve: 'devolve proteína', efeito: 'força e menos quebra' },
+  { Il: IlEtapaH, nome: 'Hidratação', devolve: 'devolve água', efeito: 'maciez e movimento' },
+  { Il: IlEtapaN, nome: 'Nutrição', devolve: 'devolve óleos e fecha a cutícula', efeito: 'brilho e menos frizz' },
+  { Il: IlEtapaR, nome: 'Reconstrução', devolve: 'devolve proteína', efeito: 'força e menos quebra' },
 ]
 
 const CARTOES: Cartao[] = [

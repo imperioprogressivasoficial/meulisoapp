@@ -344,7 +344,7 @@
 .cuid-semana { display: flex; align-items: center; gap: var(--e-2); padding: 6px 8px; border-radius: var(--r-pill); }
 .cuid-semana.atual { background: var(--ml-dourado-nevoa); box-shadow: inset 0 0 0 1.5px var(--ml-dourado-claro); }
 .cuid-semana small { width: 26px; color: var(--texto-fraco); font-weight: 700; font-size: var(--t-xs); }
-.cuid-bola { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--t-sm); border: 0; transition: transform var(--dur-rapida) var(--curva); }
+.cuid-bola { width: 38px; height: 38px; padding: 0; overflow: hidden; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--t-sm); border: 0; transition: transform var(--dur-rapida) var(--curva); }
 .cuid-bola:active:not(:disabled) { transform: scale(.9); }
 .cuid-bola--H { background: var(--etapa-h-fundo); color: var(--etapa-h-tinta); box-shadow: inset 0 0 0 1px var(--ml-dourado-claro); }
 .cuid-bola--N { background: var(--etapa-n-fundo); color: var(--etapa-n-tinta); }

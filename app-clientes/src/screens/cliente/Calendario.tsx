@@ -4,7 +4,8 @@ import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao } from '../../ds/componentes'
 import { Segmento } from '../../ds/extras'
-import { IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
+import { type Icone } from '../../ds/ilustras'
+import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
 import type { Etapa } from '../../data/sequencia'
 import { festejar } from '../../ds/confete'
 import { ETAPA, alternarFeito, cicloDoAno, sessoesDoAno, useCronograma, type SessaoNoCalendario } from '../../data/cronograma'
@@ -15,7 +16,7 @@ import { navegar, voltar } from '../../lib/rotas'
 import './calendario.css'
 
 const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
-const ICONE: Record<Etapa, Icone> = { H: IlHidratacao, N: IlNutricao, R: IlReconstrucao }
+const ICONE: Record<Etapa, Icone> = { H: IlEtapaH, N: IlEtapaN, R: IlEtapaR }
 const mesDe = (iso: string) => iso.slice(0, 7)
 const somarMes = (mes: string, n: number) => { const [a, m] = mes.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
 const nomeMes = (mes: string) => { const t = parseData(`${mes}-01`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1) }

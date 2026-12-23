@@ -57,15 +57,16 @@
   --graf-grade: var(--ml-nude-medio);
 
   /* ---------- cronograma capilar (família neutro-dourada) ---------- */
-  --etapa-h: var(--ml-dourado);        /* Hidratação: champagne */
-  --etapa-h-fundo: var(--ml-dourado-veu);
-  --etapa-h-tinta: var(--ml-dourado-profundo);
-  --etapa-n: var(--ml-bronze);         /* Nutrição: dourado claro / bronze */
-  --etapa-n-fundo: var(--ml-dourado-claro);
-  --etapa-n-tinta: #5E4B2C;
-  --etapa-r: var(--ml-marrom);         /* Reconstrução: marrom suave */
-  --etapa-r-fundo: #ECE6DD;
-  --etapa-r-tinta: var(--ml-tinta-corpo);
+  /* cada etapa com a sua cor: água (azul-claro), óleo (mel), proteína (caramelo) */
+  --etapa-h: #7DB9C8;                  /* Hidratação: água */
+  --etapa-h-fundo: #E5F2F5;
+  --etapa-h-tinta: #2F6B7A;
+  --etapa-n: #D9A441;                  /* Nutrição: óleo, mel */
+  --etapa-n-fundo: #F8ECD2;
+  --etapa-n-tinta: #7A5518;
+  --etapa-r: #B9774E;                  /* Reconstrução: proteína, caramelo */
+  --etapa-r-fundo: #F3E1D3;
+  --etapa-r-tinta: #7A4426;
 
   /* ---------- véus (sobreposições) ---------- */
   --veu-escuro: rgba(46, 38, 30, .55);      /* atrás de folhas e modais */
