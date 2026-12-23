@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronRight, X } from 'lucide-react'
-import { urlLocal, type ChaveFoto } from '../../../data/fotos'
+import { focoFoto, urlLocal, type ChaveFoto } from '../../../data/fotos'
 import { historiasVistas, marcarHistoriaVista } from '../../../data/descoberta'
 import { navegar } from '../../../lib/rotas'
 import type { Cliente } from '../../../types'
@@ -83,7 +83,7 @@ export function Historias({ cliente }: { cliente: Cliente }) {
               whileTap={{ scale: 0.92 }}
               aria-label={`${h.rotulo}${vista ? '' : ', nova'}`}
             >
-              <span className="hist-bola__anel"><img src={urlLocal(h.capa)} alt="" loading="lazy" /></span>
+              <span className="hist-bola__anel"><img src={urlLocal(h.capa)} alt="" loading="lazy" style={focoFoto(h.capa)} /></span>
               <span className="hist-bola__rotulo">{h.rotulo}</span>
             </motion.button>
           )
@@ -172,13 +172,14 @@ function Visor({ lista, inicial, aoVer, aoFechar }: { lista: Historia[]; inicial
         ))}
       </div>
       <header className="hist-visor__topo">
-        <span className="hist-visor__quem"><img src={urlLocal(historia.capa)} alt="" /> {historia.rotulo}</span>
+        <span className="hist-visor__quem"><img src={urlLocal(historia.capa)} alt="" style={focoFoto(historia.capa)} /> {historia.rotulo}</span>
         <button onClick={aoFechar} aria-label="Fechar"><X size={24} /></button>
       </header>
 
       <AnimatePresence initial={false}>
         <motion.img
           key={`${h}-${t}`} className="hist-visor__foto" src={urlTela(tela)} alt=""
+          style={tela.jornada ? undefined : { ...focoFoto(tela.foto ?? 'splash'), transformOrigin: '50% 0%' }}
           initial={{ opacity: 0, scale: reduzido ? 1 : 1.04 }}
           animate={{ opacity: 1, scale: reduzido ? 1 : 1.14, x: reduzido ? 0 : t % 2 ? -10 : 10 }}
           exit={{ opacity: 0 }}

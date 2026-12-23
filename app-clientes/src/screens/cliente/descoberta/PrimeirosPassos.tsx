@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Check, ChevronRight, Clock, Lock, X } from 'lucide-react'
-import { urlLocal, type ChaveFoto } from '../../../data/fotos'
+import { focoFoto, urlLocal, type ChaveFoto } from '../../../data/fotos'
 import { useDiario } from '../../../data/diario'
 import { inicioDaSemana, marcarPassoFestejado, ocultarSemana, passosFestejados, semanaOculta, visitou } from '../../../data/descoberta'
 import { festejar } from '../../../ds/confete'
@@ -86,7 +86,7 @@ export function PrimeirosPassos({ cliente }: { cliente: Cliente }) {
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}
             whileTap={{ scale: 0.98 }}
           >
-            <motion.img src={urlLocal(atual.foto)} alt="" className="pp__agora-foto"
+            <motion.img src={urlLocal(atual.foto)} alt="" className="pp__agora-foto" style={focoFoto(atual.foto)}
               initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: reduzido ? 0 : 1.2, ease: [0.2, 0.8, 0.2, 1] }} />
             <span className="pp__agora-veu" aria-hidden />
             <span className="pp__agora-texto">
@@ -116,7 +116,7 @@ export function PrimeirosPassos({ cliente }: { cliente: Cliente }) {
                 onClick={() => (bloqueado ? toast(`${liberaEm(p)}. Um passo por dia, para não virar obrigação.`) : navegar(p.rota))}
                 aria-label={`${p.titulo}${p.feito ? ', feito' : bloqueado ? `, ${liberaEm(p).toLowerCase()}` : ''}`}
               >
-                <img src={urlLocal(p.foto)} alt="" loading="lazy" />
+                <img src={urlLocal(p.foto)} alt="" loading="lazy" style={focoFoto(p.foto)} />
                 <span className="pp__passo-marca" aria-hidden>{p.feito ? <Check size={14} strokeWidth={3} /> : bloqueado ? <Lock size={12} /> : i + 1}</span>
                 <span className="pp__passo-titulo">{bloqueado ? liberaEm(p) : p.titulo}</span>
               </button>

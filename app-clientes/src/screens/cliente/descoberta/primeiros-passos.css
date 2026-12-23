@@ -41,7 +41,7 @@
 
 /* dica de primeira visita */
 .dica-tela { display: grid; gap: 14px; }
-.dica-tela__foto { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; }
+.dica-tela__foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; }
 .dica-tela h2 { margin: 0; font-family: var(--fonte-marca); font-weight: 600; font-size: 24px; letter-spacing: -.01em; color: var(--texto); }
 .dica-tela ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dica-tela li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; color: var(--texto-suave); line-height: 1.4; }

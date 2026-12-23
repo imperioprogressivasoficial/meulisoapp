@@ -191,6 +191,7 @@ export function Foto({ chave, className, prioridade }: { chave: ChaveFoto; class
     <img
       src={src}
       alt={FOTOS[chave].alt}
+      style={{ objectPosition: FOTOS[chave].foco }}
       className={cx('ds-imagem', pronta && 'ds-imagem--pronta', className)}
       onLoad={() => setPronta(true)}
       ref={(el) => { if (el?.complete && el.naturalWidth) setPronta(true) }}

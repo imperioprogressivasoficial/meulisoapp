@@ -37,7 +37,7 @@
 .mom-aceite a { color: var(--acento-texto); font-weight: 600; text-decoration: none; }
 
 .mom-foto { position: relative; margin: 0 calc(var(--e-5) * -1); height: min(38vh, 300px); overflow: hidden; border-radius: 0 0 32px 32px; }
-.mom-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.mom-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* fase */
 .mom-foto--fase { height: min(42vh, 330px); }

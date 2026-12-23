@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Check } from 'lucide-react'
 import { Botao, Folha } from '../../../ds/componentes'
-import { urlLocal, type ChaveFoto } from '../../../data/fotos'
+import { focoFoto, urlLocal, type ChaveFoto } from '../../../data/fotos'
 import { dicaJaVista, marcarDicaVista } from '../../../data/descoberta'
 import './primeiros-passos.css'
 
@@ -30,7 +30,7 @@ export function DicaDeTela({ tela }: { tela: string }) {
   return (
     <Folha aberta={aberta} onFechar={fechar}>
       <div className="dica-tela">
-        <motion.img src={urlLocal(dica.foto)} alt="" className="dica-tela__foto" initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} />
+        <motion.img src={urlLocal(dica.foto)} alt="" className="dica-tela__foto" style={focoFoto(dica.foto)} initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} />
         <h2>{dica.titulo}</h2>
         <ul>
           {dica.itens.map((t, i) => (
