@@ -18,8 +18,9 @@
 /* estrelas do atendimento */
 .imp-estrelas { display: flex; justify-content: center; gap: 6px; margin-top: var(--e-4); }
 .imp-estrela { background: none; border: 0; padding: 6px; color: var(--ml-nude-medio, #D9CBB0); cursor: pointer; }
-.imp-estrela--on { color: var(--ml-dourado); }
-.imp-estrela--on svg { fill: var(--ml-dourado); }
+.imp-estrela svg { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), fill .2s ease, color .2s ease; }
+.imp-estrela--on { color: #F2B33D; }
+.imp-estrela--on svg { fill: #F7C04A; transform: scale(1.06); filter: drop-shadow(0 3px 6px rgba(242, 179, 61, .35)); }
 .imp-estrelas__rotulo { text-align: center; font-weight: 600; color: var(--acento-texto); margin: var(--e-2) 0 0; }
 .imp-comentario {
   width: 100%; margin-top: var(--e-4); padding: 14px 16px; border-radius: 16px; border: 1px solid var(--ml-nude-medio, #D9CBB0);
@@ -64,3 +65,43 @@
 .imp-indica__comprar { margin-top: var(--e-4); }
 .imp-indica__site { margin-top: var(--e-3); display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--acento-texto); font-weight: 600; font-size: 14px; }
 
+
+/* "Começar": brilho que passa de tempos em tempos; ao tocar, contorno dourado correndo em volta enquanto a próxima tela carrega */
+.imp-comecar {
+  position: relative; isolation: isolate; width: 100%; min-height: 56px; border: 0; border-radius: 999px; overflow: visible;
+  background: var(--ml-dourado); color: var(--ml-sobre-dourado); font: inherit; font-weight: 700; font-size: 17px; letter-spacing: -.01em;
+  box-shadow: var(--sombra-ouro); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .18s ease, background .3s ease;
+}
+.imp-comecar:active { transform: scale(.98); }
+.imp-comecar__brilho { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; pointer-events: none; }
+.imp-comecar__brilho::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(255, 253, 248, .75), transparent); transform: skewX(-18deg) translateX(0);
+  animation: imp-brilho 2.8s cubic-bezier(.4, .1, .3, 1) 1.2s infinite;
+}
+@keyframes imp-brilho { 0% { transform: skewX(-18deg) translateX(0); } 45%, 100% { transform: skewX(-18deg) translateX(480%); } }
+.imp-comecar__rotulo { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+/* contorno que corre: um gradiente cônico girando atrás do botão, visível só numa borda de 2,5 px */
+.imp-comecar__contorno { position: absolute; inset: -5px; border-radius: 999px; overflow: hidden; z-index: -2; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.imp-comecar__contorno::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, var(--ml-dourado-claro) 74%, var(--ml-dourado) 92%, transparent 100%);
+}
+.imp-comecar__contorno::after { content: ''; position: absolute; inset: 2.5px; border-radius: inherit; background: var(--fundo); }
+.imp-comecar--carregando { background: var(--ml-dourado-claro); color: var(--ml-dourado-profundo); box-shadow: none; }
+.imp-comecar--carregando .imp-comecar__brilho { display: none; }
+.imp-comecar--carregando .imp-comecar__contorno { opacity: 1; }
+.imp-comecar--carregando .imp-comecar__contorno::before { animation: imp-contorno 1.1s linear infinite; }
+@keyframes imp-contorno { to { rotate: 360deg; } }
+.imp-comecar__pontos { display: inline-flex; gap: 3px; }
+.imp-comecar__pontos i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: imp-ponto 1s ease-in-out infinite; }
+.imp-comecar__pontos i:nth-child(2) { animation-delay: .15s; }
+.imp-comecar__pontos i:nth-child(3) { animation-delay: .3s; }
+@keyframes imp-ponto { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .imp-comecar__brilho::after { animation: none; opacity: 0; }
+  .imp-comecar--carregando .imp-comecar__contorno::before { animation-duration: 3s; }
+}
+
+.imp-outra { display: grid; gap: var(--e-4); margin-top: var(--e-2); }
+.ob-rodape .ds-botao--texto { margin-top: var(--e-2); }

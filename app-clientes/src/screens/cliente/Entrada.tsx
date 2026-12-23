@@ -17,7 +17,7 @@ import { festejar } from '../../ds/confete'
 import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
 import { montarPlanoInicial, primeiroNomeDe, type IlustraPlano } from '../../data/perfilCabelo'
 import { hojeISO } from '../../lib/regras'
-import { urlLocal, type ChaveFoto } from '../../data/fotos'
+import { urlLocal, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
 import { BoasVindasImperio, CorpoImperio } from './PerguntasImperio'
@@ -101,7 +101,8 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
     const t = setTimeout(() => {
       const base = import.meta.env.BASE_URL
       const urls = [
-        ...(['espelho', 'fios', 'splash', 'escova', 'retrato', 'costas'] as ChaveFoto[]).map(urlLocal),
+        ...(['faseResgate', 'faseFortalecimento', 'faseEquilibrio'] as ChaveFoto[]).map(urlLocal),
+        ...(['tipoLiso', 'tipoOndulado', 'tipoCacheado', 'tipoCrespo', 'incFrizz', 'incVolume', 'incDefinicao', 'incPontas', 'incQuebra', 'incOleosidade', 'incBrilho', 'incQueda'] as ChaveFoto[]).map(urlMenor),
         ...['raiz', 'ciclo', 'anatomia', 'dano'].map((n) => `${base}img/jornada/${n}-640.webp`),
       ]
       urls.forEach((u) => { const img = new Image(); img.decoding = 'async'; img.src = u })

@@ -146,6 +146,9 @@
 
 /* escolha com detalhe, desabilitada e múltipla */
 .ob-escolha__texto { display: flex; flex-direction: column; gap: 2px; }
+.ob-escolha__emoji { flex: none; width: 40px; height: 40px; margin-right: calc(var(--e-1) * -1); display: grid; place-items: center; border-radius: 50%; background: var(--fundo); font-size: 22px; line-height: 1; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.ob-escolha--sel .ob-escolha__emoji { transform: scale(1.12) rotate(-6deg); }
+.ob-escolha:has(.ob-escolha__emoji) .ob-escolha__texto { flex: 1; }
 .ob-escolha__texto small { font-size: var(--t-sm); font-weight: 500; color: var(--texto-suave); }
 .ob-escolha--detalhe { border-radius: var(--r-lg); padding-top: var(--e-3); padding-bottom: var(--e-3); }
 .ob-escolha:disabled { opacity: .5; cursor: not-allowed; }
@@ -238,3 +241,32 @@
 .ob-senha-forca i { display: block; height: 100%; border-radius: inherit; background: var(--ml-dourado-claro, #E8D9B9); transition: width .25s ease, background .25s ease; }
 .ob-senha-forca i.ok { background: var(--ml-sucesso-forte, #4E7A5D); }
 .ob-senha-dica { display: block; margin-top: 6px; font-size: 12.5px; color: var(--texto-fraco); }
+
+/* opções com foto (tipo de cabelo e incômodos): foto aparece devagar, nome sobre um véu escuro na base */
+.ob-fotos { display: grid; gap: 10px; }
+.ob-fotos--2 { grid-template-columns: 1fr 1fr; }
+.ob-fotos--3 { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.ob-fotos--3 > .ob-foto { grid-column: span 2; }
+/* última linha incompleta fica centralizada (7 ou 8 opções) */
+.ob-fotos--3 > .ob-foto:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; }
+.ob-fotos--3 > .ob-foto:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+.ob-fotos--3 > .ob-foto:last-child:nth-child(3n + 2) { grid-column: 4 / span 2; }
+.ob-foto {
+  position: relative; display: block; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 0; border-radius: 20px;
+  background: var(--ml-nude); cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 0 0 var(--ml-dourado); transition: box-shadow .25s ease;
+}
+.ob-fotos--2 .ob-foto { aspect-ratio: 1 / 1.08; }
+.ob-fotos--3 .ob-foto { border-radius: 16px; }
+.ob-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .5s ease, transform .9s cubic-bezier(.22, .7, .2, 1); }
+.ob-foto img.pronta { opacity: 1; transform: scale(1); }
+.ob-foto::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(30, 24, 19, .72)); z-index: 1; pointer-events: none; }
+.ob-foto__rotulo { position: absolute; left: 12px; right: 10px; bottom: 10px; z-index: 2; color: #FFFDF8; font-size: 15px; font-weight: 700; line-height: 1.2; text-align: left; text-shadow: 0 1px 6px rgba(0, 0, 0, .3); }
+.ob-fotos--3 .ob-foto__rotulo { left: 8px; right: 6px; bottom: 8px; font-size: 12.5px; }
+.ob-foto--sel { box-shadow: 0 0 0 3px var(--ml-dourado), 0 10px 24px rgba(198, 165, 106, .35); }
+.ob-foto--sel img { filter: saturate(1.05) brightness(1.02); }
+.ob-foto__selo {
+  position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ml-dourado); color: #2E261E; font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+@media (prefers-reduced-motion: reduce) { .ob-foto img { transition: none; transform: none; } }

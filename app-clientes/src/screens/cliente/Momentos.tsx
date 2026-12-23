@@ -37,6 +37,10 @@ export function Privacidade({ aoAceitar }: { aoAceitar: () => void }) {
     <div className="mom mom--privacidade">
       <motion.div className="mom-escudo" {...entra()}>
         <span className="mom-escudo__halo" aria-hidden />
+        <svg className="mom-escudo__anel" viewBox="0 0 120 120" aria-hidden>
+          <circle cx="60" cy="60" r="54" className="mom-escudo__anel-base" />
+          <motion.circle cx="60" cy="60" r="54" className="mom-escudo__anel-ouro" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.25, duration: 1.4, ease: CALMO }} />
+        </svg>
         <SimboloMeuLiso altura={56} />
         <span className="mom-escudo__cadeado"><Lock size={15} strokeWidth={2.4} /></span>
       </motion.div>
@@ -55,19 +59,21 @@ export function Privacidade({ aoAceitar }: { aoAceitar: () => void }) {
 }
 
 /* ---------- 2. Cada fio conta uma história ---------- */
-/** Um fio dourado se desenha devagar, ondulado no começo e alinhado no fim. */
+/** Um fio dourado se desenha devagar, ondulado no começo e alinhado no fim; depois um reflexo de luz corre por ele. */
+const CAMINHO_FIO = 'M6 52 C 30 12, 52 12, 70 40 S 108 70, 128 42 S 168 26, 196 38 S 226 40, 234 40'
 function FioDesenhado({ atraso = 0 }: { atraso?: number }) {
-  // uma mecha de verdade: vários fios castanhos, ondulados no começo e alinhados no fim, com reflexo dourado
-  const fios = Array.from({ length: 16 }, (_, i) => ({ d: (i - 7.5) * 1.15, cor: ['#4A3526', '#5B4330', '#6B4F38', '#7A5A3E'][i % 4]!, w: 0.8 + sorteio(i + 3) * 0.9 }))
   return (
     <svg className="mom-fio" viewBox="0 0 240 80" aria-hidden>
-      {fios.map((f, i) => (
-        <motion.path key={i} d={`M6 ${52 + f.d} C 30 ${12 + f.d * 1.6}, 52 ${12 + f.d * 1.6}, 70 ${40 + f.d} S 108 ${70 + f.d * 1.3}, 128 ${42 + f.d} S 168 ${26 + f.d}, 196 ${38 + f.d * 0.6} S 226 ${40 + f.d * 0.5}, 234 ${40 + f.d * 0.5}`}
-          fill="none" stroke={f.cor} strokeWidth={f.w} strokeLinecap="round"
-          initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.9 }} transition={{ delay: atraso + i * 0.035, duration: 2.2, ease: CALMO }} />
-      ))}
-      <motion.path d="M70 40 S 108 70, 128 42 S 168 26, 196 38 S 226 40, 234 40" fill="none" stroke="#E9D3A6" strokeWidth="1.4" strokeLinecap="round"
-        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.85 }} transition={{ delay: atraso + 0.8, duration: 2, ease: CALMO }} />
+      <defs>
+        <linearGradient id="mom-fio-ouro" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#B8955A" /><stop offset=".55" stopColor="#C6A56A" /><stop offset="1" stopColor="#D9BE8A" />
+        </linearGradient>
+      </defs>
+      <motion.path d={CAMINHO_FIO} fill="none" stroke="url(#mom-fio-ouro)" strokeWidth="3" strokeLinecap="round"
+        initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: atraso, duration: 2.2, ease: CALMO }} />
+      <motion.path d={CAMINHO_FIO} fill="none" stroke="#FFF6E2" strokeWidth="2" strokeLinecap="round" pathLength={1} strokeDasharray="0.1 1.2"
+        initial={{ strokeDashoffset: 0.1, opacity: 0 }} animate={{ strokeDashoffset: -1.1, opacity: [0, 1, 1, 0] }}
+        transition={{ delay: atraso + 2, duration: 1.2, ease: 'easeInOut' }} />
     </svg>
   )
 }

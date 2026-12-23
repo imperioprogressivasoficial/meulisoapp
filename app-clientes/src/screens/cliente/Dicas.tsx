@@ -24,7 +24,7 @@ export function Dicas({ cliente }: { cliente: Cliente }) {
           {ordenadas.map((d) => (
             <Cartao key={d.id} className="conteudo" onClick={() => setAberta(d.id)}>
               <div className="conteudo__capa">
-                <Foto chave={d.foto} />
+                <Foto chave={d.foto} sizes="40vw" />
               </div>
               <strong>{d.titulo}</strong>
               <small className="suave">Leitura · {d.duracao}{!!tipo && d.para.includes(tipo) && ' · indicada para o seu tipo'}</small>

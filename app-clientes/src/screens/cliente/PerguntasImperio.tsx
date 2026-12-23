@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Camera, Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
-import { Botao, BotaoLink, SimboloMeuLiso } from '../../ds/componentes'
+import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import {
   CASA, DIAS_IMPERIO, KITS, LOJA, PROCEDIMENTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
@@ -17,24 +17,50 @@ import { Escolha, Pergunta } from './PerguntasCabelo'
 import './imperio.css'
 
 /* ---------- boas-vindas de quem chega pelo link ---------- */
+/** Espera a imagem carregar (ou falhar), para a tela seguinte já abrir pronta. */
+const carregar = (src: string) => new Promise<void>((ok) => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src })
+const espera = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms))
+
+/**
+ * "Começar" com um brilho que passa de tempos em tempos (é o botão para tocar).
+ * Ao tocar, um contorno dourado corre em volta do botão enquanto a próxima tela carrega a imagem dela.
+ */
+function BotaoComecar({ onComecar }: { onComecar: () => void }) {
+  const [carregando, setCarregando] = useState(false)
+  const comecar = async () => {
+    if (carregando) return
+    setCarregando(true)
+    const base = import.meta.env.BASE_URL
+    await Promise.race([Promise.all([carregar(`${base}marca/simbolo.png`), espera(1100)]), espera(3000)])
+    onComecar()
+  }
+  return (
+    <button type="button" className={`imp-comecar${carregando ? ' imp-comecar--carregando' : ''}`} onClick={comecar} aria-busy={carregando}>
+      <span className="imp-comecar__brilho" aria-hidden />
+      <span className="imp-comecar__contorno" aria-hidden />
+      <span className="imp-comecar__rotulo">{carregando ? <>Preparando <span className="imp-comecar__pontos" aria-hidden><i /><i /><i /></span></> : 'Começar'}</span>
+    </button>
+  )
+}
+
 export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
-        <Foto chave="espelho" prioridade />
+        <Foto chave="boasVindas" prioridade />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
-          <span>A Império te dá</span>
+          <span>Você ganhou</span>
           <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
         </motion.div>
       </motion.div>
       <motion.div className="imp-boas__texto" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
         <SimboloMeuLiso altura={34} />
         <p className="imp-boas__sobre">Seja bem-vinda, cliente Império</p>
-        <h1>Seu liso merece continuar lindo em casa</h1>
+        <h1>Seu liso merece continuar<br />lindo em casa</h1>
         <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
       </motion.div>
       <div className="ob-rodape">
-        <Botao onClick={onComecar}>Começar</Botao>
+        <BotaoComecar onComecar={onComecar} />
       </div>
     </div>
   )
@@ -142,7 +168,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
           <Pergunta titulo="E o resultado da sua progressiva?" />
           <div className="ob-lista" role="radiogroup" aria-label="Resultado">
             {RESULTADO.map((o) => (
-              <Escolha key={o.id} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={i.resultado === o.id}
+              <Escolha key={o.id} emoji={o.emoji} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={i.resultado === o.id}
                 onClick={() => (o.id === 'esperava-mais' ? mudarI({ resultado: o.id }) : escolherI({ resultado: o.id }))} />
             ))}
           </div>
@@ -159,18 +185,23 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
         <>
           <Pergunta titulo="Você comprou algum produto?" texto="Para cuidar do cabelo em casa depois da progressiva." />
           <div className="ob-lista" role="radiogroup" aria-label="Comprou algum produto">
-            <Escolha rotulo="Sim" selecionada={i.comprou === true} onClick={() => escolherI({ comprou: true })} />
-            <Escolha rotulo="Não" selecionada={i.comprou === false} onClick={() => escolherI({ comprou: false, marca: undefined })} />
+            <Escolha emoji="🛍️" rotulo="Sim, da Império" selecionada={i.comprou === true && i.marca === 'imperio'} onClick={() => escolherI({ comprou: true, marca: 'imperio', marcaOutra: undefined, produtoOutra: undefined })} />
+            <Escolha emoji="🧴" rotulo="Sim, de outra marca" selecionada={i.comprou === true && i.marca === 'outra'} onClick={() => escolherI({ comprou: true, marca: 'outra' })} />
+            <Escolha emoji="🙅‍♀️" rotulo="Não comprei" selecionada={i.comprou === false} onClick={() => escolherI({ comprou: false, marca: undefined, marcaOutra: undefined, produtoOutra: undefined })} />
           </div>
         </>
       )
-    case 'imp-marca':
+    case 'imp-outra':
       return (
         <>
-          <Pergunta titulo="Foi da Império?" />
-          <div className="ob-lista" role="radiogroup" aria-label="Marca do produto">
-            <Escolha rotulo="Sim, da Império" selecionada={i.marca === 'imperio'} onClick={() => escolherI({ marca: 'imperio' })} />
-            <Escolha rotulo="Não, de outra marca" selecionada={i.marca === 'outra'} onClick={() => escolherI({ marca: 'outra' })} />
+          <Pergunta titulo="De qual marca?" texto="Escreva do jeito que está no frasco. Assim o seu plano considera o que você já tem." />
+          <div className="imp-outra">
+            <Campo rotulo="Marca" value={i.marcaOutra === 'Não lembro' ? '' : i.marcaOutra ?? ''} maxLength={60} autoComplete="off" placeholder="Nome da marca" onChange={(e) => mudarI({ marcaOutra: e.target.value })} />
+            <Campo rotulo="O que você comprou? (opcional)" value={i.produtoOutra ?? ''} maxLength={80} autoComplete="off" placeholder="Ex.: shampoo e máscara" onChange={(e) => mudarI({ produtoOutra: e.target.value })} />
+          </div>
+          <div className="ob-rodape">
+            <Botao onClick={avancar} disabled={!i.marcaOutra?.trim() || i.marcaOutra === 'Não lembro'}>Continuar</Botao>
+            <Botao variante="texto" onClick={() => { mudarI({ marcaOutra: 'Não lembro' }); avancar() }}>Não lembro a marca</Botao>
           </div>
         </>
       )

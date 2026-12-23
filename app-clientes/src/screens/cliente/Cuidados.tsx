@@ -291,7 +291,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
   const salvo = useCronograma(cliente.id)
   const hoje = hojeISO()
   const sessaoHoje = salvo.perfil ? montarPlano(salvo.perfil, cliente, salvo.feitos).find((s) => s.data === hoje && s.etapa === etapa) : undefined
-  const foto = etapa === 'H' ? 'fios' : etapa === 'N' ? 'produtos' : 'costas'
+  const foto = etapa === 'H' ? 'etapaHidratacao' : etapa === 'N' ? 'etapaNutricao' : 'etapaReconstrucao'
   const tipo = cliente.onboarding?.tipoCabelo || undefined
 
   return (

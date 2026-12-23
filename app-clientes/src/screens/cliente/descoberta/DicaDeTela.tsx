@@ -8,11 +8,11 @@ import './primeiros-passos.css'
 
 /** Na primeira vez em cada tela, uma folha curta explica para que ela serve (só uma vez por tela). */
 const DICAS: Record<string, { foto: ChaveFoto; titulo: string; itens: string[] }> = {
-  diario: { foto: 'espelho', titulo: 'Este é o seu diário', itens: ['Dê uma nota de 1 a 5 para frizz, brilho e maciez.', 'Leva um minuto, uma vez por dia.', 'Com alguns dias, o gráfico mostra o que está melhorando.'] },
-  evolucao: { foto: 'costas', titulo: 'Aqui fica a sua evolução', itens: ['Uma foto por semana, com a mesma luz e no mesmo lugar.', 'As fotos ficam só na sua conta.', 'Escolha duas e compare o antes e o depois.'] },
-  jornada: { foto: 'fios', titulo: 'A Jornada do fio', itens: ['Capítulos curtos, da raiz às pontas, com animações.', 'Cada informação mostra a fonte científica.', 'Comece pelo capítulo sugerido para o seu cabelo.'] },
+  diario: { foto: 'emoFeliz', titulo: 'Este é o seu diário', itens: ['Dê uma nota de 1 a 5 para frizz, brilho e maciez.', 'Leva um minuto, uma vez por dia.', 'Com alguns dias, o gráfico mostra o que está melhorando.'] },
+  evolucao: { foto: 'rotinaFoto', titulo: 'Aqui fica a sua evolução', itens: ['Uma foto por semana, com a mesma luz e no mesmo lugar.', 'As fotos ficam só na sua conta.', 'Escolha duas e compare o antes e o depois.'] },
+  jornada: { foto: 'fioSaudavel', titulo: 'A Jornada do fio', itens: ['Capítulos curtos, da raiz às pontas, com animações.', 'Cada informação mostra a fonte científica.', 'Comece pelo capítulo sugerido para o seu cabelo.'] },
   calendario: { foto: 'produtos', titulo: 'O calendário do seu cabelo', itens: ['Cada dia de lavagem mostra a etapa: hidratação, nutrição ou reconstrução.', 'Verde é feito. Contorno cinza é uma etapa que passou sem marcar.', 'Em "Ano do cabelo" você vê os 13 ciclos do seu ano.'] },
-  fase: { foto: 'espelho', titulo: 'A fase do seu cabelo', itens: ['O cabelo passa por 3 fases: Resgate, Fortalecimento e Equilíbrio.', 'Cada fase muda o que entra no seu cronograma.', 'A cada 4 semanas, o app ajusta a fase pelo que você fez e como o cabelo respondeu.'] },
+  fase: { foto: 'faseFortalecimento', titulo: 'A fase do seu cabelo', itens: ['O cabelo passa por 3 fases: Resgate, Fortalecimento e Equilíbrio.', 'Cada fase muda o que entra no seu cronograma.', 'A cada 4 semanas, o app ajusta a fase pelo que você fez e como o cabelo respondeu.'] },
   perfil: { foto: 'retrato', titulo: 'Este é o seu perfil', itens: ['Atualize as respostas quando o cabelo mudar.', 'Escolha quais lembretes quer receber.', 'Baixe ou exclua os seus dados quando quiser.'] },
 }
 

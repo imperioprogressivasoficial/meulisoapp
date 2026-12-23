@@ -149,6 +149,9 @@ export interface RespostasImperio {
   comprou?: boolean
   /** De quem era o produto que ela comprou. */
   marca?: 'imperio' | 'outra'
+  /** Quando foi de outra marca: qual (do jeito que ela escreveu) e o que comprou. */
+  marcaOutra?: string
+  produtoOutra?: string
   /** Tocou em "Quero comprar" na oferta, e quais kits marcou. */
   querComprar?: boolean
   interesse?: string[]

@@ -23,3 +23,6 @@
 .mecha-obs svg { margin-top: 3px; }
 .mecha-hist { display: inline-flex; gap: 6px; }
 .mecha-roteiro { text-align: center; font-size: var(--t-sm); margin: 0; }
+
+/* foto de abertura: a mecha no copo d'água */
+.mecha-capa { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; margin-bottom: var(--e-4); }

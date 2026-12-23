@@ -1,28 +1,21 @@
 /**
  * "Entenda o seu fio": seis cartões no começo do primeiro acesso, antes das perguntas.
  * Explica em linguagem simples como o cabelo nasce, o ciclo de vida do fio, as camadas,
- * o que desgasta, por que tratar antes e depois da química e por que existe o cronograma capilar. Cada cartão traz a fonte.
- * O progresso é um fio dourado dividido em seis trechos, que vai se preenchendo.
+ * o que desgasta, por que tratar antes e depois da química e por que existe o cronograma capilar.
+ * Abre com "Antes de tudo, precisamos te explicar algo." e cada bloco do cartão entra em sequência.
+ * O progresso é um fio dourado dividido em seis trechos, que vai se preenchendo. As fontes ficam em `fontes` (Jornada do fio).
  */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft } from 'lucide-react'
-import { Botao } from '../../ds/componentes'
+import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
-import { fontePorId } from '../../conhecimento/fontes'
 import { tocar } from '../../lib/sons'
 import './entenda.css'
 
 const CALMO = [0.22, 0.7, 0.2, 1] as const
 
-function curta(id: string) {
-  const f = fontePorId(id)
-  if (!f) return id
-  const sobrenome = f.citacao.includes('StatPearls') ? 'StatPearls' : f.citacao.split(/[ ,.]/)[0]
-  const ano = /\b(19|20)\d{2}\b/.exec(f.citacao)?.[0] ?? ''
-  return `${sobrenome}${/^[^.]*,[^.]*,/.test(f.citacao) ? ' et al.' : ''}${ano ? `, ${ano}` : ''}`
-}
-
+/** `fontes`: referências do texto (não aparecem nesta tela; ficam registradas aqui e na Jornada do fio). */
 interface Cartao { img?: string; sobre: string; titulo: string; texto: ReactNode; destaque?: ReactNode; fontes: string[] }
 
 const ETAPAS = [
@@ -69,7 +62,32 @@ const CARTOES: Cartao[] = [
   },
 ]
 
+/** Cada bloco do cartão entra de baixo, um depois do outro. */
+const vem = (ordem: number) => ({
+  initial: { opacity: 0, y: 16, filter: 'blur(4px)' },
+  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  transition: { delay: 0.12 + ordem * 0.13, duration: 0.65, ease: CALMO },
+})
+
+/** "Antes de tudo, precisamos te explicar algo.": a tela se abre num círculo a partir do centro. */
+function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
+  useEffect(() => { tocar('pagina'); const t = setTimeout(aoTerminar, 2900); return () => clearTimeout(t) }, [aoTerminar])
+  return (
+    <motion.button type="button" className="ent-abre" onClick={aoTerminar} aria-label="Continuar"
+      initial={{ clipPath: 'circle(0% at 50% 45%)' }} animate={{ clipPath: 'circle(150% at 50% 45%)' }} exit={{ opacity: 0, scale: 1.02 }}
+      transition={{ duration: 1.1, ease: CALMO }}>
+      <motion.span className="ent-abre__simbolo" initial={{ opacity: 0, scale: 0.7, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.35, duration: 0.8, ease: CALMO }}>
+        <SimboloMeuLiso altura={44} />
+      </motion.span>
+      <motion.span className="ent-abre__antes" {...vem(3)}>Antes de tudo,</motion.span>
+      <motion.strong className="ent-abre__titulo" {...vem(4)}>precisamos te explicar algo.</motion.strong>
+      <motion.span className="ent-abre__linha" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.1, duration: 1.6, ease: CALMO }} />
+    </motion.button>
+  )
+}
+
 export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; aoVoltar: () => void }) {
+  const [abrindo, setAbrindo] = useState(true)
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const c = CARTOES[i]!
@@ -77,9 +95,11 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
   const ir = (n: number) => { tocar('pagina'); setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
   const proximo = () => (ultimo ? aoTerminar() : ir(i + 1))
 
+  if (abrindo) return <AnimatePresence><Abertura aoTerminar={() => setAbrindo(false)} /></AnimatePresence>
+
   return (
     <div className="ent">
-      <div className="ent-topo">
+      <motion.div className="ent-topo" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: CALMO }}>
         <button type="button" className="ent-voltar" aria-label="Voltar" onClick={() => (i ? ir(i - 1) : aoVoltar())}><ChevronLeft size={22} /></button>
         <div className="ent-fio" role="progressbar" aria-label="Entenda o seu fio" aria-valuemin={1} aria-valuemax={CARTOES.length} aria-valuenow={i + 1}>
           {CARTOES.map((_, k) => (
@@ -89,38 +109,37 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
           ))}
         </div>
         <button type="button" className="ent-pular" onClick={aoTerminar}>Pular</button>
-      </div>
+      </motion.div>
 
-      <AnimatePresence mode="wait" custom={dir} initial={false}>
+      <AnimatePresence mode="wait" custom={dir}>
         <motion.section
           key={i}
           className="ent-cartao"
-          initial={{ opacity: 0, x: 18 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 * dir }}
-          transition={{ duration: 0.5, ease: CALMO }}
+          initial={{ opacity: 0, x: 24 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 * dir }}
+          transition={{ duration: 0.45, ease: CALMO }}
         >
           {c.img ? (
-            <div className="ent-imagem">
-              <motion.img src={`${import.meta.env.BASE_URL}img/jornada/${c.img}-640.webp`} alt="" initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: 'easeOut' }} />
-            </div>
+            <motion.div className="ent-imagem" {...vem(0)}>
+              <motion.img src={`${import.meta.env.BASE_URL}img/jornada/${c.img}-640.webp`} alt="" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: 'easeOut' }} />
+            </motion.div>
           ) : (
             <ul className="ent-etapas">
               {ETAPAS.map(({ Il, nome, devolve, efeito }, k) => (
-                <motion.li key={nome} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + k * 0.18, duration: 0.6, ease: CALMO }}>
+                <motion.li key={nome} {...vem(k)}>
                   <span className="ent-etapas__il"><Il size={44} /></span>
                   <span><strong>{nome}</strong> {devolve}<small>{efeito}</small></span>
                 </motion.li>
               ))}
             </ul>
           )}
-          <motion.p className="ent-sobre" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.6 }}>{c.sobre}</motion.p>
-          <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6, ease: CALMO }}>{c.titulo}</motion.h1>
-          <motion.p className="ent-texto" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6, ease: CALMO }}>{c.texto}</motion.p>
-          {c.destaque && <motion.p className="ent-destaque" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.6, ease: CALMO }}>{c.destaque}</motion.p>}
-          <p className="ent-fonte">Fonte: {c.fontes.map(curta).join('; ')}.</p>
+          <motion.p className="ent-sobre" {...vem(c.img ? 1 : 3)}>{c.sobre}</motion.p>
+          <motion.h1 {...vem(c.img ? 2 : 4)}>{c.titulo}</motion.h1>
+          <motion.p className="ent-texto" {...vem(c.img ? 3 : 5)}>{c.texto}</motion.p>
+          {c.destaque && <motion.p className="ent-destaque" {...vem(4)}>{c.destaque}</motion.p>}
         </motion.section>
       </AnimatePresence>
 
-      <div className="ent-rodape"><Botao onClick={proximo}>{ultimo ? 'Agora, o seu cabelo' : 'Continuar'}</Botao></div>
+      <motion.div className="ent-rodape" {...vem(5)}><Botao onClick={proximo}>{ultimo ? 'Agora, o seu cabelo' : 'Continuar'}</Botao></motion.div>
     </div>
   )
 }

@@ -131,6 +131,9 @@ function PainelImperio({ dados }: { dados: NonNullable<Dados['imperio']> }) {
           <div className="num-linha"><span>Resultado: amei · gostei · esperava mais</span><span>{g.amei} · {g.gostei} · {g.esperavaMais}</span></div>
           <div className="num-linha"><span>Levaram produtos da Império</span><span>{g.comprou}</span></div>
           <div className="num-linha"><span>Compraram de outra marca</span><span>{g.outraMarca}</span></div>
+          {!!g.outrasMarcas?.length && (
+            <div className="num-linha"><span>Outras marcas citadas</span><span>{g.outrasMarcas.map((m) => `${m.nome} (${m.n})`).join(' · ')}</span></div>
+          )}
           <div className="num-linha"><span>Não compraram</span><span>{g.naoComprou}</span></div>
           <div className="num-linha"><span>Tocaram em "Quero comprar"</span><span>{g.querComprar}</span></div>
         </Cartao>

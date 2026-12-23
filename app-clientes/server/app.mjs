@@ -822,14 +822,25 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         if (i.resultado === 'gostei') g.gostei++
         if (i.resultado === 'esperava-mais') g.esperavaMais++
         if (i.comprou === true && i.marca !== 'outra') g.comprou++
-        if (i.comprou === true && i.marca === 'outra') g.outraMarca++
+        if (i.comprou === true && i.marca === 'outra') {
+          g.outraMarca++
+          // qual marca (como a cliente escreveu): o relatório da unidade mostra as mais citadas
+          const nomeMarca = typeof i.marcaOutra === 'string' ? i.marcaOutra.trim().replace(/\s+/g, ' ').slice(0, 60) : ''
+          if (nomeMarca && nomeMarca.toLowerCase() !== 'não lembro') {
+            const chave = nomeMarca.toLowerCase()
+            const m = ((g.marcas ??= {})[chave] ??= { nome: nomeMarca, n: 0 }); m.n++
+          }
+        }
         if (i.comprou === false) g.naoComprou++
         if (i.querComprar === true) g.querComprar++
         const texto = typeof i.comentario === 'string' ? i.comentario.trim().slice(0, 400) : ''
         if ((texto || i.resultado === 'esperava-mais') && imperio.comentarios.length < 15)
           imperio.comentarios.push({ unidade: un, nota: i.atendimento ?? null, resultado: i.resultado ?? null, texto, dia: c.criado_em.slice(0, 10) })
       }
-      for (const g of Object.values(imperio.porUnidade)) { g.notaMedia = g.notas ? Math.round((g.soma / g.notas) * 10) / 10 : null; delete g.soma; delete g.notas }
+      for (const g of Object.values(imperio.porUnidade)) {
+        g.notaMedia = g.notas ? Math.round((g.soma / g.notas) * 10) / 10 : null; delete g.soma; delete g.notas
+        g.outrasMarcas = Object.values(g.marcas ?? {}).sort((a, b) => b.n - a.n).slice(0, 8); delete g.marcas
+      }
       imperio.notaMedia = notas ? Math.round((somaNotas / notas) * 10) / 10 : null
       return resposta(res, 200, {
         cobranca: { ligada: cobrancaLigada, desde: cobrancaDesde(), webhook: !!env.KIWIFY_TOKEN, produtos: produtosKiwify.length },

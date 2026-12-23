@@ -45,8 +45,8 @@ const SLIDES: Slide[] = [
     texto: 'Registre frizz, brilho e maciez em um minuto e acompanhe a evolução em fotos.',
     visual: (
       <div className="intro__dupla">
-        <div className="intro__foto"><Foto chave="cachos" prioridade /></div>
-        <div className="intro__foto"><Foto chave="crespo" prioridade /></div>
+        <div className="intro__foto"><Foto chave="cachos" prioridade sizes="46vw" /></div>
+        <div className="intro__foto"><Foto chave="crespo" prioridade sizes="46vw" /></div>
         <Selo className="intro__selo--meio" atraso={0.35}>
           <span className="intro__selo-dia">Brilho</span>
           <strong>4 de 5 no diário</strong>

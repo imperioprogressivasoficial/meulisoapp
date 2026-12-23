@@ -19,6 +19,37 @@ export const FOTOS = {
   escova: { arquivo: 'escova', remoto: 'hf_20261101_161653_114a6bb4-8668-4191-83c6-fd9a4b57e12c', foco: '50% 0%', alt: 'Mulher penteando o condicionador nos fios com pente de dentes largos' },
   madura: { arquivo: 'madura', remoto: 'hf_20261101_161234_7e2913dc-9395-455b-a885-0dd1d510b36e', foco: '50% 0%', alt: 'Mulher de 50 anos com cabelo liso e fios brancos sorrindo' },
   cachos: { arquivo: 'cachos', remoto: 'hf_20261101_161420_7ac022f1-adde-4c6c-b3b0-e7cb8d502fe5', foco: '50% 8%', alt: 'Mulher morena com cabelo cacheado sorrindo' },
+  /* Google Flow (dez/2026): modelos fictícias, mesma luz e mesmo bege em todas; só a cópia em /img (sem versão hospedada) */
+  boasVindas: { arquivo: 'boas-vindas-liso', remoto: '', foco: '50% 14%', alt: 'Mulher sorrindo com cabelo liso, alinhado e brilhante, recém-saída do salão' },
+  emoFeliz: { arquivo: 'emo-feliz', remoto: '', foco: '50% 16%', alt: 'Mulher feliz passando a mão no cabelo liso e brilhante' },
+  emoIrritada: { arquivo: 'emo-irritada', remoto: '', foco: '50% 16%', alt: 'Mulher irritada com o cabelo armado no espelho do banheiro' },
+  tipoLiso: { arquivo: 'tipo-liso', remoto: '', foco: '50% 14%', alt: 'Mulher de cabelo liso natural, longo e solto' },
+  tipoOndulado: { arquivo: 'tipo-ondulado', remoto: '', foco: '50% 14%', alt: 'Mulher de cabelo ondulado em ondas S' },
+  tipoCacheado: { arquivo: 'tipo-cacheado', remoto: '', foco: '50% 14%', alt: 'Mulher de cabelo cacheado definido' },
+  tipoCrespo: { arquivo: 'tipo-crespo', remoto: '', foco: '50% 10%', alt: 'Mulher negra de cabelo crespo natural e volumoso' },
+  faseResgate: { arquivo: 'fase-resgate', remoto: '', foco: '50% 16%', alt: 'Mulher aplicando máscara no cabelo ressecado' },
+  faseFortalecimento: { arquivo: 'fase-fortalecimento', remoto: '', foco: '50% 16%', alt: 'Mulher penteando o cabelo com pente de dentes largos' },
+  faseEquilibrio: { arquivo: 'fase-equilibrio', remoto: '', foco: '50% 18%', alt: 'Mulher de cabelo saudável e com movimento na luz da tarde' },
+  fioSaudavel: { arquivo: 'fio-saudavel', remoto: '', foco: '50% 50%', alt: 'Fios lisos, alinhados e brilhantes, com reflexo dourado' },
+  fioDanificado: { arquivo: 'fio-danificado', remoto: '', foco: '50% 50%', alt: 'Fios ressecados, arrepiados e com pontas abertas' },
+  mechaTeste: { arquivo: 'mecha-teste', remoto: '', foco: '50% 50%', alt: 'Mecha de cabelo dentro de um copo de água: teste de porosidade' },
+  mechaAlinhada: { arquivo: 'mecha-alinhada', remoto: '', foco: '50% 30%', alt: 'Mecha de cabelo metade ondulada e metade lisa e brilhante' },
+  etapaHidratacao: { arquivo: 'etapa-hidratacao', remoto: '', foco: '50% 14%', alt: 'Mãos aplicando máscara no comprimento do cabelo molhado' },
+  etapaNutricao: { arquivo: 'etapa-nutricao', remoto: '', foco: '50% 18%', alt: 'Mãos espalhando óleo nas pontas do cabelo' },
+  etapaReconstrucao: { arquivo: 'etapa-reconstrucao', remoto: '', foco: '50% 16%', alt: 'Mulher relaxando com o cabelo na toalha durante a reconstrução' },
+  rotinaBanho: { arquivo: 'rotina-banho', remoto: '', foco: '50% 14%', alt: 'Mulher lavando o cabelo no chuveiro com espuma suave' },
+  rotinaToalha: { arquivo: 'rotina-toalha', remoto: '', foco: '50% 16%', alt: 'Mulher secando o cabelo com toalha de microfibra, sem esfregar' },
+  rotinaSecador: { arquivo: 'rotina-secador', remoto: '', foco: '50% 16%', alt: 'Mulher usando secador com escova, bico para baixo' },
+  rotinaNoite: { arquivo: 'rotina-noite', remoto: '', foco: '50% 42%', alt: 'Mulher dormindo sobre fronha de cetim com o cabelo em coque frouxo' },
+  rotinaFoto: { arquivo: 'rotina-foto', remoto: '', foco: '50% 14%', alt: 'Mulher tirando selfie do cabelo no espelho para acompanhar a evolução' },
+  incFrizz: { arquivo: 'inc-frizz', remoto: '', foco: '50% 16%', alt: 'Mulher olhando o frizz do cabelo num espelho de mão' },
+  incVolume: { arquivo: 'inc-volume', remoto: '', foco: '50% 12%', alt: 'Mulher segurando o volume do cabelo com as duas mãos' },
+  incPontas: { arquivo: 'inc-pontas', remoto: '', foco: '50% 24%', alt: 'Mulher olhando as pontas secas do cabelo' },
+  incQuebra: { arquivo: 'inc-quebra', remoto: '', foco: '50% 18%', alt: 'Mulher olhando fios quebrados no comprimento' },
+  incOleosidade: { arquivo: 'inc-oleosidade', remoto: '', foco: '50% 14%', alt: 'Mulher tocando a raiz oleosa do cabelo' },
+  incBrilho: { arquivo: 'inc-brilho', remoto: '', foco: '50% 18%', alt: 'Mulher com o cabelo opaco e sem brilho' },
+  incQueda: { arquivo: 'inc-queda', remoto: '', foco: '50% 18%', alt: 'Mulher preocupada olhando fios presos na escova' },
+  incDefinicao: { arquivo: 'inc-definicao', remoto: '', foco: '50% 14%', alt: 'Mulher passando a mão nos cachos desfeitos' },
 } as const
 
 export type ChaveFoto = keyof typeof FOTOS
@@ -26,8 +57,11 @@ export type ChaveFoto = keyof typeof FOTOS
 /** Estilo para <img> com object-fit: cover: mantém a cabeça da pessoa inteira no recorte. */
 export const focoFoto = (k: ChaveFoto) => ({ objectPosition: FOTOS[k].foco })
 export const urlLocal = (k: ChaveFoto) => `${import.meta.env.BASE_URL}img/${FOTOS[k].arquivo}.webp`
-export const urlRemota = (k: ChaveFoto) => `${CDN}${FOTOS[k].remoto}_min.webp`
-export const urlOriginal = (k: ChaveFoto) => `${CDN}${FOTOS[k].remoto}.png`
+/** Versão hospedada (só das fotos antigas); sem ela, a própria cópia local. */
+export const urlRemota = (k: ChaveFoto) => (FOTOS[k].remoto ? `${CDN}${FOTOS[k].remoto}_min.webp` : urlLocal(k))
+/** Cópia menor (480 px de largura), para miniaturas e grades. */
+export const urlMenor = (k: ChaveFoto) => `${import.meta.env.BASE_URL}img/${FOTOS[k].arquivo}-640.webp`
+export const urlOriginal = (k: ChaveFoto) => (FOTOS[k].remoto ? `${CDN}${FOTOS[k].remoto}.png` : urlLocal(k))
 
 /** Folha de ícones 3D (Higgsfield, paleta champagne) recortada em public/img/icones/ por scripts/recortar-icones.py */
 export const FOLHAS_ICONES = {

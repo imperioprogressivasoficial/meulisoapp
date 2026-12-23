@@ -13,6 +13,7 @@ import {
   CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, progressivaRecente, temQuimica,
 } from '../../data/perfilCabelo'
 import { pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
+import { focoFoto, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { QuimicaAtual, RespostasOnboarding } from '../../types'
 import './entrada.css'
 
@@ -71,11 +72,31 @@ export function limparRespostas(r: RespostasOnboarding): RespostasOnboarding | u
 const ICONE_OBJETIVO: Record<string, Icone> = {
   hidratar: IlHidratacao, definir: IlCabelo, frizz: IlNutricao, crescimento: IlRaiz, recuperar: IlReconstrucao, liso: IlPrancha, entender: IlDiagnostico,
 }
-const FIO: Record<string, string> = {
-  liso: 'M12 4v40',
-  ondulado: 'M12 4c6 6-6 10 0 16s-6 10 0 16 0 8 0 8',
-  cacheado: 'M12 4c7 0 7 7 0 7s-7 7 0 7 7 7 0 7-7 7 0 7 7 7 0 7',
-  crespo: 'M12 4l3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5 3 2.5-3 2.5',
+
+/** Foto de cada tipo de cabelo e de cada incômodo (Google Flow, modelos fictícias). */
+const FOTO_TIPO: Record<string, ChaveFoto> = { liso: 'tipoLiso', ondulado: 'tipoOndulado', cacheado: 'tipoCacheado', crespo: 'tipoCrespo' }
+const FOTO_INCOMODO: Record<string, ChaveFoto> = {
+  frizz: 'incFrizz', volume: 'incVolume', definicao: 'incDefinicao', pontas: 'incPontas', quebra: 'incQuebra', oleosidade: 'incOleosidade', brilho: 'incBrilho', queda: 'incQueda',
+}
+
+/** Opção com foto: a foto aparece devagar e, marcada, ganha o anel dourado e o selo (✓ ou a ordem). */
+function OpcaoFoto({ chave, rotulo, selecionada, ordem, radio, onClick }: { chave: ChaveFoto; rotulo: string; selecionada: boolean; ordem?: number; radio?: boolean; onClick: () => void }) {
+  const [pronta, setPronta] = useState(false)
+  return (
+    <motion.button type="button" role={radio ? 'radio' : undefined} aria-checked={radio ? selecionada : undefined} aria-pressed={radio ? undefined : selecionada}
+      className={`ob-foto${selecionada ? ' ob-foto--sel' : ''}`} onClick={onClick} whileTap={{ scale: 0.96 }}>
+      <img src={urlMenor(chave)} alt="" style={focoFoto(chave)} className={pronta ? 'pronta' : ''} decoding="async"
+        onLoad={() => setPronta(true)} ref={(el) => { if (el?.complete && el.naturalWidth) setPronta(true) }} />
+      <span className="ob-foto__rotulo">{rotulo}</span>
+      <AnimatePresence>
+        {selecionada && (
+          <motion.span className="ob-foto__selo" aria-hidden initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }}>
+            {ordem !== undefined ? ordem + 1 : <Check size={14} strokeWidth={3} />}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  )
 }
 
 const alternar = <T,>(lista: T[] | undefined, v: T) => ((lista ?? []).includes(v) ? (lista ?? []).filter((x) => x !== v) : [...(lista ?? []), v])
@@ -148,14 +169,9 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
           {posSalao
             ? <Pergunta porque="A raiz que cresce vem com o seu formato natural. Com isso cuidamos da raiz nova e sabemos o que o fio pede até o retoque." titulo="Como é o seu cabelo natural?" texto="Sem a progressiva, do jeito que ele nasce na raiz." />
             : <Pergunta porque={PORQUE[id]} titulo="Como é o seu cabelo hoje?" texto="Se ele tem alisamento, escolha como ele está agora. Dá para mudar depois." />}
-          <div className="ob-cabelos" role="radiogroup" aria-label="Tipo de cabelo">
+          <div className="ob-fotos ob-fotos--2" role="radiogroup" aria-label="Tipo de cabelo">
             {TIPOS.map((o) => (
-              <button key={o.id} role="radio" aria-checked={r.tipoCabelo === o.id} className={`ob-cabelo${r.tipoCabelo === o.id ? ' ob-cabelo--sel' : ''}`} onClick={() => escolher({ tipoCabelo: o.id })}>
-                <svg width="48" height="48" viewBox="0 0 24 48" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                  <path d={FIO[o.id]} transform="translate(-4 0)" /><path d={FIO[o.id]} /><path d={FIO[o.id]} transform="translate(4 0)" />
-                </svg>
-                <span>{o.rotulo}</span>
-              </button>
+              <OpcaoFoto key={o.id} radio chave={FOTO_TIPO[o.id]!} rotulo={o.rotulo} selecionada={r.tipoCabelo === o.id} onClick={() => escolher({ tipoCabelo: o.id })} />
             ))}
           </div>
         </>
@@ -218,15 +234,10 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
           {posSalao
             ? <Pergunta porque={PORQUE[id]} titulo="O que você não quer que volte?" texto="Marque na ordem: o primeiro é o que mais pesa. O cronograma vai proteger o seu resultado." />
             : <Pergunta porque={PORQUE[id]} titulo="O que mais te incomoda?" texto="Marque na ordem: o primeiro é o que mais pesa para você." />}
-          <div className="ob-chips" role="group" aria-label={posSalao ? 'O que não quer que volte' : 'O que mais incomoda'}>
+          <div className="ob-fotos ob-fotos--3" role="group" aria-label={posSalao ? 'O que não quer que volte' : 'O que mais incomoda'}>
             {INCOMODOS.filter((o) => !posSalao || o.id !== 'definicao').map((o) => {
               const ordem = marcados.indexOf(o.id)
-              return (
-                <button key={o.id} className={`ob-chip${ordem >= 0 ? ' ob-chip--sel' : ''}`} aria-pressed={ordem >= 0} onClick={() => mudar({ incomodos: alternar(marcados, o.id) })}>
-                  {ordem >= 0 && <span className="ob-chip__ordem" aria-hidden>{ordem + 1}</span>}
-                  {o.rotulo}
-                </button>
-              )
+              return <OpcaoFoto key={o.id} chave={FOTO_INCOMODO[o.id]!} rotulo={o.rotulo} selecionada={ordem >= 0} ordem={ordem >= 0 ? ordem : undefined} onClick={() => mudar({ incomodos: alternar(marcados, o.id) })} />
             })}
           </div>
           <div className="ob-rodape"><Botao disabled={!marcados.length} onClick={avancar}>{rotuloAvancar}</Botao></div>
@@ -311,10 +322,11 @@ export function Pergunta({ titulo, texto, porque }: { titulo: string; texto?: st
   )
 }
 
-export function Escolha({ rotulo, detalhe, selecionada, desabilitada, multipla, onClick }: { rotulo: string; detalhe?: string; selecionada: boolean; desabilitada?: boolean; multipla?: boolean; onClick: () => void }) {
+export function Escolha({ rotulo, detalhe, emoji, selecionada, desabilitada, multipla, onClick }: { rotulo: string; detalhe?: string; emoji?: string; selecionada: boolean; desabilitada?: boolean; multipla?: boolean; onClick: () => void }) {
   return (
     <button role={multipla ? undefined : 'radio'} aria-checked={multipla ? undefined : selecionada} aria-pressed={multipla ? selecionada : undefined}
       className={`ob-escolha${detalhe ? ' ob-escolha--detalhe' : ''}${selecionada ? ' ob-escolha--sel' : ''}`} disabled={desabilitada} onClick={onClick}>
+      {emoji && <span className="ob-escolha__emoji" aria-hidden>{emoji}</span>}
       <span className="ob-escolha__texto">
         <span>{rotulo}</span>
         {detalhe && <small>{detalhe}</small>}

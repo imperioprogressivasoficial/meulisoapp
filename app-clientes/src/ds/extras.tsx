@@ -3,7 +3,7 @@ import { AnimatePresence, animate, motion, useInView } from 'motion/react'
 import { Camera, ImagePlus, Star, type LucideIcon } from 'lucide-react'
 import QRCode from 'qrcode'
 import { lerImagem, salvarImagem } from '../lib/imagem'
-import { FOTOS, urlLocal, urlRemota, type ChaveFoto } from '../data/fotos'
+import { FOTOS, urlLocal, urlMenor, urlRemota, type ChaveFoto } from '../data/fotos'
 import { tocar } from '../lib/sons'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -182,7 +182,11 @@ export function Toaster() {
 
 /* ---------- Fotografia editorial ---------- */
 
-export function Foto({ chave, className, prioridade }: { chave: ChaveFoto; className?: string; prioridade?: boolean }) {
+/**
+ * Foto do app em dois tamanhos (480 e 900 px de largura): o celular baixa só o que a tela precisa.
+ * `sizes`: largura que a foto ocupa na tela (padrão: quase a tela toda).
+ */
+export function Foto({ chave, className, prioridade, sizes = '(max-width: 600px) 92vw, 540px' }: { chave: ChaveFoto; className?: string; prioridade?: boolean; sizes?: string }) {
   const [src, setSrc] = useState(urlLocal(chave))
   const [falhou, setFalhou] = useState(false)
   const [pronta, setPronta] = useState(false)
@@ -190,12 +194,15 @@ export function Foto({ chave, className, prioridade }: { chave: ChaveFoto; class
   return (
     <img
       src={src}
+      srcSet={src === urlLocal(chave) ? `${urlMenor(chave)} 480w, ${urlLocal(chave)} 900w` : undefined}
+      sizes={sizes}
       alt={FOTOS[chave].alt}
       style={{ objectPosition: FOTOS[chave].foco }}
       className={cx('ds-imagem', pronta && 'ds-imagem--pronta', className)}
       onLoad={() => setPronta(true)}
       ref={(el) => { if (el?.complete && el.naturalWidth) setPronta(true) }}
       loading={prioridade ? 'eager' : 'lazy'}
+      fetchPriority={prioridade ? 'high' : undefined}
       decoding="async"
       onError={() => (src !== urlRemota(chave) ? setSrc(urlRemota(chave)) : setFalhou(true))}
     />

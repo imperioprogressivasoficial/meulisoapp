@@ -30,6 +30,10 @@
 .mom-escudo { position: relative; width: 148px; height: 148px; margin: var(--e-5) auto var(--e-2); display: grid; place-items: center; }
 .mom-escudo__halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--ml-dourado-veu) 0%, transparent 70%); }
 .mom-escudo > img { position: relative; }
+.mom-escudo__anel { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); transform: rotate(-90deg); overflow: visible; }
+.mom-escudo__anel circle { fill: none; stroke-width: 1.6; }
+.mom-escudo__anel-base { stroke: var(--ml-nude-medio); }
+.mom-escudo__anel-ouro { stroke: var(--ml-dourado); stroke-linecap: round; }
 .mom-escudo__cadeado {
   position: absolute; right: 18px; bottom: 22px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
   background: var(--fundo); color: var(--acento-texto); box-shadow: 0 0 0 1px var(--ml-nude-medio), 0 4px 12px rgba(46, 38, 30, .08);

@@ -56,9 +56,9 @@ export const TRATAMENTO = [
 ] as const
 
 export const RESULTADO = [
-  { id: 'amei', rotulo: 'Amei', detalhe: 'Ficou do jeito que eu queria' },
-  { id: 'gostei', rotulo: 'Gostei', detalhe: 'Ficou bom' },
-  { id: 'esperava-mais', rotulo: 'Esperava mais', detalhe: 'Alguma coisa não ficou como eu queria' },
+  { id: 'amei', rotulo: 'Amei', detalhe: 'Ficou do jeito que eu queria', emoji: '😍' },
+  { id: 'gostei', rotulo: 'Gostei', detalhe: 'Ficou bom', emoji: '🙂' },
+  { id: 'esperava-mais', rotulo: 'Esperava mais', detalhe: 'Alguma coisa não ficou como eu queria', emoji: '😕' },
 ] as const
 
 /* ---------- produtos que ela tem em casa (tipos, sem marca) ---------- */
@@ -110,18 +110,18 @@ export function aplicarProgressiva(r: RespostasOnboarding, data: string, hoje: s
 }
 
 /* ---------- perguntas do link da Império (telas em screens/cliente/PerguntasImperio.tsx) ---------- */
-export type IdImperio = 'imp-unidade' | 'imp-quando' | 'imp-procedimento' | 'imp-tratamento' | 'imp-atendimento' | 'imp-resultado' | 'imp-comprou' | 'imp-marca' | 'imp-kit' | 'imp-indicacao' | 'imp-casa'
-export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-quando', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-comprou', 'imp-marca', 'imp-kit', 'imp-casa', 'imp-indicacao']
+export type IdImperio = 'imp-unidade' | 'imp-quando' | 'imp-procedimento' | 'imp-tratamento' | 'imp-atendimento' | 'imp-resultado' | 'imp-comprou' | 'imp-outra' | 'imp-kit' | 'imp-indicacao' | 'imp-casa'
+export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-quando', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-comprou', 'imp-outra', 'imp-kit', 'imp-casa', 'imp-indicacao']
 export const ehImperio = (e: string): e is IdImperio => (ORDEM_IMPERIO as string[]).includes(e)
 
 /**
- * Comprou algum produto? → foi da Império? → qual kit a profissional recomendou.
+ * Comprou algum produto? Da Império → qual kit a profissional recomendou; de outra marca → qual marca e o que comprou.
  * Quem não comprou, ou comprou de outra marca, diz o que tem em casa e vê a oferta dos kits.
  */
 export function pularImperio(id: IdImperio, r: RespostasOnboarding, unidadeDoLink?: string) {
   const i = r.imperio
   if (id === 'imp-unidade') return !!unidadeDoLink
-  if (id === 'imp-marca') return i?.comprou !== true
+  if (id === 'imp-outra') return !(i?.comprou === true && i.marca === 'outra')
   if (id === 'imp-kit') return !(i?.comprou === true && i.marca === 'imperio')
   if (id === 'imp-casa' || id === 'imp-indicacao') return i?.comprou === true && i.marca === 'imperio'
   return false

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Clock3, Droplets, Hand, RefreshCw, Scissors, SunMedium, Timer } from 'lucide-react'
 import type { Cliente, Diagnostico as Diag } from '../../types'
 import { Botao, Cabecalho, Cartao, Etiqueta, Progresso, TituloSecao } from '../../ds/componentes'
-import { EntradaFoto, FotoSalva, toast } from '../../ds/extras'
+import { EntradaFoto, Foto, FotoSalva, toast } from '../../ds/extras'
 import { salvarDiagnostico } from '../../data/acoes'
 import { ETAPA, ROTULO_ESTADO, salvarPerfil, useCronograma } from '../../data/cronograma'
 import { temQuimica } from '../../data/perfilCabelo'
@@ -148,6 +148,7 @@ function Abertura({ cliente, onComecar }: { cliente: Cliente; onComecar: () => v
   const historico = cliente.diagnosticos.filter((d) => d.origem === 'mecha').slice(0, 4)
   return (
     <>
+      <div className="mecha-capa"><Foto chave="mechaTeste" prioridade /></div>
       <div className="mecha-topo">
         <span className="mecha-topo__tempo"><Clock3 size={16} aria-hidden /> 5 minutos</span>
         <h1>Teste da mecha</h1>

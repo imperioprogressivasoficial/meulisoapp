@@ -3,7 +3,7 @@
 .ent-topo { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--e-3); }
 .ent-voltar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); }
 .ent-pular { min-height: 40px; padding: 0 4px; color: var(--texto-fraco); font-weight: 600; font-size: var(--t-sm); }
-.ent-fio { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.ent-fio { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .ent-fio__trecho { height: 4px; border-radius: 999px; background: var(--ml-nude-medio); overflow: hidden; }
 .ent-fio__trecho i { display: block; height: 100%; background: var(--ml-dourado); transform-origin: left; border-radius: inherit; }
 
@@ -15,7 +15,6 @@
 .ent-texto { margin: 0; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.55; text-wrap: pretty; }
 .ent-texto strong { color: var(--texto); }
 .ent-destaque { margin: 0; padding: var(--e-3) var(--e-4); border-radius: 16px; background: var(--ml-nude); color: var(--texto); font-size: var(--t-sm); line-height: 1.5; }
-.ent-fonte { margin: 0; font-size: 12px; color: var(--texto-fraco); line-height: 1.4; }
 .ent-rodape { margin-top: auto; padding-top: var(--e-3); }
 
 .ent-etapas { list-style: none; margin: 0; padding: var(--e-4); border-radius: 28px; background: var(--ml-nude); display: flex; flex-direction: column; gap: var(--e-4); }
@@ -23,3 +22,15 @@
 .ent-etapas strong { color: var(--texto); }
 .ent-etapas small { display: block; margin-top: 2px; color: var(--acento-texto); font-weight: 600; font-size: var(--t-sm); }
 .ent-etapas__il { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--fundo); }
+
+/* abertura: "Antes de tudo, precisamos te explicar algo." */
+.ent-abre {
+  flex: 1; min-height: min(78vh, 640px); width: 100%; border: 0; padding: var(--e-6); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-2); text-align: center;
+  background: radial-gradient(120% 70% at 50% 42%, var(--ml-dourado-veu, #F6EEDD) 0%, var(--fundo) 62%); color: var(--texto); border-radius: 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ent-abre__simbolo { margin-bottom: var(--e-4); }
+.ent-abre__antes { color: var(--acento-texto); font-weight: 600; font-size: var(--t-md); letter-spacing: .01em; }
+.ent-abre__titulo { font-family: var(--fonte-marca); font-weight: 700; font-size: clamp(28px, 8vw, 34px); line-height: 1.12; letter-spacing: -.02em; max-width: 12ch; text-wrap: balance; }
+.ent-abre__linha { display: block; width: 72px; height: 3px; margin-top: var(--e-5); border-radius: 999px; background: var(--ml-dourado); transform-origin: left; }

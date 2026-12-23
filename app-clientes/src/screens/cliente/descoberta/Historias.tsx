@@ -21,14 +21,14 @@ function historias(c: Cliente): Historia[] {
   const tipo = c.onboarding?.tipoCabelo
   return [
     {
-      id: 'comece', rotulo: 'Comece aqui', capa: 'splash', telas: [
-        { foto: 'splash', titulo: 'Seu plano de 4 semanas', texto: 'Cada etapa do cronograma cai no dia certo. O círculo do Início mostra o cuidado de hoje.' },
-        { foto: 'espelho', titulo: 'Um minuto por dia', texto: 'No diário você marca frizz, brilho e maciez. Em poucos dias aparece o que está funcionando.', acao: { texto: 'Abrir o diário', rota: '/diario' } },
-        { foto: 'costas', titulo: 'A foto da semana', texto: 'Uma foto por semana, sempre com a mesma luz. Depois você compara o antes e o depois lado a lado.', acao: { texto: 'Ir para a Evolução', rota: '/evolucao' } },
+      id: 'comece', rotulo: 'Comece aqui', capa: 'boasVindas', telas: [
+        { foto: 'boasVindas', titulo: 'Seu plano de 4 semanas', texto: 'Cada etapa do cronograma cai no dia certo. O círculo do Início mostra o cuidado de hoje.' },
+        { foto: 'emoFeliz', titulo: 'Um minuto por dia', texto: 'No diário você marca frizz, brilho e maciez. Em poucos dias aparece o que está funcionando.', acao: { texto: 'Abrir o diário', rota: '/diario' } },
+        { foto: 'rotinaFoto', titulo: 'A foto da semana', texto: 'Uma foto por semana, sempre com a mesma luz. Depois você compara o antes e o depois lado a lado.', acao: { texto: 'Ir para a Evolução', rota: '/evolucao' } },
       ],
     },
     {
-      id: 'tipo', rotulo: 'Seu fio', capa: tipo === 'crespo' ? 'crespo' : tipo === 'cacheado' ? 'cachos' : tipo === 'ondulado' ? 'espelho' : 'retrato', telas: [
+      id: 'tipo', rotulo: 'Seu fio', capa: tipo === 'crespo' ? 'tipoCrespo' : tipo === 'cacheado' ? 'tipoCacheado' : tipo === 'ondulado' ? 'tipoOndulado' : 'tipoLiso', telas: [
         { jornada: 'formato', titulo: 'O formato nasce na raiz', texto: 'Folículo reto faz fio liso; folículo curvo faz cacho e crespo. O fio já sai com a curva.', fonte: 'Thibaut et al., 2005' },
         { foto: 'amigas', titulo: 'Nenhum tipo é melhor', texto: 'A curvatura vai do bem liso ao bem crespo, sem degraus. Cada tipo tem necessidades diferentes.', fonte: 'Loussouarn et al., 2007' },
         curvo(c)
@@ -37,17 +37,17 @@ function historias(c: Cliente): Historia[] {
       ],
     },
     {
-      id: 'frizz', rotulo: 'Frizz', capa: 'cachos', telas: [
+      id: 'frizz', rotulo: 'Frizz', capa: 'incFrizz', telas: [
         { jornada: 'dano', titulo: 'Fio poroso puxa água', texto: 'Fio poroso absorve água mais rápido, incha e embaraça. Por isso o frizz aparece mais nas pontas, a parte mais antiga do fio.', fonte: 'Robbins, 2012; Gavazzoni Dias, 2015' },
         { foto: 'escova', titulo: 'Condicionador é escudo', texto: 'Ele gruda na superfície danificada, que tem carga negativa, e diminui o atrito e o frizz.', fonte: 'Gavazzoni Dias, 2015' },
-        { foto: 'fios', titulo: 'pH baixo ajuda', texto: 'Produtos com pH até cerca de 5,5 ajudam a cutícula a ficar mais lisa e fechada.', fonte: 'Gavazzoni Dias et al., 2014', acao: { texto: 'Entender a porosidade', rota: '/jornada/porosidade' } },
+        { foto: 'fioSaudavel', titulo: 'pH baixo ajuda', texto: 'Produtos com pH até cerca de 5,5 ajudam a cutícula a ficar mais lisa e fechada.', fonte: 'Gavazzoni Dias et al., 2014', acao: { texto: 'Entender a porosidade', rota: '/jornada/porosidade' } },
       ],
     },
     {
-      id: 'calor', rotulo: 'Calor', capa: 'retrato', telas: [
-        { foto: 'retrato', titulo: 'Chapinha passa de 200 °C', texto: 'Em laboratório, passadas repetidas perto de 230 °C danificaram a queratina e aumentaram a quebra.', fonte: 'Zhou et al., 2011' },
-        { foto: 'fios', titulo: 'Nunca no fio molhado', texto: 'Calor forte no fio molhado vira vapor dentro dele e forma bolhas que deixam o fio frágil.', fonte: 'Gummer, 1994' },
-        { foto: 'costas', titulo: 'Secador: longe e mexendo', texto: 'Secar a cerca de 15 cm, mexendo sempre, danificou menos que secar quente e perto.', fonte: 'Lee et al., 2011', acao: { texto: 'Ler sobre o calor', rota: '/jornada/calor' } },
+      id: 'calor', rotulo: 'Calor', capa: 'rotinaSecador', telas: [
+        { foto: 'fioDanificado', titulo: 'Chapinha passa de 200 °C', texto: 'Em laboratório, passadas repetidas perto de 230 °C danificaram a queratina e aumentaram a quebra.', fonte: 'Zhou et al., 2011' },
+        { foto: 'rotinaToalha', titulo: 'Nunca no fio molhado', texto: 'Calor forte no fio molhado vira vapor dentro dele e forma bolhas que deixam o fio frágil.', fonte: 'Gummer, 1994' },
+        { foto: 'rotinaSecador', titulo: 'Secador: longe e mexendo', texto: 'Secar a cerca de 15 cm, mexendo sempre, danificou menos que secar quente e perto.', fonte: 'Lee et al., 2011', acao: { texto: 'Ler sobre o calor', rota: '/jornada/calor' } },
       ],
     },
     {

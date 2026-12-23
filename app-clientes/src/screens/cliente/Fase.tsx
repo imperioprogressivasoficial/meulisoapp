@@ -120,7 +120,7 @@ export function Fase({ cliente }: { cliente: Cliente }) {
           <div className="fs-fases">
             {ORDEM_FASES.map((x) => (
               <article key={x} className={`fs-fase ${x === s.fase ? 'atual' : ''}`}>
-                <Foto chave={FOTO_FASE[x]} />
+                <Foto chave={FOTO_FASE[x]} sizes="60vw" />
                 <div>
                   <small>{x === s.fase ? 'Você está aqui' : `Fase ${FASES[x].numero}`}</small>
                   <strong>{FASES[x].nome}</strong>

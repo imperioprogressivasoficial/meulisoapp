@@ -22,12 +22,12 @@ const DIA_MS = 86_400_000
 
 function montar(c: Cliente, diario: number): Passo[] {
   return [
-    { id: 'plano', dia: 0, foto: 'splash', titulo: 'Conheça o seu plano', porque: 'As 4 semanas de cuidado já estão montadas com as suas respostas.', tempo: '1 min', rota: '/cuidados', acao: 'Ver meu plano', feito: visitou('cuidados') },
-    { id: 'diario', dia: 0, foto: 'espelho', titulo: 'Registre o cabelo de hoje', porque: 'Frizz, brilho e maciez de hoje viram o seu ponto de partida.', tempo: '1 min', rota: '/diario', acao: 'Abrir o diário', feito: diario > 0 },
-    { id: 'foto', dia: 1, foto: 'costas', titulo: 'Tire a foto do dia 1', porque: 'Daqui a um mês, você compara com esta foto e vê a diferença.', tempo: '2 min', rota: '/evolucao', acao: 'Tirar a foto', feito: c.fotos.length > 0 },
-    { id: 'jornada', dia: 2, foto: 'fios', titulo: 'Entenda como o fio nasce', porque: 'Um capítulo curto, com animação, sobre a raiz do seu cabelo.', tempo: '3 min', rota: '/jornada', acao: 'Começar a leitura', feito: capitulosLidos().length > 0 },
+    { id: 'plano', dia: 0, foto: 'boasVindas', titulo: 'Conheça o seu plano', porque: 'As 4 semanas de cuidado já estão montadas com as suas respostas.', tempo: '1 min', rota: '/cuidados', acao: 'Ver meu plano', feito: visitou('cuidados') },
+    { id: 'diario', dia: 0, foto: 'emoFeliz', titulo: 'Registre o cabelo de hoje', porque: 'Frizz, brilho e maciez de hoje viram o seu ponto de partida.', tempo: '1 min', rota: '/diario', acao: 'Abrir o diário', feito: diario > 0 },
+    { id: 'foto', dia: 1, foto: 'rotinaFoto', titulo: 'Tire a foto do dia 1', porque: 'Daqui a um mês, você compara com esta foto e vê a diferença.', tempo: '2 min', rota: '/evolucao', acao: 'Tirar a foto', feito: c.fotos.length > 0 },
+    { id: 'jornada', dia: 2, foto: 'fioSaudavel', titulo: 'Entenda como o fio nasce', porque: 'Um capítulo curto, com animação, sobre a raiz do seu cabelo.', tempo: '3 min', rota: '/jornada', acao: 'Começar a leitura', feito: capitulosLidos().length > 0 },
     { id: 'lembretes', dia: 2, foto: 'amigas', titulo: 'Escolha seus lembretes', porque: 'Só o que importa, na hora que você escolher. Nada de propaganda.', tempo: '1 min', rota: '/avisos', acao: 'Escolher lembretes', feito: visitou('avisos') },
-    { id: 'mecha', dia: 4, foto: 'escova', titulo: 'Faça o teste da mecha', porque: 'Em casa, com um fio, você descobre a porosidade e a elasticidade.', tempo: '5 min', rota: '/teste-da-mecha', acao: 'Fazer o teste', feito: visitou('teste-da-mecha') },
+    { id: 'mecha', dia: 4, foto: 'mechaTeste', titulo: 'Faça o teste da mecha', porque: 'Em casa, com um fio, você descobre a porosidade e a elasticidade.', tempo: '5 min', rota: '/teste-da-mecha', acao: 'Fazer o teste', feito: visitou('teste-da-mecha') },
     { id: 'semana', dia: 6, foto: 'retrato', titulo: 'Veja a sua primeira semana', porque: 'O diário junta os seus dias e mostra o que melhorou.', tempo: '1 min', rota: '/diario', acao: 'Ver a semana', feito: diario >= 5 && visitou('diario') },
   ]
 }
