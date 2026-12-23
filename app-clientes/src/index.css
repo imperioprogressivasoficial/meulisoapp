@@ -364,7 +364,6 @@
 .cuid-etapa strong { font-size: var(--t-sm); }
 .cuid-etapa small { display: inline-flex; align-items: center; gap: 3px; color: var(--texto-suave); font-size: 11px; }
 
-.cuid-produto { width: 34px; height: 44px; border-radius: 10px 10px 8px 8px; flex-shrink: 0; box-shadow: inset 0 -10px 0 rgba(255, 253, 248, .35), inset 0 0 0 1px rgba(58, 49, 40, .06); }
 .cuid-atalhos { gap: var(--e-3); }
 .cuid-bloco { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-2); padding: var(--e-4); background: var(--branco); border-radius: var(--r-lg); border: 0; box-shadow: inset 0 0 0 1px var(--borda), var(--sombra-1); text-align: left; }
 .cuid-bloco strong { font-size: var(--t-md); line-height: 1.25; }
@@ -435,13 +434,34 @@
 .faixa-gratis { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0; padding: 9px var(--e-4); border: 0; background: var(--ml-nude); color: var(--texto); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
 .faixa-gratis span { color: var(--ml-marrom); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Método Meu Liso: fase do fio e cronograma parado */
-.fase--resgate { --fase-cor: var(--etapa-r); } .fase--fortalecimento { --fase-cor: var(--etapa-n); } .fase--equilibrio { --fase-cor: var(--etapa-h); }
-.cuid-fase { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: var(--texto); cursor: pointer; padding: 14px 16px; border-radius: var(--raio-cartao, 20px); background: var(--superficie); border: 1px solid var(--borda); border-left: 5px solid var(--fase-cor); transition: transform var(--dur-rapida) var(--curva); }
-.cuid-fase:active { transform: scale(.98); }
-.cuid-fase > svg:first-child { color: var(--fase-cor); flex: none; }
-.cuid-fase > span { display: grid; gap: 2px; flex: 1; }
-.cuid-fase strong { font-size: 18px; }
-.cuid-fase small { color: var(--texto-suave); font-size: 13px; }
-.cuid-parou { display: grid; gap: 8px; border: 1.5px solid var(--ml-dourado); background: var(--ml-dourado-veu, var(--ml-nude)); }
-.cuid-parou__botoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* Fase do cabelo, retomar o cronograma e produtos */
+.cuid-sobre { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+.cuid-link { border: 0; background: none; padding: 8px 4px; color: var(--acento-texto); font: inherit; font-weight: 700; cursor: pointer; }
+.cuid-fase { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--texto); cursor: pointer; padding: 10px 14px 10px 10px; border-radius: 24px; background: var(--ml-dourado-veu); border: 0; }
+.cuid-fase > img, .cuid-fase > .ds-foto-falta { flex: none; width: 88px; height: 104px; border-radius: 18px; object-fit: cover; }
+.cuid-fase__texto { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.cuid-fase__texto strong { font-family: var(--fonte-marca); font-size: 24px; letter-spacing: -.02em; line-height: 1.1; }
+.cuid-fase__texto small { color: var(--texto-suave); font-size: 13px; line-height: 1.35; }
+.cuid-fase__trilha { display: grid; grid-template-columns: repeat(3, 28px); gap: 4px; margin: 2px 0; }
+.cuid-fase__trilha i { height: 4px; border-radius: 99px; background: var(--ml-nude-medio); }
+.cuid-fase__trilha i.feita { background: var(--ml-dourado); }
+.cuid-fase > svg { flex: none; color: var(--texto-suave); }
+.cuid-retomar { display: grid; grid-template-columns: 1fr auto; gap: var(--e-3) var(--e-4); align-items: center; padding: var(--e-5); border-radius: 24px; background: linear-gradient(150deg, var(--ml-dourado-veu), var(--ml-nude)); }
+.cuid-retomar__texto { display: grid; gap: 4px; }
+.cuid-retomar__texto strong { font-family: var(--fonte-marca); font-size: 26px; letter-spacing: -.02em; line-height: 1.1; }
+.cuid-retomar__texto > span:last-child { color: var(--texto-suave); line-height: 1.45; }
+.cuid-retomar__botoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cuid-produtos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.cuid-produtos h2 { font-size: var(--t-xl); letter-spacing: -.02em; line-height: 1.15; margin: 2px 0 var(--e-3); }
+.cuid-produtos__lista { display: grid; grid-auto-flow: column; grid-auto-columns: 172px; gap: var(--e-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--e-5)); padding: 2px var(--e-5) 4px; }
+.cuid-produtos__lista::-webkit-scrollbar { display: none; }
+.cuid-produto { scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); }
+.cuid-produto__foto { aspect-ratio: 1; display: grid; place-items: center; background: #FFFDF8; }
+.cuid-produto--azul .cuid-produto__foto:has(svg) { background: var(--etapa-h-fundo); } .cuid-produto--areia .cuid-produto__foto:has(svg) { background: var(--etapa-n-fundo); } .cuid-produto--lavanda .cuid-produto__foto:has(svg) { background: var(--etapa-r-fundo); }
+.cuid-produto__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cuid-produto__texto { display: grid; gap: 2px; padding: 12px 14px 14px; }
+.cuid-produto__texto small { font-size: 12px; font-weight: 700; color: var(--acento-texto); letter-spacing: .03em; }
+.cuid-produto__texto strong { font-size: 15px; line-height: 1.25; }
+.cuid-produto__texto span { font-size: 13px; color: var(--texto-suave); line-height: 1.35; }
+.cuid-produtos__nota { font-size: 13px; color: var(--texto-suave); margin: var(--e-2) 0 0; }
+@media (min-width: 900px) { .cuid-produtos__lista { grid-auto-columns: 200px; } }

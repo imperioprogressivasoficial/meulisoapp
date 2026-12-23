@@ -1,15 +1,20 @@
 import { motion } from 'motion/react'
-import { CalendarDays, Check, Circle, FlaskConical } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import type { Cliente } from '../../types'
-import { Botao, Cabecalho, Cartao, TituloSecao } from '../../ds/componentes'
-import { situacaoDoCiclo, useCronograma } from '../../data/cronograma'
+import { Botao, Cabecalho } from '../../ds/componentes'
+import { Anel, Foto } from '../../ds/extras'
+import { IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
+import { ETAPA, situacaoDoCiclo, useCronograma, type Etapa } from '../../data/cronograma'
 import { useDiario } from '../../data/diario'
-import { CICLOS_NO_ANO, FASES, ORDEM_FASES } from '../../data/metodo'
+import { ADESAO_MINIMA, CICLOS_NO_ANO, FASES, FOTO_FASE, ORDEM_FASES } from '../../data/metodo'
 import { formatarData } from '../../lib/regras'
 import { navegar, voltar } from '../../lib/rotas'
 import './fase.css'
 
-/** Método Meu Liso: em que fase o fio está, o que fazer nela e o que falta para a próxima. */
+const ICONE: Record<Etapa, Icone> = { H: IlHidratacao, N: IlNutricao, R: IlReconstrucao }
+const entrar = (i: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: 0.08 * i, ease: [0.2, 0.8, 0.2, 1] as const } })
+
+/** Fase do cabelo: onde ela está, como o cronograma cuida dessa fase e o que falta para a próxima. */
 export function Fase({ cliente }: { cliente: Cliente }) {
   const salvo = useCronograma(cliente.id)
   useDiario(cliente.id)
@@ -17,64 +22,114 @@ export function Fase({ cliente }: { cliente: Cliente }) {
   if (!p)
     return (
       <>
-        <Cabecalho titulo="Fase do fio" onVoltar={() => voltar('/inicio')} />
-        <div className="tela"><Cartao><p>Monte o seu cronograma para o app acompanhar a fase do seu fio.</p><Botao onClick={() => navegar('/cuidados')}>Montar meu cronograma</Botao></Cartao></div>
+        <Cabecalho titulo="Fase do cabelo" onVoltar={() => voltar('/inicio')} />
+        <div className="tela fs">
+          <div className="fs-hero"><Foto chave="splash" /><div className="fs-hero__texto"><span className="fs-sobre">Fase do seu cabelo</span><h1>Comece pelo cronograma</h1><p>Com ele montado, o app acompanha em que fase o seu cabelo está.</p></div></div>
+          <Botao onClick={() => navegar('/cuidados')}>Montar meu cronograma</Botao>
+        </div>
       </>
     )
   const s = situacaoDoCiclo(cliente, p, salvo.feitos)
   const f = FASES[s.fase]
   const topo = s.fase === 'equilibrio'
+  const proxima = topo ? undefined : FASES[ORDEM_FASES[f.numero]]
+  const conta = (e: Etapa) => s.plano.filter((x) => x.etapa === e).length
+  const meta = Math.ceil(s.total * ADESAO_MINIMA)
+  const faltam = Math.max(0, meta - s.feitas)
+  const passos = s.criterios.filter((c) => c.id !== 'tempo')
+
   return (
     <>
-      <Cabecalho titulo="Fase do fio" onVoltar={() => voltar('/inicio')} />
-      <div className="tela fase">
-        <motion.div className={`fase-hero fase--${s.fase}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <div className="fase-trilha" aria-label={`Fase ${f.numero} de 3`}>
-            {ORDEM_FASES.map((x) => <span key={x} className={`fase-trilha__passo ${FASES[x].numero <= f.numero ? 'feito' : ''} ${x === s.fase ? 'atual' : ''}`}>{FASES[x].numero}</span>)}
+      <Cabecalho titulo="Fase do cabelo" onVoltar={() => voltar('/cuidados')} oculto />
+      <div className="tela fs">
+        <motion.section className="fs-hero" {...entrar(0)}>
+          <Foto chave={FOTO_FASE[s.fase]} prioridade />
+          <div className="fs-hero__texto">
+            <span className="fs-sobre">Fase do seu cabelo</span>
+            <h1>{f.nome}</h1>
+            <p>{f.objetivo}</p>
+            <div className="fs-trilha" aria-label={`Fase ${f.numero} de 3`}>
+              {ORDEM_FASES.map((x) => (
+                <span key={x} className={FASES[x].numero <= f.numero ? 'feita' : ''}>
+                  <i><motion.b initial={{ scaleX: 0 }} animate={{ scaleX: FASES[x].numero <= f.numero ? 1 : 0 }} transition={{ duration: 0.7, delay: 0.3 + 0.15 * FASES[x].numero }} /></i>
+                  <small>{FASES[x].nome}</small>
+                </span>
+              ))}
+            </div>
           </div>
-          <span className="fase-hero__sobre">Fase {f.numero} de 3 · ciclo {Math.min(s.numero, CICLOS_NO_ANO)} de {CICLOS_NO_ANO} do ano</span>
-          <h1>{f.nome}</h1>
-          <p>{f.objetivo}</p>
-          <span className="fase-hero__datas">Este ciclo vai até {formatarData(s.fim, { day: '2-digit', month: 'long' })}</span>
-        </motion.div>
+        </motion.section>
 
-        <Cartao>
-          <TituloSecao>O que fazer nesta fase</TituloSecao>
-          <ul className="fase-lista">{f.foco.map((t) => <li key={t}><Check size={18} aria-hidden />{t}</li>)}</ul>
-        </Cartao>
+        <motion.section className="fs-ciclo" {...entrar(1)}>
+          <Anel valor={s.feitas / Math.max(1, s.total)} tamanho={104}>
+            <strong>{s.feitas}<small>/{s.total}</small></strong>
+          </Anel>
+          <div>
+            <span className="fs-sobre">Ciclo {Math.min(s.numero, CICLOS_NO_ANO)} de {CICLOS_NO_ANO}</span>
+            <strong className="fs-ciclo__titulo">{faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? 'etapa' : 'etapas'} para fechar bem este ciclo` : 'Ciclo bem cuidado'}</strong>
+            <span className="suave">Até {formatarData(s.fim, { day: 'numeric', month: 'long' })}</span>
+          </div>
+        </motion.section>
 
-        <Cartao>
-          <TituloSecao>{topo ? 'Para manter o Equilíbrio' : `Para passar para ${FASES[ORDEM_FASES[f.numero]].nome}`}</TituloSecao>
-          {topo ? <p className="suave">Você chegou à última fase. Continue com o cronograma e refaça o teste da mecha a cada ciclo: se o fio ressecar, o app volta para o Fortalecimento sozinho.</p> : (
-            <ul className="fase-criterios">
-              {s.criterios.map((c) => (
+        <motion.section {...entrar(2)}>
+          <h2 className="fs-titulo">O seu cronograma nesta fase</h2>
+          <div className="fs-etapas">
+            {(['H', 'N', 'R'] as Etapa[]).map((e) => {
+              const I = ICONE[e]
+              return (
+                <button key={e} className={`fs-etapa fs-etapa--${ETAPA[e].tom}`} onClick={() => navegar(`/cuidados/${e}`)}>
+                  <I size={48} />
+                  <strong>{conta(e)}×</strong>
+                  <span>{ETAPA[e].nome}</span>
+                </button>
+              )
+            })}
+          </div>
+          <ul className="fs-foco">{f.foco.map((t) => <li key={t}>{t}</li>)}</ul>
+        </motion.section>
+
+        {proxima && (
+          <motion.section className="fs-proxima" {...entrar(3)}>
+            <span className="fs-sobre">Próxima fase</span>
+            <h2 className="fs-titulo">Rumo ao {proxima.nome}</h2>
+            <ol className="fs-passos">
+              {passos.map((c, i) => (
                 <li key={c.id} className={c.ok ? 'ok' : ''}>
-                  {c.ok ? <Check size={18} aria-hidden /> : <Circle size={18} aria-hidden />}
-                  <span><strong>{c.texto}</strong><small>{c.detalhe}</small></span>
+                  <span className="fs-passos__marca">{c.ok ? <Check size={16} strokeWidth={3} /> : i + 1}</span>
+                  <span><strong>{c.id === 'adesao' ? `Fazer ${meta} das ${s.total} etapas` : c.texto}</strong><small>{c.detalhe}</small></span>
                 </li>
               ))}
-            </ul>
-          )}
-          {!topo && <p className="fraco">Precisa do 1º critério e de um dos outros dois. A fase muda no fim do ciclo.</p>}
-          <div className="fase-botoes">
-            <Botao variante="contorno" icone={FlaskConical} bloco={false} tamanho="sm" onClick={() => navegar('/teste-da-mecha')}>Fazer o teste da mecha</Botao>
-            <Botao variante="contorno" icone={CalendarDays} bloco={false} tamanho="sm" onClick={() => navegar('/calendario')}>Ver calendário</Botao>
-          </div>
-        </Cartao>
+            </ol>
+            <div className="fs-acoes">
+              <button className="fs-link" onClick={() => navegar('/diario')}>Registrar o diário <ArrowRight size={16} /></button>
+              <button className="fs-link" onClick={() => navegar('/teste-da-mecha')}>Fazer o teste da mecha <ArrowRight size={16} /></button>
+            </div>
+          </motion.section>
+        )}
+        {topo && (
+          <motion.section className="fs-proxima" {...entrar(3)}>
+            <span className="fs-sobre">Você chegou lá</span>
+            <h2 className="fs-titulo">Agora é manter</h2>
+            <p className="suave">Siga o cronograma e refaça o teste da mecha a cada ciclo. Se o fio ressecar de novo, o cronograma se ajusta sozinho.</p>
+            <button className="fs-link" onClick={() => navegar('/teste-da-mecha')}>Fazer o teste da mecha <ArrowRight size={16} /></button>
+          </motion.section>
+        )}
 
-        <TituloSecao>O Método Meu Liso</TituloSecao>
-        <p className="suave">O ano do fio tem 13 ciclos de 4 semanas. Cada fase muda o cronograma: o que entra em cada lavagem e quantas reconstruções. No fim de cada ciclo, o app olha o que você fez e como o fio respondeu.</p>
-        <div className="fase-cards">
-          {ORDEM_FASES.map((x) => (
-            <Cartao key={x} className={`fase-card fase--${x} ${x === s.fase ? 'atual' : ''}`}>
-              <span className="fase-card__n">Fase {FASES[x].numero}{x === s.fase ? ' · você está aqui' : ''}</span>
-              <strong>{FASES[x].nome}</strong>
-              <span className="suave">{FASES[x].resumo}</span>
-              <span className="fraco">Sinais de que funcionou: {FASES[x].sinais.join(' ')}</span>
-            </Cartao>
-          ))}
-        </div>
-        <p className="fraco">Química nos últimos 30 dias ou um teste da mecha com fio fragilizado levam de volta ao Resgate. São orientações de cuidado em casa: queda forte, coceira ou feridas pedem um dermatologista.</p>
+        <motion.section {...entrar(4)}>
+          <h2 className="fs-titulo">As fases do cabelo</h2>
+          <div className="fs-fases">
+            {ORDEM_FASES.map((x) => (
+              <article key={x} className={`fs-fase ${x === s.fase ? 'atual' : ''}`}>
+                <Foto chave={FOTO_FASE[x]} />
+                <div>
+                  <small>{x === s.fase ? 'Você está aqui' : `Fase ${FASES[x].numero}`}</small>
+                  <strong>{FASES[x].nome}</strong>
+                  <span>{FASES[x].resumo}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="fs-nota">A cada 4 semanas o app olha o que você fez, o seu diário e o teste da mecha, e ajusta a fase. Química recente leva de volta ao Resgate.</p>
+        </motion.section>
       </div>
     </>
   )

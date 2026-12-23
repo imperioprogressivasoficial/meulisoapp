@@ -1,5 +1,5 @@
 /**
- * Método Meu Liso: o ano do fio em fases.
+ * Fases do cabelo: o ano de cuidados em ciclos.
  *
  * O ano tem 13 ciclos de 4 semanas. Cada ciclo é um cronograma (hidratação, nutrição e reconstrução nos
  * dias de lavagem). O fio passa por 3 fases, e a fase define o estado usado para montar o cronograma:
@@ -18,6 +18,7 @@
  * Arquivo sem React: só regras, para poder ser testado e reutilizado.
  */
 import type { EstadoFio } from '../types'
+import type { ChaveFoto } from './fotos'
 
 export type Fase = 'resgate' | 'fortalecimento' | 'equilibrio'
 export const ORDEM_FASES: Fase[] = ['resgate', 'fortalecimento', 'equilibrio']
@@ -51,6 +52,9 @@ export const FASES: Record<Fase, {
     sinais: ['Você está no topo do método: aqui o objetivo é ficar.'],
   },
 }
+
+/** Fotografia de cada fase (modelos fictícias geradas para o app). */
+export const FOTO_FASE: Record<Fase, ChaveFoto> = { resgate: 'escova', fortalecimento: 'espelho', equilibrio: 'splash' }
 
 export const faseDoEstado = (e: EstadoFio): Fase => (e === 'danificado' ? 'resgate' : e === 'ressecado' ? 'fortalecimento' : 'equilibrio')
 

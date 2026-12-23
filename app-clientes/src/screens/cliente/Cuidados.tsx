@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ultimoTesteMecha } from '../../data/testeMecha'
-import { Bell, CalendarDays, Check, ChevronRight, Clock, Pencil, RotateCcw, Sprout } from 'lucide-react'
-import { FASES } from '../../data/metodo'
+import { Bell, CalendarDays, Check, ChevronRight, Clock, Pencil, RotateCcw } from 'lucide-react'
+import { FASES, FOTO_FASE } from '../../data/metodo'
 import { motion } from 'motion/react'
 import type { Cliente } from '../../types'
 import { festejar } from '../../ds/confete'
@@ -146,24 +146,32 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
   return (
     <>
       {sit.parada && !terminou && (
-        <Cartao className="cuid-parou">
-          <strong>Seu cronograma ficou parado</strong>
-          <span className="suave">{sit.parada.perdidas} etapas seguidas sem marcar desde {formatarData(sit.parada.desde, { day: 'numeric', month: 'long' })}. Tudo bem: o app reorganiza o ciclo a partir de hoje e você continua na fase {fase.nome}.</span>
-          <div className="cuid-parou__botoes">
-            <Botao bloco={false} tamanho="sm" icone={RotateCcw} onClick={() => { const r = fecharCiclo(cliente, 'reorganizado'); if (r) toast(r.texto) }}>Reorganizar a partir de hoje</Botao>
-            <Botao variante="texto" bloco={false} tamanho="sm" onClick={() => navegar('/calendario')}>Ver no calendário</Botao>
+        <motion.section className="cuid-retomar" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div className="cuid-retomar__texto">
+            <span className="cuid-sobre">Seu cronograma</span>
+            <strong>Vamos retomar?</strong>
+            <span>Desde {formatarData(sit.parada.desde, { day: 'numeric', month: 'long' })}, {sit.parada.perdidas} etapas passaram sem marcar. A gente reorganiza a partir de hoje e você continua no {fase.nome}.</span>
           </div>
-          <small className="fraco">Se você fez e só esqueceu de marcar, toque nas bolinhas abaixo.</small>
-        </Cartao>
+          <IlCronograma size={72} />
+          <div className="cuid-retomar__botoes">
+            <Botao bloco={false} onClick={() => { const r = fecharCiclo(cliente, 'reorganizado'); if (r) { toast('Pronto! Seu cronograma recomeça hoje.'); festejar({ forte: false }) } }}>Reorganizar a partir de hoje</Botao>
+            <button className="cuid-link" onClick={() => navegar('/calendario')}>Já fiz, quero marcar</button>
+          </div>
+        </motion.section>
       )}
 
       <HojeCartao cliente={cliente} sessao={deHoje} proxima={proxima} terminou={terminou} />
 
-      <button className={`cuid-fase fase--${sit.fase}`} onClick={() => navegar('/fase')}>
-        <Sprout size={22} aria-hidden />
-        <span><small>Ciclo {sit.numero} de 13 · fase {fase.numero} de 3</small><strong>{fase.nome}</strong><small>{fase.objetivo}</small></span>
-        <ChevronRight size={18} aria-hidden />
-      </button>
+      <motion.button className="cuid-fase" onClick={() => navegar('/fase')} whileTap={{ scale: 0.98 }}>
+        <Foto chave={FOTO_FASE[sit.fase]} />
+        <span className="cuid-fase__texto">
+          <span className="cuid-sobre">Fase do seu cabelo</span>
+          <strong>{fase.nome}</strong>
+          <span className="cuid-fase__trilha" aria-label={`Fase ${fase.numero} de 3`}>{[1, 2, 3].map((n) => <i key={n} className={n <= fase.numero ? 'feita' : ''} />)}</span>
+          <small>Ciclo {sit.numero} de 13 · {fase.objetivo}</small>
+        </span>
+        <ChevronRight size={20} aria-hidden />
+      </motion.button>
 
       <Cartao>
         <div className="linha">
@@ -210,19 +218,14 @@ function Plano({ cliente, perfil, feitos }: { cliente: Cliente; perfil: PerfilCr
         })}
       </div>
 
-      <TituloSecao>O que usar no seu cronograma</TituloSecao>
-      <Cartao>
-        {usados.flatMap((e) => ETAPA[e].produtos.map((p) => ({ ...p, etapa: e }))).map((p) => (
-          <div key={p.etapa + p.nome} className="ds-item">
-            <i className={`cuid-cor cuid-cor--${p.etapa} cuid-produto`} aria-hidden />
-            <span className="ds-item__texto">
-              <strong>{p.nome}</strong>
-              <small>{ETAPA[p.etapa].nome} · {p.detalhe}</small>
-            </span>
-          </div>
-        ))}
-        <p className="fraco">Sugestões de tipo de produto, sem marca. Escolha os que o seu fio aceita bem.</p>
-      </Cartao>
+      <section className="cuid-produtos">
+        <span className="cuid-sobre">Para ter em casa</span>
+        <h2>O que usar no seu cronograma</h2>
+        <div className="cuid-produtos__lista">
+          {usados.flatMap((e) => ETAPA[e].produtos.map((p) => ({ ...p, etapa: e }))).map((p) => <CartaoProduto key={p.etapa + p.nome} nome={p.nome} detalhe={p.detalhe} etapa={p.etapa} />)}
+        </div>
+        <p className="cuid-produtos__nota">Tipos de produto, sem marca. Escolha os que o seu cabelo aceita bem.</p>
+      </section>
 
       <Cartao>
         <label className="linha interruptor">
@@ -333,15 +336,13 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
 
         <div className="cuid-foto"><Foto chave={foto} /></div>
 
-        <TituloSecao>Use nesta etapa</TituloSecao>
-        <Cartao>
-          {e.produtos.map((p) => (
-            <div key={p.nome} className="ds-item">
-              <i className={`cuid-cor cuid-cor--${etapa} cuid-produto`} aria-hidden />
-              <span className="ds-item__texto"><strong>{p.nome}</strong><small>{p.detalhe}</small></span>
-            </div>
-          ))}
-        </Cartao>
+        <section className="cuid-produtos">
+          <span className="cuid-sobre">Para ter em casa</span>
+          <h2>Use nesta etapa</h2>
+          <div className="cuid-produtos__lista">
+            {e.produtos.map((p) => <CartaoProduto key={p.nome} nome={p.nome} detalhe={p.detalhe} etapa={etapa} />)}
+          </div>
+        </section>
 
         {sessaoHoje && (
           <Botao variante={sessaoHoje.feita ? 'contorno' : 'ouro'} icone={Check} onClick={() => { alternarFeito(cliente.id, hoje); if (!sessaoHoje.feita) festejar() }}>
@@ -350,5 +351,24 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
         )}
       </div>
     </>
+  )
+}
+
+/* ---------------- produto (foto real em public/img/produtos/<id>.webp; sem a foto, a ilustração da etapa) ---------------- */
+const idProduto = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+function CartaoProduto({ nome, detalhe, etapa }: { nome: string; detalhe: string; etapa: Etapa }) {
+  const [semFoto, setSemFoto] = useState(false)
+  const I = ICONE_ETAPA[etapa]
+  return (
+    <article className={`cuid-produto cuid-produto--${ETAPA[etapa].tom}`}>
+      <div className="cuid-produto__foto">
+        {semFoto ? <I size={72} /> : <img src={`${import.meta.env.BASE_URL}img/produtos/${idProduto(nome)}.webp`} alt={nome} loading="lazy" decoding="async" onError={() => setSemFoto(true)} />}
+      </div>
+      <div className="cuid-produto__texto">
+        <small>{ETAPA[etapa].nome}</small>
+        <strong>{nome}</strong>
+        <span>{detalhe}</span>
+      </div>
+    </article>
   )
 }

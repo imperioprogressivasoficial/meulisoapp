@@ -196,8 +196,8 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
               <ItemLista icone={IlDiagnostico} titulo="Teste da mecha" subtitulo="5 minutos, em casa" onClick={() => navegar('/teste-da-mecha')} seta />
               <ItemLista icone={IlCabelo} titulo="Meu perfil de cabelo" subtitulo="Tipo, química, rotina" onClick={() => navegar('/perfil-cabelo')} seta />
               <ItemLista icone={IlCronograma} titulo="Cronograma completo" subtitulo="As 4 semanas de cuidado" onClick={() => navegar('/cuidados')} seta />
-              <ItemLista icone={IlCronograma} titulo="Calendário do cabelo" subtitulo="O mês e o ano do fio em ciclos" onClick={() => navegar('/calendario')} seta />
-              <ItemLista icone={IlCabelo} titulo="Fase do fio" subtitulo="Resgate, Fortalecimento, Equilíbrio" onClick={() => navegar('/fase')} seta />
+              <ItemLista icone={IlCronograma} titulo="Calendário do cabelo" subtitulo="Seu mês e seu ano de cuidados" onClick={() => navegar('/calendario')} seta />
+              <ItemLista icone={IlCabelo} titulo="Fase do seu cabelo" subtitulo="Onde você está e o que vem agora" onClick={() => navegar('/fase')} seta />
               <ItemLista icone={IlSino} titulo="Ajuda" subtitulo="Dúvidas e contato com a equipe" onClick={() => navegar('/ajuda')} seta />
             </Cartao>
           </div>

@@ -3,15 +3,19 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Botao, Cabecalho, Cartao } from '../../ds/componentes'
+import { Segmento } from '../../ds/extras'
+import { IlHidratacao, IlNutricao, IlReconstrucao, type Icone } from '../../ds/ilustras'
+import type { Etapa } from '../../data/sequencia'
 import { festejar } from '../../ds/confete'
 import { ETAPA, alternarFeito, cicloDoAno, sessoesDoAno, useCronograma, type SessaoNoCalendario } from '../../data/cronograma'
 import { useDiario } from '../../data/diario'
-import { FASES } from '../../data/metodo'
+import { FASES, ORDEM_FASES, type Fase } from '../../data/metodo'
 import { formatarData, hojeISO, parseData, somarDias } from '../../lib/regras'
 import { navegar, voltar } from '../../lib/rotas'
 import './calendario.css'
 
 const SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
+const ICONE: Record<Etapa, Icone> = { H: IlHidratacao, N: IlNutricao, R: IlReconstrucao }
 const mesDe = (iso: string) => iso.slice(0, 7)
 const somarMes = (mes: string, n: number) => { const [a, m] = mes.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
 const nomeMes = (mes: string) => { const t = parseData(`${mes}-01`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -49,10 +53,7 @@ export function Calendario({ cliente }: { cliente: Cliente }) {
     <>
       <Cabecalho titulo="Calendário do cabelo" onVoltar={() => voltar('/inicio')} />
       <div className="tela cal">
-        <div className="cal-abas" role="tablist">
-          <button role="tab" aria-selected={aba === 'mes'} onClick={() => setAba('mes')}>Mês</button>
-          <button role="tab" aria-selected={aba === 'ano'} onClick={() => setAba('ano')}>Ano do fio</button>
-        </div>
+        <Segmento opcoes={[{ id: 'mes', rotulo: 'Mês' }, { id: 'ano', rotulo: 'Ano do cabelo' }]} valor={aba} onTrocar={setAba} />
 
         {aba === 'mes' && (
           <>
@@ -93,51 +94,89 @@ export function Calendario({ cliente }: { cliente: Cliente }) {
           </>
         )}
 
-        {aba === 'ano' && (
-          <>
-            <p className="suave">O ano do fio tem 13 ciclos de 4 semanas. A cada ciclo, o app olha o que você fez e como o fio respondeu, e decide a fase do próximo.</p>
-            <div className="cal-ano">
-              {ciclos.map((c) => (
-                <div key={c.numero} className={`cal-ciclo cal-ciclo--${c.tipo} fase--${c.fase}`}>
-                  <span className="cal-ciclo__n">Ciclo {c.numero}</span>
-                  <strong>{FASES[c.fase].nome}</strong>
-                  <span className="cal-ciclo__datas">{formatarData(c.inicio, { day: '2-digit', month: 'short' })} a {formatarData(c.fim, { day: '2-digit', month: 'short' })}</span>
-                  {c.tipo !== 'previsto' && c.total ? (
-                    <>
-                      <span className="cal-ciclo__barra"><span style={{ width: `${Math.round(((c.feitas ?? 0) / c.total) * 100)}%` }} /></span>
-                      <span className="cal-ciclo__info">{c.tipo === 'atual' ? 'Agora · ' : ''}{c.feitas} de {c.total} feitas{c.motivo === 'reorganizado' ? ' · reorganizado' : ''}</span>
-                    </>
-                  ) : <span className="cal-ciclo__info">Previsto</span>}
-                </div>
-              ))}
-            </div>
-            <Botao variante="contorno" onClick={() => navegar('/fase')}>Entender as fases do fio</Botao>
-          </>
-        )}
+        {aba === 'ano' && <Ano ciclos={ciclos} />}
       </div>
     </>
   )
 }
 
 function DiaEscolhido({ cliente, dia, hoje, s, reg }: { cliente: Cliente; dia: string; hoje: string; s?: SessaoNoCalendario; reg?: { frizz: number; brilho: number; maciez: number } }) {
+  const I = s ? ICONE[s.etapa] : undefined
   return (
-    <Cartao className="cal-detalhe">
-      <span className="suave">{dia === hoje ? 'Hoje' : formatarData(dia, { weekday: 'long', day: '2-digit', month: 'long' })}</span>
-      {s ? (
-        <>
-          <strong className="cal-detalhe__titulo"><i className={`cal-ponto tem--${s.etapa}`} />{ETAPA[s.etapa].nome}</strong>
-          <span className="suave">Ciclo {s.ciclo} · fase {FASES[s.fase].nome} · {ETAPA[s.etapa].tempo} de pausa</span>
-          {s.prevista ? <span className="fraco">Dia previsto: o ciclo é confirmado quando o anterior termina.</span>
-            : s.feita ? <span className="cal-detalhe__ok"><Check size={16} /> Feita</span>
-            : dia < hoje ? <span className="fraco">Não foi marcada como feita.</span> : null}
-          <div className="cal-detalhe__botoes">
-            {!s.prevista && dia <= hoje && <Botao variante={s.feita ? 'contorno' : 'ouro'} bloco={false} tamanho="sm" onClick={() => { alternarFeito(cliente.id, dia); if (!s.feita) festejar({ forte: false }) }}>{s.feita ? 'Desmarcar' : 'Marcar como feita'}</Botao>}
-            <Botao variante="texto" bloco={false} tamanho="sm" onClick={() => navegar(`/cuidados/${s.etapa}`)}>Passo a passo</Botao>
-          </div>
-        </>
-      ) : <strong className="cal-detalhe__titulo">Dia de descanso do cabelo</strong>}
-      {reg ? <span className="suave">Diário: frizz {reg.frizz} · brilho {reg.brilho} · maciez {reg.maciez}</span>
-        : dia <= hoje && <button className="ds-link" onClick={() => navegar('/diario')}>{dia === hoje ? 'Registrar o diário de hoje' : 'Sem registro no diário'}</button>}
-    </Cartao>
+    <section className={`cal-dia-card ${s ? `cal-dia-card--${ETAPA[s.etapa].tom}` : ''}`}>
+      <div className="cal-dia-card__topo">
+        <div>
+          <span className="cal-sobre">{dia === hoje ? 'Hoje' : formatarData(dia, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <strong className="cal-dia-card__titulo">{s ? ETAPA[s.etapa].nome : 'Dia de descanso'}</strong>
+          <span className="suave">
+            {s ? (s.prevista ? `Previsto · fase ${FASES[s.fase].nome}` : s.feita ? 'Feita' : dia < hoje ? 'Passou sem marcar' : `${ETAPA[s.etapa].tempo} de pausa`) : 'O cabelo descansa entre as lavagens.'}
+          </span>
+        </div>
+        {I && <I size={64} />}
+      </div>
+      {s && !s.prevista && (
+        <div className="cal-dia-card__botoes">
+          {dia <= hoje && <Botao variante={s.feita ? 'contorno' : 'ouro'} bloco={false} tamanho="sm" icone={s.feita ? undefined : Check} onClick={() => { alternarFeito(cliente.id, dia); if (!s.feita) festejar({ forte: false }) }}>{s.feita ? 'Desmarcar' : 'Marcar como feita'}</Botao>}
+          <Botao variante="texto" bloco={false} tamanho="sm" onClick={() => navegar(`/cuidados/${s.etapa}`)}>Como fazer</Botao>
+        </div>
+      )}
+      {reg ? <span className="cal-dia-card__diario">Diário · frizz {reg.frizz} · brilho {reg.brilho} · maciez {reg.maciez}</span>
+        : dia === hoje && <button className="cal-link" onClick={() => navegar('/diario')}>Registrar o diário de hoje</button>}
+    </section>
   )
+}
+
+type CicloDoAno = ReturnType<typeof cicloDoAno>[number]
+const COR_FASE: Record<Fase, string> = { resgate: 'var(--etapa-r)', fortalecimento: 'var(--etapa-n)', equilibrio: 'var(--etapa-h)' }
+
+/** O ano do cabelo: 13 ciclos de 4 semanas num anel, como um ano de ciclos. */
+function Ano({ ciclos }: { ciclos: CicloDoAno[] }) {
+  const atual = ciclos.find((c) => c.tipo === 'atual')!
+  const R = 92, C = 2 * Math.PI * R, n = ciclos.length, vao = 6
+  const arco = C / n - vao
+  return (
+    <>
+      <section className="cal-ano">
+        <div className="cal-anel">
+          <svg viewBox="0 0 220 220" aria-hidden>
+            {ciclos.map((c, i) => (
+              <motion.circle key={c.numero} cx="110" cy="110" r={R} fill="none" strokeWidth={c.tipo === 'atual' ? 18 : 12} strokeLinecap="butt"
+                stroke={COR_FASE[c.fase]} opacity={c.tipo === 'previsto' ? 0.28 : 1}
+                strokeDasharray={`${arco} ${C}`} transform={`rotate(${-90 + (360 / n) * i + (vao / C) * 180} 110 110)`}
+                initial={{ strokeDashoffset: arco }} animate={{ strokeDashoffset: 0 }} transition={{ duration: 0.5, delay: 0.04 * i, ease: 'easeOut' }} />
+            ))}
+          </svg>
+          <div className="cal-anel__centro">
+            <span className="cal-sobre">Ciclo {atual.numero} de {n}</span>
+            <strong>{FASES[atual.fase].nome}</strong>
+            <span className="suave">até {formatarData(atual.fim, { day: 'numeric', month: 'short' })}</span>
+          </div>
+        </div>
+        <div className="cal-ano__legenda">
+          {ORDEM_FASES.map((f) => <span key={f}><i style={{ background: COR_FASE[f] }} />{FASES[f].nome}</span>)}
+        </div>
+        <p className="suave cal-ano__texto">Cada ciclo tem 4 semanas. No fim de cada um, o app olha o que você fez e como o cabelo respondeu, e ajusta a fase do próximo.</p>
+      </section>
+
+      <section className="cal-lista">
+        {ciclos.map((c) => (
+          <div key={c.numero} className={`cal-linha cal-linha--${c.tipo}`}>
+            <span className="cal-linha__n">{c.numero}</span>
+            <span className="cal-linha__texto">
+              <strong>{FASES[c.fase].nome}</strong>
+              <small>{formatarData(c.inicio, { day: 'numeric', month: 'short' })} a {formatarData(c.fim, { day: 'numeric', month: 'short' })}{c.motivo === 'reorganizado' ? ' · recomeçado' : ''}</small>
+            </span>
+            {c.tipo === 'previsto' ? <small className="cal-linha__fim">Previsto</small>
+              : <span className="cal-linha__fim"><Mini v={(c.feitas ?? 0) / Math.max(1, c.total ?? 1)} />{c.feitas}/{c.total}</span>}
+          </div>
+        ))}
+      </section>
+      <Botao variante="contorno" onClick={() => navegar('/fase')}>Ver a fase do meu cabelo</Botao>
+    </>
+  )
+}
+
+function Mini({ v }: { v: number }) {
+  const r = 9, c = 2 * Math.PI * r
+  return <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r={r} fill="none" stroke="var(--ml-nude-medio, #E8DFD0)" strokeWidth="3" /><circle cx="12" cy="12" r={r} fill="none" stroke="var(--ml-dourado)" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} transform="rotate(-90 12 12)" /></svg>
 }

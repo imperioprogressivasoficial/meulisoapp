@@ -6,7 +6,7 @@ import { FASES, ORDEM_FASES } from '../../data/metodo'
 import { formatarData } from '../../lib/regras'
 import { GraficoPartes } from './Grafico'
 
-/** Método Meu Liso no painel: fases das clientes, quem segue em dia e quem parou o cronograma. */
+/** Fases do cabelo no painel: fases das clientes, quem segue em dia e quem parou o cronograma. */
 export function PainelCronogramas() {
   const [d, setD] = useState<Dados | null>(null)
   const [erro, setErro] = useState('')

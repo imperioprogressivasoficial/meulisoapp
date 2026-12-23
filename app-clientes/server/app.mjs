@@ -703,7 +703,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     }
     if (rota === '/painel/cronogramas' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
-      // Método Meu Liso: quantas estão em cada fase, quantas seguem e quem parou (para a equipe chamar de volta)
+      // Fases do cabelo: quantas estão em cada fase, quantas seguem e quem parou (para a equipe chamar de volta)
       const dia = hoje()
       const linhas = q(`SELECT u.id, u.nome, u.email, c.perfil, c.feitos, c.inicio FROM cronogramas c JOIN usuarios u ON u.id = c.usuario_id WHERE u.${SO_REAIS.replace(' AND ', ' AND u.')} AND c.perfil IS NOT NULL`).all()
       const fases = { resgate: 0, fortalecimento: 0, equilibrio: 0 }

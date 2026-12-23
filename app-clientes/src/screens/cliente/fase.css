@@ -1,29 +1,65 @@
-.fase { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4, 16px); padding-bottom: 120px; }
-.fase--resgate { --fase-cor: var(--etapa-r); } .fase--fortalecimento { --fase-cor: var(--etapa-n); } .fase--equilibrio { --fase-cor: var(--etapa-h); }
-.fase-hero { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 24px 16px; border-radius: 24px; background: var(--ml-nude); }
-.fase-hero h1 { font-family: var(--fonte-marca); font-size: 34px; letter-spacing: -.02em; margin: 0; color: var(--texto); }
-.fase-hero p { margin: 0; color: var(--texto-suave); max-width: 32ch; line-height: 1.45; }
-.fase-hero__sobre { font-size: 13px; font-weight: 600; color: var(--texto-suave); }
-.fase-hero__datas { font-size: 13px; color: var(--texto-suave); }
-.fase-trilha { display: flex; align-items: center; gap: 0; margin-bottom: 6px; }
-.fase-trilha__passo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--superficie); color: var(--texto-suave); border: 2px solid var(--borda); position: relative; }
-.fase-trilha__passo + .fase-trilha__passo { margin-left: 28px; }
-.fase-trilha__passo + .fase-trilha__passo::before { content: ''; position: absolute; right: 100%; top: 50%; width: 30px; height: 2px; background: var(--borda); }
-.fase-trilha__passo.feito { background: var(--fase-cor); border-color: var(--fase-cor); color: var(--ml-sobre-dourado); }
-.fase-trilha__passo.feito + .fase-trilha__passo.feito::before { background: var(--fase-cor); }
-.fase-trilha__passo.atual { box-shadow: 0 0 0 4px var(--ml-nude), 0 0 0 6px var(--fase-cor); }
-.fase-lista, .fase-criterios { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.fase-lista li, .fase-criterios li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
-.fase-lista svg { color: var(--ml-dourado); flex: none; margin-top: 1px; }
-.fase-criterios svg { flex: none; margin-top: 2px; color: var(--texto-suave); }
-.fase-criterios li.ok svg { color: var(--ml-sucesso-forte); }
-:root[data-tema='escuro'] .fase-criterios li.ok svg { color: #8DBF9B; }
-.fase-criterios span { display: grid; gap: 2px; }
-.fase-criterios small { color: var(--texto-suave); font-size: 13px; }
-.fase-botoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.fase-cards { display: grid; gap: 10px; }
-@media (min-width: 720px) { .fase-cards { grid-template-columns: repeat(3, 1fr); } }
-.fase-card { display: grid; gap: 4px; border-left: 4px solid var(--fase-cor); align-content: start; }
-.fase-card.atual { box-shadow: 0 0 0 2px var(--fase-cor); }
-.fase-card__n { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
-.fase-card strong { font-size: 18px; }
+.fs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); padding-bottom: 120px; }
+.fs > * { min-width: 0; }
+.fs-sobre { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+.fs-titulo { font-size: var(--t-xl); letter-spacing: -.02em; line-height: 1.15; margin: 4px 0 var(--e-4); }
+
+/* topo com fotografia */
+.fs-hero { position: relative; border-radius: 28px; overflow: hidden; min-height: 420px; display: flex; align-items: flex-end; isolation: isolate; color: #FFFDF8; }
+.fs-hero > img, .fs-hero > .ds-foto-falta { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.fs-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(46, 38, 30, 0) 30%, rgba(46, 38, 30, .78) 100%); }
+.fs-hero__texto { padding: var(--e-6); display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.fs-hero .fs-sobre { color: #E8D9B9; }
+.fs-hero h1 { font-family: var(--fonte-marca); font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.02; margin: 0; }
+.fs-hero p { margin: 0; font-size: var(--t-md); opacity: .92; max-width: 30ch; line-height: 1.4; }
+.fs-trilha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: var(--e-4); }
+.fs-trilha span { display: grid; gap: 6px; }
+.fs-trilha i { display: block; height: 4px; border-radius: 99px; background: rgba(255, 253, 248, .28); overflow: hidden; }
+.fs-trilha b { display: block; height: 100%; background: #C6A56A; transform-origin: left; }
+.fs-trilha small { font-size: 12px; opacity: .7; }
+.fs-trilha span.feita small { opacity: 1; font-weight: 600; }
+
+/* ciclo */
+.fs-ciclo { display: flex; align-items: center; gap: var(--e-5); padding: var(--e-5); border-radius: 24px; background: var(--ml-dourado-veu); }
+.fs-ciclo > div:last-child { display: grid; gap: 4px; }
+.fs-ciclo .ds-anel__centro strong { font-family: var(--fonte-marca); font-size: 26px; letter-spacing: -.02em; }
+.fs-ciclo .ds-anel__centro small { font-size: 14px; color: var(--texto-suave); font-weight: 500; }
+.fs-ciclo__titulo { font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; }
+
+/* etapas desta fase */
+.fs-etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fs-etapa { display: grid; justify-items: center; gap: 2px; padding: var(--e-4) 8px; border: 0; border-radius: 20px; font: inherit; color: var(--texto); cursor: pointer; transition: transform .2s; }
+.fs-etapa:active { transform: scale(.97); }
+.fs-etapa--azul { background: var(--etapa-h-fundo); } .fs-etapa--areia { background: var(--etapa-n-fundo); } .fs-etapa--lavanda { background: var(--etapa-r-fundo); }
+.fs-etapa strong { font-family: var(--fonte-marca); font-size: 28px; letter-spacing: -.02em; margin-top: 6px; }
+.fs-etapa span { font-size: 13px; color: var(--texto-suave); }
+.fs-foco { list-style: none; margin: var(--e-4) 0 0; padding: 0; display: grid; gap: 10px; }
+.fs-foco li { position: relative; padding-left: 20px; line-height: 1.45; color: var(--texto); }
+.fs-foco li::before { content: ''; position: absolute; left: 2px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--ml-dourado); }
+
+/* próxima fase */
+.fs-proxima { padding: var(--e-5); border-radius: 24px; border: 1px solid var(--borda); background: var(--superficie); }
+.fs-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+.fs-passos li { display: flex; gap: 12px; align-items: flex-start; }
+.fs-passos li > span:last-child { display: grid; gap: 2px; }
+.fs-passos small { color: var(--texto-suave); font-size: 13.5px; line-height: 1.4; }
+.fs-passos__marca { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--ml-nude); color: var(--texto-suave); }
+.fs-passos li.ok .fs-passos__marca { background: var(--ml-dourado); color: var(--ml-sobre-dourado); }
+.fs-acoes { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: var(--e-4); }
+.fs-link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 0; color: var(--acento-texto); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* as três fases */
+.fs-fases { display: grid; grid-auto-flow: column; grid-auto-columns: 74%; gap: var(--e-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--e-5)); padding: 4px var(--e-5); }
+.fs-fases::-webkit-scrollbar { display: none; }
+.fs-fase { scroll-snap-align: start; border-radius: 22px; overflow: hidden; background: var(--ml-nude); display: flex; flex-direction: column; }
+.fs-fase > img, .fs-fase > .ds-foto-falta { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.fs-fase > div { display: grid; gap: 2px; padding: 14px 16px 16px; }
+.fs-fase small { font-size: var(--t-xs); font-weight: 700; color: var(--acento-texto); letter-spacing: .04em; }
+.fs-fase strong { font-size: var(--t-lg); }
+.fs-fase span { font-size: 14px; color: var(--texto-suave); line-height: 1.4; }
+.fs-fase.atual { box-shadow: inset 0 0 0 2px var(--ml-dourado); background: var(--ml-dourado-veu); }
+.fs-nota { font-size: 13.5px; color: var(--texto-suave); line-height: 1.5; margin: var(--e-4) 0 0; }
+
+@media (min-width: 900px) {
+  .fs-hero { min-height: 460px; }
+  .fs-fases { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; }
+}

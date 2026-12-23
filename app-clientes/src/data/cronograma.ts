@@ -28,7 +28,7 @@ export interface PerfilCronograma {
   lembretes: boolean
   /** Dia do primeiro ciclo: começo do "ano do fio". */
   anoInicio?: string
-  /** Ciclos já fechados (Método Meu Liso). */
+  /** Ciclos já fechados (fases do cabelo). */
   ciclos?: CicloFeito[]
 }
 // feitos: datas ISO já feitas; sinc: só no modo conectado
@@ -168,7 +168,7 @@ export function recomecar(id: string) {
   gravar(id, { feitos: [] })
 }
 
-/* ---------- Método Meu Liso: ciclos, fases e o ano do fio ---------- */
+/* ---------- Fases do cabelo: ciclos e o ano de cuidados ---------- */
 export const fimDoCiclo = (inicio: string) => somarDias(inicio, DIAS_DO_CICLO - 1)
 export const faseAtual = (p: PerfilCronograma): Fase => faseDoEstado(p.estado)
 export const inicioDoAno = (p: PerfilCronograma) => p.anoInicio ?? p.ciclos?.[0]?.inicio ?? p.inicio
