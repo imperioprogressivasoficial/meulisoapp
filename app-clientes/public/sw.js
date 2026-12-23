@@ -30,6 +30,8 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data ? e.data.json() : {} } catch { d = { texto: e.data ? e.data.text() : '' } }
+  // Com o app aberto, a página toca o som do aviso (lib/sons.ts)
+  self.clients.matchAll({ type: 'window' }).then((js) => js.forEach((j) => j.postMessage({ tipo: 'push', tag: d.tag || '' })))
   e.waitUntil(
     self.registration.showNotification(d.titulo || 'Meu Liso', {
       body: d.texto || 'Você tem um cuidado marcado para hoje.',

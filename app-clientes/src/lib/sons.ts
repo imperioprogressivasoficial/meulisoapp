@@ -2,12 +2,18 @@
  * Sons do Meu Liso: sons originais, feitos para o app (public/sons/*.mp3).
  * Tocam pelo Web Audio (sem atraso). No iPhone seguem a chave do silencioso
  * (audioSession "ambient") e não interrompem a música da pessoa.
- * Desligáveis em Configurações; no Android, sucesso e conquista vibram de leve.
+ * Desligáveis em Configurações; no Android, alguns também vibram de leve.
+ * Texturas de salão: escova (alternar, conquista, página), prancha (folha, alinhar, enviar), vapor (sucesso),
+ * creme (toque, aviso, mensagem) e borrifador (notificação, lembrete). Gerador: docs/sons.md.
  */
-export type Som = 'toque' | 'alternar' | 'folha' | 'sucesso' | 'conquista' | 'aviso' | 'erro'
-const SONS: Som[] = ['toque', 'alternar', 'folha', 'sucesso', 'conquista', 'aviso', 'erro']
-const VOLUME: Record<Som, number> = { toque: .55, alternar: .6, folha: .6, sucesso: .75, conquista: .8, aviso: .75, erro: .65 }
-const VIBRAR: Partial<Record<Som, number | number[]>> = { sucesso: 12, conquista: [12, 60, 18], erro: [20, 40, 20] }
+const SONS = ['toque', 'alternar', 'folha', 'sucesso', 'conquista', 'aviso', 'erro',
+  'notificacao', 'lembrete', 'mensagem', 'enviar', 'pagina', 'alinhar', 'presente'] as const
+export type Som = (typeof SONS)[number]
+const VOLUME: Record<Som, number> = {
+  toque: .55, alternar: .6, folha: .6, sucesso: .75, conquista: .8, aviso: .75, erro: .65,
+  notificacao: .75, lembrete: .75, mensagem: .6, enviar: .5, pagina: .45, alinhar: .75, presente: .8,
+}
+const VIBRAR: Partial<Record<Som, number | number[]>> = { sucesso: 12, conquista: [12, 60, 18], erro: [20, 40, 20], presente: [12, 60, 18], notificacao: 10, lembrete: 10 }
 const CHAVE = 'ml-sons'
 
 let ctx: AudioContext | undefined
@@ -70,4 +76,9 @@ export function instalarSons() {
     const alvo = e.target as HTMLInputElement | null
     if (alvo?.matches?.('.interruptor input[type="checkbox"], input[role="switch"]')) tocar('alternar')
   }, true)
+  // Aviso que chega pelo celular com o app aberto (o service worker avisa a página)
+  navigator.serviceWorker?.addEventListener('message', (e: MessageEvent) => {
+    const d = e.data as { tipo?: string; tag?: string } | undefined
+    if (d?.tipo === 'push' && document.visibilityState === 'visible') tocar(/etapa|cronograma|lembrete/.test(d.tag ?? '') ? 'lembrete' : 'notificacao')
+  })
 }

@@ -1,3 +1,4 @@
+import { tocar } from '../../lib/sons'
 import { useEffect, useRef, useState } from 'react'
 import { Flag, MessageCircleQuestion, SendHorizontal, ShieldCheck, ThumbsDown, ThumbsUp } from 'lucide-react'
 import type { Cliente } from '../../types'
@@ -60,11 +61,12 @@ export function Assistente({ cliente }: { cliente: Cliente }) {
   async function perguntar(p: string) {
     const pergunta = p.trim()
     if (pergunta.length < 3 || pensando) return
-    setPensando(true); setErro('')
+    setPensando(true); setErro(''); tocar('enviar')
     try {
       const historico = trocas.slice(-3).map(({ pergunta, resposta }) => ({ pergunta, resposta }))
       const r = await perguntarAssistente(pergunta, historico)
       setTrocas((t) => [...t, { id: r.id, pergunta, resposta: r.resposta, encaminhar: r.encaminhar }])
+      tocar('mensagem')
       setRestantes(r.restantes); atualizarRestantes(r.restantes)
       setTexto('')
     } catch (e) { setErro(mensagemErro(e)) }

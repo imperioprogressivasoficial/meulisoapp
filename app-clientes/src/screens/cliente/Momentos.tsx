@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, motion } from 'motion/react'
 import { Check, Lock } from 'lucide-react'
+import { tocar } from '../../lib/sons'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { FASES, FOTO_FASE, ORDEM_FASES, faseDoEstado } from '../../data/metodo'
@@ -131,7 +132,7 @@ export function Alinhar({ aoTerminar }: { aoTerminar: () => void }) {
   const arrastando = useRef(false)
   const terminar = () => {
     if (pronto) return
-    setPronto(true); setP(1)
+    setPronto(true); setP(1); tocar('alinhar')
     try { navigator.vibrate?.(14) } catch { /* sem vibração */ }
     setTimeout(aoTerminar, 1500)
   }
@@ -213,6 +214,7 @@ export function SuaFase({ estado, avancar }: { estado: EstadoFio; avancar: () =>
 
 /* ---------- 6. Presente: o primeiro mês ---------- */
 export function Presente({ nome, avancar }: { nome?: string; avancar: () => void }) {
+  useEffect(() => { const t = setTimeout(() => tocar('presente'), 300); return () => clearTimeout(t) }, [])
   return (
     <div className="mom">
       <motion.p className="mom-sobre" {...entra()}>{nome ? `${nome}, isso é para você` : 'Isso é para você'}</motion.p>

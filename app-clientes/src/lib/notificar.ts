@@ -14,6 +14,7 @@ export async function pedirPermissao() {
 
 export async function mostrarNotificacaoSistema(titulo: string, corpo: string) {
   if (!notificacoesAtivas()) return
+  if (document.visibilityState === 'visible') void import('./sons').then((m) => m.tocar('notificacao'))
   try {
     const reg = await navigator.serviceWorker?.getRegistration()
     if (reg) await reg.showNotification(titulo, { body: corpo, icon: '/icon-192.png', badge: '/icon-192.png' })

@@ -10,6 +10,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Botao } from '../../ds/componentes'
 import { IlHidratacao, IlNutricao, IlReconstrucao } from '../../ds/ilustras'
 import { fontePorId } from '../../conhecimento/fontes'
+import { tocar } from '../../lib/sons'
 import './entenda.css'
 
 const CALMO = [0.22, 0.7, 0.2, 1] as const
@@ -67,7 +68,7 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
   const [dir, setDir] = useState(1)
   const c = CARTOES[i]!
   const ultimo = i === CARTOES.length - 1
-  const ir = (n: number) => { setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
+  const ir = (n: number) => { tocar('pagina'); setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
   const proximo = () => (ultimo ? aoTerminar() : ir(i + 1))
 
   return (
