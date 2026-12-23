@@ -1,0 +1,120 @@
+/* ============================================================
+   Meu Liso com cara de app da Apple
+   Vidro translúcido ("liquid glass") na barra de abas, no cabeçalho
+   e nas folhas; fonte do sistema (SF no iPhone e no Mac); títulos
+   grandes; cantos contínuos. As cores continuam as da marca.
+   Todo vidro tem borda e um fundo sólido quando o aparelho não
+   desfoca (ou quando a pessoa pede menos transparência).
+   ============================================================ */
+
+:root {
+  /* SF no iPhone/Mac; Figtree no Android e no Windows */
+  --fonte-marca: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Figtree Variable', 'Figtree', system-ui, sans-serif;
+  --fonte-logo: 'Figtree Variable', 'Figtree', -apple-system, system-ui, sans-serif;
+
+  --vidro: rgba(255, 253, 248, .58);
+  --vidro-forte: rgba(255, 253, 248, .78);
+  --vidro-borda: rgba(255, 255, 255, .75);
+  --vidro-brilho: rgba(255, 255, 255, .9);
+  --vidro-sombra: 0 12px 32px rgba(58, 49, 40, .14), 0 2px 6px rgba(58, 49, 40, .06);
+  --vidro-desfoque: blur(24px) saturate(180%);
+  --vidro-pilula: rgba(255, 255, 255, .78);
+  --linha-fina: rgba(117, 102, 83, .16);
+}
+:root[data-tema='escuro'] {
+  --vidro: rgba(36, 31, 26, .55);
+  --vidro-forte: rgba(36, 31, 26, .78);
+  --vidro-borda: rgba(255, 255, 255, .14);
+  --vidro-brilho: rgba(255, 255, 255, .18);
+  --vidro-sombra: 0 12px 32px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
+  --vidro-pilula: rgba(255, 255, 255, .16);
+  --linha-fina: rgba(255, 255, 255, .1);
+}
+
+/* o logotipo continua na fonte da marca */
+.ml-marca__nome, .ds-marca__nome { font-family: var(--fonte-logo); }
+
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+
+/* ---------- barra de abas flutuante (celular e tablet) ---------- */
+@media (max-width: 1023.98px) {
+  :root { --altura-abas: 88px; }
+  .ds-abas, :root[data-tema='escuro'] .ds-abas {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 32px); max-width: 420px;
+    padding: 6px; gap: 2px;
+    border-radius: 999px;
+    background: var(--vidro);
+    -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+    border: 1px solid var(--vidro-borda);
+    box-shadow: var(--vidro-sombra), inset 0 1px 0 var(--vidro-brilho);
+  }
+  /* reflexo do vidro no alto da barra (no lugar do antigo degradê) */
+  .ds-abas::before {
+    inset: 0; bottom: auto; height: 55%; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0));
+    opacity: .7;
+  }
+  :root[data-tema='escuro'] .ds-abas::before { opacity: .25; }
+  .ds-abas button { height: 52px; border-radius: 999px; }
+  .ds-abas__indicador, [data-tema='escuro'] .ds-abas__indicador {
+    inset: 0; top: 0; left: 0; margin: 0; width: auto; height: auto;
+    border-radius: 999px; background: var(--vidro-pilula);
+    box-shadow: 0 1px 3px rgba(58, 49, 40, .1), inset 0 1px 0 var(--vidro-brilho);
+  }
+  .ds-abas button.ativa, .ds-abas button.ativa svg { color: var(--acento-texto); }
+  .ds-toast { bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom) + 8px); }
+}
+
+/* ---------- cabeçalho translúcido, como a barra de navegação do iOS ---------- */
+.ds-cabecalho--claro, .ds-cabecalho--escuro {
+  background: var(--vidro-forte);
+  -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+  border-bottom: .5px solid var(--linha-fina);
+}
+.ds-cabecalho__titulo { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+/* botões redondos de vidro no cabeçalho (voltar, sino) */
+.ds-cabecalho .ds-icone-botao {
+  background: var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+  box-shadow: inset 0 0 0 1px var(--vidro-borda), 0 2px 10px rgba(58, 49, 40, .08);
+  color: var(--texto);
+}
+/* título grande das telas principais (34pt, como no iOS) */
+.ds-cabecalho--raiz .ds-cabecalho__titulo { font-size: 34px; font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+
+/* ---------- folhas (sheets) ---------- */
+.ds-folha {
+  border-radius: 34px 34px 0 0;
+  background: var(--vidro-forte);
+  -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+  border: 1px solid var(--vidro-borda); border-bottom: 0;
+  box-shadow: 0 -10px 40px rgba(58, 49, 40, .14);
+}
+.ds-folha__alca { width: 36px; height: 5px; border-radius: 3px; background: var(--linha-fina); opacity: 1; }
+.ds-folha-fundo { background: rgba(30, 24, 18, .28); }
+
+/* ---------- aviso rápido (toast): cápsula escura, como os avisos do iOS ---------- */
+.ds-toast {
+  background: rgba(38, 32, 26, .9); color: #FFFDF8;
+  -webkit-backdrop-filter: var(--vidro-desfoque); backdrop-filter: var(--vidro-desfoque);
+  border: 1px solid rgba(255, 255, 255, .1); box-shadow: var(--vidro-sombra);
+}
+:root[data-tema='escuro'] .ds-toast { background: rgba(72, 64, 56, .92); }
+
+/* ---------- cartões: sem contorno pesado, sombra macia ---------- */
+.ds-cartao--claro { border: .5px solid var(--linha-fina); box-shadow: 0 1px 2px rgba(58, 49, 40, .04), 0 6px 20px rgba(58, 49, 40, .05); }
+:root[data-tema='escuro'] .ds-cartao--claro { box-shadow: none; }
+
+/* toque que afunda de leve, como no iOS */
+.ds-botao:active { transform: scale(.97); }
+
+/* ---------- sem desfoque disponível, ou pedido de menos transparência: fundo sólido ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --vidro: var(--ml-branco); --vidro-forte: var(--ml-branco); }
+  :root[data-tema='escuro'] { --vidro: #241F1A; --vidro-forte: #241F1A; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --vidro: var(--ml-branco); --vidro-forte: var(--ml-branco); }
+  :root[data-tema='escuro'] { --vidro: #241F1A; --vidro-forte: #241F1A; }
+}

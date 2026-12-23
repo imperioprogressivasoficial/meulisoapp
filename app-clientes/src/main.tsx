@@ -10,6 +10,7 @@ import './ds/componentes.css'
 import './index.css'
 import App from './App.tsx'
 import './tema.css' /* o tema vence os estilos das telas */
+import './apple.css' /* vidro, fonte do sistema e títulos grandes: a cara de app da Apple */
 import './animacoes.css' /* por último: movimento */
 import { MotionConfig } from 'motion/react'
 
