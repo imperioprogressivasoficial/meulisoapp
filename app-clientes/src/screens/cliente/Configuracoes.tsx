@@ -10,11 +10,13 @@ import { notificacoesAtivas } from '../../lib/notificar'
 import { avisosNesteAparelho, suportaPush } from '../../lib/push'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
+import { ligarSons, sonsLigados } from '../../lib/sons'
 import { definirTema, usePreferenciaTema } from '../../lib/tema'
 
 export function Configuracoes({ cliente }: { cliente: Cliente }) {
   const tema = usePreferenciaTema()
   const [push, setPush] = useState(notificacoesAtivas())
+  const [sons, setSons] = useState(sonsLigados)
   // com a conta conectada, "ativo" quer dizer inscrito nos avisos com o app fechado
   useEffect(() => { if (suportaPush()) void avisosNesteAparelho().then(setPush) }, [])
   const [excluir, setExcluir] = useState(false)
@@ -94,6 +96,10 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           <label className="linha interruptor">
             <span>Dicas e novidades<br /><small className="suave">Novidades do Meu Liso pelo WhatsApp</small></span>
             <input type="checkbox" checked={!!cliente.consentimentoMarketing} onChange={(e) => atualizarCliente(cliente.id, { consentimentoMarketing: e.target.checked })} />
+          </label>
+          <label className="linha interruptor">
+            <span>Sons do app<br /><small className="suave">Toques suaves ao marcar etapas e trocar de tela. No iPhone, seguem a chave do silencioso.</small></span>
+            <input type="checkbox" checked={sons} onChange={(e) => { setSons(e.target.checked); ligarSons(e.target.checked) }} />
           </label>
         </Cartao>
 

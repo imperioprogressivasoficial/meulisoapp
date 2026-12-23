@@ -1,6 +1,7 @@
 /* Confete champagne: festeja o plano pronto, o cuidado feito e o dia registrado. */
 import { useSyncExternalStore } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { tocar } from '../lib/sons'
 
 interface Rajada { id: number; x: number; y: number; forte: boolean }
 let rajadas: Rajada[] = []
@@ -12,6 +13,7 @@ const emitir = () => ouvintes.forEach((o) => o())
 export function festejar(opcoes: { x?: number; y?: number; forte?: boolean } = {}) {
   const r: Rajada = { id: ++contador, x: opcoes.x ?? 0.5, y: opcoes.y ?? 0.72, forte: opcoes.forte ?? true }
   rajadas = [...rajadas, r]
+  tocar(r.forte ? 'conquista' : 'sucesso')
   emitir()
   setTimeout(() => { rajadas = rajadas.filter((a) => a.id !== r.id); emitir() }, 2600)
 }

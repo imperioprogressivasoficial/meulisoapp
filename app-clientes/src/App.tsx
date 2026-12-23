@@ -6,6 +6,7 @@ import { Carregando, Foto, Toaster, toast } from './ds/extras'
 import { CamadaConfete } from './ds/confete'
 import { avisarCronograma, enviarAgenda, renovarCicloSePreciso, useCronograma } from './data/cronograma'
 import { FASES } from './data/metodo'
+import { tocar } from './lib/sons'
 import { estaCarregando, useClienteLogada } from './data/store'
 import { modoNuvem } from './data/nuvem'
 import { entrar, entrarDemo, verificarEventos } from './data/acoes'
@@ -96,6 +97,7 @@ export default function App() {
       verificarEventos(cliente.id)
       // ciclo de 4 semanas terminou: o método fecha, decide a fase e abre o próximo sozinho
       const novo = renovarCicloSePreciso(cliente)
+      if (novo) tocar('aviso')
       if (novo) toast(novo.mudou ? `Novo ciclo: fase ${FASES[novo.fase].nome}. ${novo.texto}` : `Seu novo ciclo de 4 semanas começou. ${novo.texto}`)
       void avisarCronograma(cliente)
     }

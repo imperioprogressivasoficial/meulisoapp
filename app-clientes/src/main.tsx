@@ -2,6 +2,7 @@ import './lib/armazenamento'
 import './lib/instalar'
 import './lib/relatarErros'
 import { iniciarTema } from './lib/tema'
+import { instalarSons } from './lib/sons'
 import { StrictMode } from 'react'
 import '@fontsource-variable/figtree/wght.css'
 import { createRoot } from 'react-dom/client'
@@ -15,6 +16,7 @@ import './animacoes.css' /* por último: movimento */
 import { MotionConfig } from 'motion/react'
 
 iniciarTema()
+instalarSons()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

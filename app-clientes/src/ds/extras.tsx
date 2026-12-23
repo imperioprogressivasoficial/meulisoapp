@@ -4,6 +4,7 @@ import { Camera, ImagePlus, Star, type LucideIcon } from 'lucide-react'
 import QRCode from 'qrcode'
 import { lerImagem, salvarImagem } from '../lib/imagem'
 import { FOTOS, urlLocal, urlRemota, type ChaveFoto } from '../data/fotos'
+import { tocar } from '../lib/sons'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -215,6 +216,7 @@ export function Hero({ chave, titulo, texto, alto, onClick, children }: { chave:
 }
 
 export function Alerta({ tom = 'info', children }: { tom?: 'info' | 'sucesso' | 'aviso' | 'erro'; children: ReactNode }) {
+  useEffect(() => { if (tom === 'erro') tocar('erro') }, [tom])
   return <div className={cx('ds-alerta', `ds-alerta--${tom}`)} role={tom === 'erro' ? 'alert' : 'status'}>{children}</div>
 }
 

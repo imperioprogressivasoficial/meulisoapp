@@ -1,7 +1,9 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import type { Icone as IconeIlustrado } from './ilustras'
 export type QualquerIcone = LucideIcon | IconeIlustrado
+import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { tocar } from '../lib/sons'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -209,6 +211,7 @@ export function Avatar({ nome, tamanho = 48 }: { nome: string; tamanho?: number 
 /* ---------- Folha (modal inferior) ---------- */
 /** Folha inferior: sobe com mola e fecha ao arrastar para baixo. */
 export function Folha({ aberta, onFechar, children }: { aberta: boolean; onFechar: () => void; children: ReactNode }) {
+  useEffect(() => { if (aberta) tocar('folha') }, [aberta])
   return (
     <AnimatePresence>
       {aberta && (

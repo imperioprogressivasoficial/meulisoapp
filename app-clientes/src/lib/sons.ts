@@ -1,0 +1,73 @@
+/**
+ * Sons do Meu Liso: sons originais, feitos para o app (public/sons/*.mp3).
+ * Tocam pelo Web Audio (sem atraso). No iPhone seguem a chave do silencioso
+ * (audioSession "ambient") e não interrompem a música da pessoa.
+ * Desligáveis em Configurações; no Android, sucesso e conquista vibram de leve.
+ */
+export type Som = 'toque' | 'alternar' | 'folha' | 'sucesso' | 'conquista' | 'aviso' | 'erro'
+const SONS: Som[] = ['toque', 'alternar', 'folha', 'sucesso', 'conquista', 'aviso', 'erro']
+const VOLUME: Record<Som, number> = { toque: .55, alternar: .6, folha: .6, sucesso: .75, conquista: .8, aviso: .75, erro: .65 }
+const VIBRAR: Partial<Record<Som, number | number[]>> = { sucesso: 12, conquista: [12, 60, 18], erro: [20, 40, 20] }
+const CHAVE = 'ml-sons'
+
+let ctx: AudioContext | undefined
+const buffers = new Map<Som, AudioBuffer>()
+let preparando: Promise<void> | undefined
+const ultimo = new Map<Som, number>()
+
+export const sonsLigados = () => { try { return localStorage.getItem(CHAVE) !== 'desligado' } catch { return true } }
+export function ligarSons(ligado: boolean) {
+  try { localStorage.setItem(CHAVE, ligado ? 'ligado' : 'desligado') } catch { /* sem armazenamento */ }
+  if (ligado) tocar('alternar')
+}
+
+function contexto() {
+  if (ctx) return ctx
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return undefined
+  try { const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (s) s.type = 'ambient' } catch { /* navegador sem audioSession */ }
+  ctx = new AC()
+  return ctx
+}
+
+/** Carrega os sons na primeira vez que a pessoa toca na tela (o navegador só libera áudio depois de um toque). */
+export function prepararSons() {
+  const c = contexto()
+  if (!c) return
+  if (c.state === 'suspended') void c.resume()
+  preparando ??= Promise.all(SONS.map(async (s) => {
+    try {
+      const r = await fetch(`${import.meta.env.BASE_URL}sons/${s}.mp3`)
+      buffers.set(s, await c.decodeAudioData(await r.arrayBuffer()))
+    } catch { /* sem o arquivo, fica sem esse som */ }
+  })).then(() => undefined)
+}
+
+export function tocar(som: Som) {
+  if (!sonsLigados() || typeof window === 'undefined') return
+  const agora = performance.now()
+  if (agora - (ultimo.get(som) ?? 0) < 90) return // não empilha o mesmo som
+  ultimo.set(som, agora)
+  const v = VIBRAR[som]
+  if (v && 'vibrate' in navigator) try { navigator.vibrate(v) } catch { /* sem vibração */ }
+  const c = contexto(); const b = buffers.get(som)
+  if (!c || !b) { prepararSons(); return }
+  if (c.state === 'suspended') void c.resume()
+  const fonte = c.createBufferSource(); const ganho = c.createGain()
+  fonte.buffer = b; ganho.gain.value = VOLUME[som]
+  fonte.connect(ganho).connect(c.destination); fonte.start()
+}
+
+/** Sons que valem para o app todo: troca de aba e chaves liga/desliga. */
+export function instalarSons() {
+  const primeiro = () => prepararSons()
+  window.addEventListener('pointerdown', primeiro, { once: true, capture: true })
+  document.addEventListener('click', (e) => {
+    const alvo = e.target as Element | null
+    if (alvo?.closest?.('.ds-abas button:not(.ativa)')) tocar('toque')
+  }, true)
+  document.addEventListener('change', (e) => {
+    const alvo = e.target as HTMLInputElement | null
+    if (alvo?.matches?.('.interruptor input[type="checkbox"], input[role="switch"]')) tocar('alternar')
+  }, true)
+}
