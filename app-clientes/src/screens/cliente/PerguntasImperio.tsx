@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Camera, Check, ExternalLink, Star } from 'lucide-react'
+import { Camera, Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import {
@@ -44,20 +44,23 @@ export function BoasVindasImperio({ unidade, onComecar, onTenhoConta }: { unidad
 
 /* ---------- kit ou produto (sem foto: ícone de câmera no lugar) ---------- */
 export function KitTile({ k, selecionado, onClick }: { k: KitImperio; selecionado?: boolean; onClick?: () => void }) {
-  const corpo = (
-    <>
-      <span className="imp-prod__foto" aria-hidden><Camera size={30} strokeWidth={1.5} /></span>
-      <span className="imp-prod__nome">
-        {k.indicadoPos && <small>Indicado depois da progressiva</small>}
-        {k.nome}
-        <span className="imp-prod__resumo">{k.resumo}</span>
+  return (
+    <button type="button" className={`imp-kit${selecionado ? ' imp-kit--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}>
+      <span className="imp-kit__foto" aria-hidden><Camera size={22} strokeWidth={1.6} /></span>
+      <span className="imp-kit__texto">
+        {k.indicadoPos && <small className="imp-kit__selo">Indicado após a progressiva</small>}
+        <strong>{k.nome}</strong>
+        <span>{k.resumo}</span>
+        {k.itens && <span className="imp-kit__itens">{k.itens.join(' · ')}</span>}
       </span>
-      {onClick && <span className="imp-prod__marca" aria-hidden>{selecionado && <Check size={14} strokeWidth={3} />}</span>}
-    </>
+      <span className="imp-kit__marca" aria-hidden>{selecionado && <Check size={14} strokeWidth={3} />}</span>
+    </button>
   )
-  return onClick
-    ? <button type="button" className={`imp-prod${selecionado ? ' imp-prod--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}>{corpo}</button>
-    : <div className="imp-prod">{corpo}</div>
+}
+
+const ICONE_CASA: Record<string, LucideIcon> = {
+  shampoo: Droplets, condicionador: Waves, 'mascara-hidratacao': Droplet, 'mascara-nutricao': Leaf,
+  'mascara-reconstrucao': Layers, 'leave-in': Wind, protetor: ShieldCheck, oleo: Sparkles, nada: CircleOff,
 }
 
 const alternar = (lista: string[] | undefined, v: string) => ((lista ?? []).includes(v) ? (lista ?? []).filter((x) => x !== v) : [...(lista ?? []), v])
@@ -177,7 +180,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
       return (
         <>
           <Pergunta titulo="Qual kit a profissional te recomendou?" texto="Marque o que você levou. Pode ser mais de um." />
-          <div className="imp-grade">
+          <div className="imp-kits">
             {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={(pos.produtos ?? []).includes(k.id)} onClick={() => mudar({ pos: { ...pos, produtos: alternar(pos.produtos, k.id) } })} />)}
           </div>
           <div className="ob-rodape"><Botao onClick={avancar}>{pos.produtos?.length ? 'Continuar' : 'Não lembro, continuar'}</Botao></div>
@@ -188,7 +191,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
       return (
         <>
           <Pergunta titulo="Para o seu liso durar mais" texto="Os produtos certos em casa fazem a progressiva durar mais. Marque os que te interessam e fale com a Império." />
-          <div className="imp-grade">
+          <div className="imp-kits">
             {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={marcados.includes(k.id)} onClick={() => mudarI({ interesse: alternar(marcados, k.id) })} />)}
           </div>
           <BotaoLink className="imp-indica__comprar" href={linkComprar(marcados, r.apelido?.trim() || undefined)} target="_blank" rel="noreferrer"
@@ -204,13 +207,16 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
       return (
         <>
           <Pergunta titulo="Quais produtos você tem em casa?" texto="Marque tudo o que você usa hoje, de qualquer marca. Se não tiver nenhum, tudo bem: o seu plano começa do zero." />
-          <div className="ob-chips" aria-label="Produtos que você tem">
+          <div className="ob-tiles imp-casa" role="group" aria-label="Produtos que você tem">
             {CASA.map((c) => {
               const sel = (pos.casa ?? []).includes(c.id)
+              const I = ICONE_CASA[c.id] ?? Droplets
               return (
-                <button key={c.id} type="button" aria-pressed={sel} className={`ob-chip${sel ? ' ob-chip--sel' : ''}`}
+                <button key={c.id} type="button" aria-pressed={sel} className={`ob-tile${sel ? ' ob-tile--sel' : ''}`}
                   onClick={() => mudar({ pos: { ...pos, casa: c.id === 'nada' ? (sel ? [] : ['nada']) : alternar((pos.casa ?? []).filter((x) => x !== 'nada'), c.id) } })}>
-                  {c.rotulo}
+                  <span className="imp-casa__icone" aria-hidden><I size={22} strokeWidth={1.6} /></span>
+                  <span>{c.rotulo}</span>
+                  <span className="ob-tile__marca" aria-hidden>{sel && <Check size={14} strokeWidth={3} />}</span>
                 </button>
               )
             })}

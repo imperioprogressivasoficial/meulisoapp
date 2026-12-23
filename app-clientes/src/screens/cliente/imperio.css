@@ -29,25 +29,37 @@
 .imp-link { display: block; margin: var(--e-4) auto 0; background: none; border: 0; color: var(--acento-texto); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .imp-nota { margin: var(--e-4) 0 0; padding: 14px 16px; border-radius: 16px; background: var(--ml-nude); color: var(--texto); line-height: 1.5; }
 
-/* produtos */
-.imp-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-3); }
-@media (min-width: 560px) { .imp-grade { grid-template-columns: repeat(3, 1fr); } }
-.imp-prod {
-  position: relative; align-items: stretch; display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 12px; text-align: left;
-  border-radius: 18px; background: #fff; border: 2px solid transparent; box-shadow: 0 1px 0 rgba(46, 38, 30, .06); font: inherit; color: var(--texto);
+/* kits e produtos (sem foto: ícone de câmera no lugar) */
+.imp-kits { display: flex; flex-direction: column; gap: var(--e-3); }
+.imp-kit {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px 12px 12px; text-align: left; cursor: pointer;
+  border-radius: 20px; background: var(--ml-nude); border: 2px solid transparent; font: inherit; color: var(--texto);
+  transition: background .3s ease, border-color .3s ease, transform .15s ease;
 }
-button.imp-prod { cursor: pointer; transition: border-color .2s ease, transform .15s ease; }
-button.imp-prod:active { transform: scale(.98); }
-.imp-prod--sel { border-color: var(--ml-dourado); }
-.imp-prod__foto { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; background: #ECE8E2; color: #A39E97; }
-.imp-prod__resumo { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--texto-suave); }
-.imp-prod__nome { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 1.25; }
-.imp-prod__nome small { font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--acento-texto); }
-.imp-prod__marca {
-  position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  border: 1.5px solid var(--ml-nude-medio, #D9CBB0); background: #fff; color: var(--ml-sobre-dourado);
+.imp-kit:active { transform: scale(.98); }
+.imp-kit--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); }
+.imp-kit__foto {
+  flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
+  background: #E7E2DA; color: #A8A29A;
 }
-.imp-prod--sel .imp-prod__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
+.imp-kit__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.imp-kit__texto strong { font-size: 16px; line-height: 1.25; }
+.imp-kit__texto > span { font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
+.imp-kit__texto .imp-kit__itens { font-size: 12px; color: var(--texto-fraco, #8C7F6E); }
+.imp-kit__selo {
+  align-self: flex-start; margin-bottom: 2px; padding: 3px 8px; border-radius: 999px; background: var(--fundo, #FFFDF8);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--acento-texto);
+}
+.imp-kit__marca {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--ml-nude-medio, #D9CBB0); color: var(--ml-sobre-dourado);
+}
+.imp-kit--sel .imp-kit__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
+
+/* produtos em casa */
+.imp-casa .ob-tile { min-height: 112px; }
+.imp-casa__icone { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--fundo, #FFFDF8); color: var(--acento-texto); }
+.imp-casa .ob-tile:last-child:nth-child(odd) { min-height: 0; gap: 12px; }
 
 .imp-indica__comprar { margin-top: var(--e-4); }
 .imp-indica__site { margin-top: var(--e-3); display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--acento-texto); font-weight: 600; font-size: 14px; }
