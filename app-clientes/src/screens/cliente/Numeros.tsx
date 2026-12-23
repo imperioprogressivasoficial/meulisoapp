@@ -7,6 +7,7 @@ import { FAIXAS } from '../../data/pesquisa'
 import { voltar } from '../../lib/rotas'
 import './numeros.css'
 import { PainelAssistente } from './PainelAssistente'
+import { PainelAssinaturas } from './PainelAssinaturas'
 
 const NOMES: Record<string, string> = {
   cadastro: 'Cadastros', entrada: 'Entradas na conta', diario: 'Registros no diário', cronograma: 'Cronogramas salvos',
@@ -15,7 +16,7 @@ const NOMES: Record<string, string> = {
 }
 const diaCurto = (iso: string) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
 
-/** Painel simples para a equipe: só contagens, sem nome nem e-mail de cliente. */
+/** Painel da equipe: contas, uso, assinaturas e avisos. Nome e e-mail de cliente só aparecem na busca, para suporte. */
 export function Numeros({ cliente }: { cliente: Cliente }) {
   const [dados, setDados] = useState<NumerosDeUso | null>(null)
   const [erro, setErro] = useState('')
@@ -36,7 +37,7 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
   return (
     <>
       <Cabecalho titulo="Números do app" onVoltar={() => voltar('/perfil')} />
-      <div className="tela">
+      <div className="tela painel-largo num-painel">
         {erro && <Alerta tom="erro">{erro}</Alerta>}
         {!dados && !erro && <p className="suave">Carregando…</p>}
         {dados && (
@@ -48,6 +49,12 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
               <Cartao className="num-bloco"><span className="num-valor">{dados.ativas7}</span><span className="num-rotulo">usaram em 7 dias</span></Cartao>
             </div>
 
+            <div className="num-grade">
+              <Cartao className="num-bloco"><span className="num-valor">{dados.ativas30}</span><span className="num-rotulo">usaram em 30 dias</span></Cartao>
+              <Cartao className="num-bloco"><span className="num-valor">{dados.novas30 ?? '—'}</span><span className="num-rotulo">novas em 30 dias</span></Cartao>
+            </div>
+            <PainelAssinaturas />
+            <h2 className="num-secao">Uso do app</h2>
             <Cartao className="num-ret">
               <strong>Voltaram na 3ª semana</strong>
               {pct === null
@@ -130,7 +137,7 @@ export function Numeros({ cliente }: { cliente: Cliente }) {
                 ))}
               </Cartao>
             )}
-            <p className="fraco centro">Nenhum nome ou e-mail de cliente aparece aqui.</p>
+            <p className="fraco centro">Nomes e e-mails só aparecem na busca de cliente; nas vendas, o e-mail vem mascarado.</p>
           </>
         )}
       </div>

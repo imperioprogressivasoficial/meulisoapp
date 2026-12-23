@@ -62,6 +62,8 @@ export interface Cliente {
   pesquisas?: number[]
   /** Acesso pago pela Kiwify (definido no servidor pelos avisos de venda). */
   assinatura?: Assinatura
+  /** Se as telas do app estão liberadas (semana grátis, assinatura, equipe ou cobrança desligada). */
+  acesso?: Acesso
 }
 
 /** Situação da compra na Kiwify, ligada ao e-mail da conta. */
@@ -71,6 +73,18 @@ export interface Assinatura {
   plano?: string
   /** AAAA-MM-DD; sem data = compra sem prazo de fim. */
   validaAte?: string
+}
+
+/** Acesso às telas do app. */
+export interface Acesso {
+  liberado: boolean
+  motivo: 'aberto' | 'equipe' | 'demo' | 'assinatura' | 'gratis' | 'bloqueado'
+  cobranca: boolean
+  assinatura: Assinatura
+  /** Último dia grátis (AAAA-MM-DD). */
+  gratisAte?: string
+  /** Dias grátis que faltam, contando hoje. */
+  diasRestantes?: number
 }
 
 /* ---------- perfil de cabelo (respostas do primeiro acesso) ---------- */

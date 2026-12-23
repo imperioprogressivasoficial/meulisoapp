@@ -27,7 +27,7 @@ const rotuloHora = (h: number) => `${String(h).padStart(2, '0')}:00`
 interface Tipo { id: 'cronograma' | 'diario' | 'evolucao' | 'jornada'; hora?: 'horaCronograma' | 'horaDiario'; icone: LucideIcon; titulo: string; quando: string; exemplo: [string, string] }
 const TIPOS: Tipo[] = [
   { id: 'cronograma', hora: 'horaCronograma', icone: Droplets, titulo: 'Dia de cuidado', quando: 'No dia de cada etapa do cronograma, se ainda não foi feita', exemplo: ['Hoje é dia de hidratação', '15 a 20 min de pausa. Toque para ver o passo a passo.'] },
-  { id: 'diario', hora: 'horaDiario', icone: CalendarHeart, titulo: 'Diário do cabelo', quando: 'Todo dia, só se você ainda não registrou', exemplo: ['Como está o seu cabelo hoje?', 'Leva um minuto: frizz, brilho e maciez.'] },
+  { id: 'diario', hora: 'horaDiario', icone: CalendarHeart, titulo: 'Diário do cabelo', quando: 'Todo dia, só se você ainda não registrou. Se ficar uns dias sem abrir o app, um convite para voltar', exemplo: ['Como está o seu cabelo hoje?', 'Leva um minuto: frizz, brilho e maciez.'] },
   { id: 'evolucao', icone: Camera, titulo: 'Foto da semana', quando: 'Domingo de manhã, se a última foto tem mais de 6 dias', exemplo: ['Foto da semana', 'Mesmo lugar, mesma luz: assim dá para ver a diferença.'] },
   { id: 'jornada', icone: BookOpen, titulo: 'Leitura da semana', quando: 'Quarta à noite, um capítulo da Jornada do fio', exemplo: ['Leitura da semana: Jornada do fio', 'Calor: secador, chapinha e babyliss.'] },
 ]

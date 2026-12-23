@@ -25,6 +25,7 @@ import { Configuracoes } from './screens/cliente/Configuracoes'
 import { Avisos } from './screens/cliente/Avisos'
 import { Ajuda } from './screens/cliente/Ajuda'
 import { Numeros } from './screens/cliente/Numeros'
+import { Assinatura } from './screens/cliente/Assinatura'
 import { Opiniao } from './screens/cliente/Opiniao'
 import { Pesquisa } from './screens/cliente/Pesquisa'
 import { Assistente } from './screens/cliente/Assistente'
@@ -58,9 +59,11 @@ const ABA_DA_ROTA: Record<string, string> = {
 /** Rotas da área logada; `true` = aceita uma subrota (ex.: /cuidados/H). */
 const ROTAS_CLIENTE: Record<string, boolean> = {
   inicio: false, cuidados: true, diario: false, evolucao: false, diagnostico: false, 'teste-da-mecha': false, dicas: false,
-  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
+  notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
+/** Telas que continuam abertas depois da semana grátis (conta, dados, ajuda). */
+const TELAS_LIVRES = ['perfil', 'configuracoes', 'assinatura', 'avisos', 'notificacoes', 'opiniao', 'numeros']
 
 
 export default function App() {
@@ -150,12 +153,16 @@ export default function App() {
     case 'configuracoes': tela = <Configuracoes cliente={cliente} />; break
     case 'avisos': tela = <Avisos />; break
     case 'numeros': tela = <Numeros cliente={cliente} />; break
+    case 'assinatura': tela = <Assinatura cliente={cliente} />; break
     case 'opiniao': tela = <Opiniao />; break
     case 'pesquisa': tela = <Pesquisa key={sub} cliente={cliente} semana={sub === '3' ? 3 : 1} />; break
     case 'assistente': tela = <Assistente cliente={cliente} />; break
     case 'jornada': tela = <Jornada cliente={cliente} capitulo={sub} />; break
     default: tela = <Inicio cliente={cliente} />
   }
+  // semana grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
+  const bloqueada = cliente.acesso?.liberado === false && !TELAS_LIVRES.includes(raiz)
+  if (bloqueada) tela = <Assinatura cliente={cliente} bloqueio />
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')
   /* a tela entra pelo lado para onde a aba está: Cronograma→Diário vem da direita, o contrário vem da esquerda */
   const indiceAba = ABAS.findIndex((a) => a.id === aba)
@@ -166,9 +173,15 @@ export default function App() {
     <div className="layout-app">
     <div className="app">
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
+      {raiz === 'inicio' && cliente.acesso?.motivo === 'gratis' && (cliente.acesso.diasRestantes ?? 9) <= 3 && (
+        <button className="faixa-gratis" onClick={() => navegar('/assinatura')}>
+          {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia da sua semana grátis' : `Faltam ${cliente.acesso.diasRestantes} dias da sua semana grátis`}
+          <span>Ver assinatura</span>
+        </button>
+      )}
       <AnimatePresence mode="wait" initial={false} custom={direcaoAba}>
         <motion.main
-          key={raiz + (sub ?? '')}
+          key={raiz + (sub ?? '') + (bloqueada ? ':bloqueio' : '')}
           custom={direcaoAba}
           variants={VAI_E_VEM}
           initial="entra"

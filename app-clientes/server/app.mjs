@@ -16,6 +16,7 @@ import { criarAssistente, perfilDaCliente, validarPedido } from './assistente.mj
 import { PERGUNTAS_TESTE } from './perguntas-teste.mjs'
 import { configProvedores, conferirAcessoGoogle, conferirToken, criarChaveiro } from './provedores.mjs'
 import { conteudoDoAviso, enviarParaAparelhos, guardarPreferencias, lerPreferencias, rodarAvisos, validarPreferencias } from './avisos.mjs'
+import { ESQUEMA_CONTA, acessoDaConta, avisarConta, prepararCobranca, rodarRotinaConta } from './conta.mjs'
 import { ESQUEMA_KIWIFY, acessoDe, aplicarEvento, assinaturaValida, lerEvento } from './kiwify.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
@@ -145,6 +146,10 @@ const SEGURANCA = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'str
 export function criarServidor({ dataDir, dist, env = process.env, enviar = enviarEmail, opcoesAssistente, enviarPush, buscarChavesProvedor, consultarGoogle }) {
   const db = abrirBanco(dataDir)
   db.exec(ESQUEMA_KIWIFY)
+  db.exec(ESQUEMA_CONTA)
+  // cobrança: liga sozinha quando o webhook da Kiwify está configurado (KIWIFY_TOKEN); COBRANCA=0 desliga
+  const cobrancaLigada = !!prepararCobranca(db, env, hoje())
+  const cobrancaDesde = () => (cobrancaLigada ? q("SELECT valor FROM config WHERE chave = 'cobranca_desde'").get()?.valor ?? null : null)
   const produtosKiwify = String(env.KIWIFY_PRODUTOS || '').split(',').map((x) => x.trim()).filter(Boolean)
   const smtp = configEmail(env)
   // endereço público do app para os links dos e-mails; sem ele, usa o domínio do pedido
@@ -246,7 +251,10 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   const lembrar = async () => {
     if (lembrando) return
     lembrando = true
-    try { await rodarLembretes(db, empurrar); await rodarAvisos(db, empurrar) } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
+    try {
+      await rodarLembretes(db, empurrar); await rodarAvisos(db, empurrar)
+      await rodarRotinaConta(db, empurrar, { cobrancaDesde: cobrancaDesde(), ehEquipe: ehAdmin, usouDesde: (id, dia) => !!q('SELECT 1 FROM uso_ativos WHERE chave = ? AND dia >= ?').get(chaveUso(id), dia) })
+    } catch (e) { console.error('Falha nos lembretes', e) } finally { lembrando = false }
   }
 
   const timers = [setInterval(() => { limpar(); prepararVitrine().catch(() => {}) }, 3_600_000), setInterval(copiar, 6 * 3_600_000), setInterval(lembrar, 5 * 60_000)]
@@ -305,6 +313,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       contas: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS}`),
       teste: { perfilCompleto, turmaSemana2: turma2.length, etapaSemana2, diario3 },
       novas7: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS} AND criado_em >= ?`, diaHa(6)),
+      novas30: um(`SELECT COUNT(*) AS n FROM usuarios WHERE ${SO_REAIS} AND criado_em >= ?`, diaHa(29)),
       ativasHoje: ativos(hoje()), ativas7: ativos(diaHa(6)), ativas30: ativos(diaHa(29)),
       retencao3aSemana: { turma: turma.length, voltaram },
       totais: Object.fromEntries(q('SELECT evento, SUM(total) AS t FROM uso GROUP BY evento').all().map((r) => [r.evento, r.t])),
@@ -319,6 +328,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
   }
 
   /* ---------- dados da cliente no formato do app ---------- */
+  const acessoPara = (u) => acessoDaConta(db, u, { cobrancaDesde: cobrancaDesde(), equipe: ehAdmin(u), demo: ehDemo(u.email), hoje: hoje() })
   function clienteDoApp(u) {
     const fotos = q('SELECT * FROM fotos WHERE usuario_id = ? ORDER BY criado_em DESC').all(u.id)
     const diags = q('SELECT * FROM diagnosticos WHERE usuario_id = ? ORDER BY criado_em DESC').all(u.id)
@@ -335,6 +345,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       }),
       notificacoes: notifs.map((n) => ({ id: n.id, data: n.criado_em, titulo: n.titulo, texto: n.texto, lida: !!n.lida, rota: n.rota ?? undefined, chave: n.chave ?? undefined })),
       assinatura: acessoDe(db, u.email),
+      acesso: acessoPara(u),
     }
   }
 
@@ -544,8 +555,12 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       let b
       try { b = JSON.parse(corpo.toString('utf8')) } catch { throw ruim('Pedido inválido.') }
       const ev = lerEvento(b)
+      const antes = acessoDe(db, ev.email, hoje()).ativo
       const mudou = aplicarEvento(db, ev, { produtos: produtosKiwify, quando: agora() })
       if (mudou) contar(`kiwify_${ev.situacao}`)
+      // assinatura nova (ou de volta): agradece no app e no celular de quem já tem conta
+      const dona = mudou && !antes && acessoDe(db, ev.email, hoje()).ativo ? q('SELECT id FROM usuarios WHERE email = ?').get(ev.email) : null
+      if (dona) await avisarConta(db, empurrar, dona.id, 'assinatura-ativa', agora()).catch(() => 0)
       return resposta(res, 200, { ok: true })
     }
 
@@ -638,6 +653,7 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
       contar('denuncia_ia')
       return resposta(res, 200, { ok: true })
     }
+    if (rota === '/assistente' && m === 'POST' && !acessoPara(u).liberado) throw new Erro(402, 'A assistente faz parte da assinatura do Meu Liso.')
     if (rota === '/assistente' && m === 'POST') {
       if (!iaDisponivel(u)) throw new Erro(404, 'A assistente ainda não está disponível.')
       if (!consentiuIa()) throw new Erro(403, 'Antes da primeira pergunta, confirme que aceita enviar a pergunta à assistente.')
@@ -718,6 +734,58 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     if (rota === '/painel/uso' && m === 'GET') {
       if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
       return resposta(res, 200, numerosDeUso())
+    }
+    /* ---------- painel: clientes, assinaturas e avisos ---------- */
+    if (rota === '/painel/assinaturas' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const contas = q(`SELECT id, email, criado_em FROM usuarios WHERE ${SO_REAIS}`).all()
+      const conta = { total: contas.length, gratis: 0, assinantes: 0, bloqueadas: 0, gratisVencido: 0, assinaramDepoisDoGratis: 0 }
+      for (const c of contas) {
+        const a = acessoDaConta(db, c, { cobrancaDesde: cobrancaDesde(), equipe: ehAdmin(c), hoje: hoje() })
+        if (a.motivo === 'gratis') conta.gratis++
+        if (a.motivo === 'assinatura') conta.assinantes++
+        if (a.motivo === 'bloqueado') conta.bloqueadas++
+        if (a.gratisAte && a.gratisAte < hoje()) { conta.gratisVencido++; if (a.motivo === 'assinatura') conta.assinaramDepoisDoGratis++ }
+      }
+      const linhas = q('SELECT situacao, plano, valida_ate FROM assinaturas').all()
+      const vigente = (l) => l.situacao !== 'encerrada' && (!l.valida_ate || l.valida_ate >= hoje())
+      const porSituacao = {}, porPlano = {}
+      for (const l of linhas) {
+        const k = vigente(l) ? l.situacao : 'encerrada'
+        porSituacao[k] = (porSituacao[k] ?? 0) + 1
+        if (vigente(l) && l.situacao !== 'cancelada') porPlano[l.plano ?? 'Sem plano'] = (porPlano[l.plano ?? 'Sem plano'] ?? 0) + 1
+      }
+      const receitaMensal = Math.round(((porPlano.Mensal ?? 0) * 19.9 + (porPlano.Anual ?? 0) * (97.9 / 12)) * 100) / 100
+      const mascara = (e) => (e ? e.replace(/^(.)[^@]*(@.*)$/, '$1•••$2') : '—')
+      const eventos = q('SELECT tipo, email, aplicado, recebido_em FROM kiwify_eventos ORDER BY id DESC LIMIT 20').all().map((e) => ({ ...e, email: mascara(e.email), aplicado: !!e.aplicado }))
+      const avisos7 = Object.fromEntries(q('SELECT tipo, COUNT(*) AS n FROM avisos_enviados WHERE dia >= ? GROUP BY tipo').all(diaHa(6)).map((r) => [r.tipo, r.n]))
+      return resposta(res, 200, {
+        cobranca: { ligada: cobrancaLigada, desde: cobrancaDesde(), webhook: !!env.KIWIFY_TOKEN, produtos: produtosKiwify.length },
+        contas: conta, porSituacao, porPlano, receitaMensal, eventos,
+        avisos: { aparelhos: q('SELECT COUNT(DISTINCT usuario_id) AS n FROM push_inscricoes').get().n, ultimos7: avisos7 },
+      })
+    }
+    if (rota === '/painel/cliente' && m === 'GET') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const em = String(new URL(req.url, 'http://x').searchParams.get('email') ?? '').trim().toLowerCase()
+      if (!em.includes('@')) throw ruim('Digite o e-mail completo da cliente.')
+      const c = q('SELECT id, nome, email, criado_em FROM usuarios WHERE email = ?').get(em)
+      const ultimoUso = c ? q('SELECT MAX(dia) AS d FROM uso_ativos WHERE chave = ?').get(chaveUso(c.id)).d : null
+      return resposta(res, 200, c
+        ? { conta: true, nome: c.nome, criadoEm: c.criado_em.slice(0, 10), ultimoUso, aparelhosComAvisos: q('SELECT COUNT(*) AS n FROM push_inscricoes WHERE usuario_id = ?').get(c.id).n, acesso: acessoDaConta(db, c, { cobrancaDesde: cobrancaDesde(), equipe: ehAdmin(c), demo: ehDemo(c.email), hoje: hoje() }) }
+        : { conta: false, assinatura: acessoDe(db, em, hoje()) })
+    }
+    if (rota === '/painel/acesso' && m === 'POST') {
+      if (!ehAdmin(u)) throw new Erro(404, 'Não encontrado.')
+      const b = await lerCorpo(req)
+      const em = email(b.email)
+      const dias = Number(b.dias)
+      if (!Number.isInteger(dias) || dias < 1 || dias > 400) throw ruim('Escolha de 1 a 400 dias.')
+      const ate = new Date(Date.parse(hoje() + 'T12:00:00Z') + dias * 86_400_000).toISOString().slice(0, 10)
+      q(`INSERT INTO assinaturas (email, situacao, plano, valida_ate, atualizado_em) VALUES (?, 'ativa', 'Cortesia', ?, ?)
+        ON CONFLICT(email) DO UPDATE SET situacao = 'ativa', plano = 'Cortesia', valida_ate = excluded.valida_ate, atualizado_em = excluded.atualizado_em`).run(em, ate, agora())
+      q('INSERT INTO kiwify_eventos (pedido_id, tipo, email, aplicado, recebido_em) VALUES (NULL, ?, ?, 1, ?)').run(`cortesia (${u.email})`, em, agora())
+      return resposta(res, 200, { ok: true, validaAte: ate })
     }
 
     if (rota === '/perfil' && m === 'PUT') {

@@ -153,3 +153,24 @@
 
 /* espaço da barra de status, para a ilha do celular não cobrir a tela */
 .vf .vd-celular img { padding-top: 34px; box-sizing: border-box; background: #fff; }
+
+/* ---------- planos ---------- */
+.vs-btn--ouro { background: var(--ml-dourado); color: var(--ml-sobre-dourado); border: 1px solid var(--ml-dourado); }
+.vs-btn--ouro:hover { opacity: .92; }
+.vf-secao--planos { background: var(--ml-nude); scroll-margin-top: 56px; }
+.vf .vf-planos__sub { text-align: center; color: var(--texto-suave); font-size: 17px; line-height: 1.5; margin: 12px auto 0; max-width: 44ch; }
+.vf-planos { display: grid; gap: 20px; margin: 40px auto 0; max-width: 760px; }
+@media (min-width: 720px) { .vf-planos { grid-template-columns: 1fr 1fr; align-items: stretch; } }
+.vf-plano { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 28px 24px 24px; border-radius: 20px; background: var(--ml-branco); border: 1px solid var(--ml-nude-borda); }
+.vf-plano--destaque { border: 2px solid var(--ml-dourado); }
+.vf-plano__etiqueta { position: absolute; top: -12px; left: 24px; background: var(--ml-dourado); color: var(--ml-sobre-dourado); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+.vf-plano__nome { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ml-marrom); }
+.vf-plano__preco { font-family: var(--fonte-marca); font-size: 38px; font-weight: 700; letter-spacing: -.03em; color: var(--ml-tinta); }
+.vf-plano__preco small { font-size: 16px; font-weight: 500; color: var(--ml-marrom); letter-spacing: 0; }
+.vf-plano__detalhe { color: var(--ml-marrom); font-size: 15px; line-height: 1.45; min-height: 2.9em; }
+.vf-plano ul { list-style: none; margin: 14px 0 22px; padding: 0; display: grid; gap: 10px; flex: 1; }
+.vf-plano li { display: flex; gap: 10px; align-items: flex-start; color: var(--ml-tinta); font-size: 15px; line-height: 1.4; }
+.vf-plano li svg { color: var(--ml-dourado); flex: none; margin-top: 1px; }
+.vf-plano .vs-btn { width: 100%; text-decoration: none; }
+.vf .vf-planos__garantia { display: flex; gap: 8px; align-items: center; justify-content: center; text-align: center; color: var(--ml-marrom); font-size: 14px; line-height: 1.45; margin: 24px auto 0; max-width: 60ch; }
+.vf-planos__garantia svg { flex: none; }

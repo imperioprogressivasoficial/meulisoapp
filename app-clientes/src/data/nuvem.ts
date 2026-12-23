@@ -93,7 +93,7 @@ export interface DiaDaNuvem { dia: string; frizz: number; brilho: number; maciez
 /* ---------- números do app (só admin) ---------- */
 export interface DiaDeUso { dia: string; ativas: number; cadastro?: number; diario?: number; cronograma?: number; foto?: number; diagnostico?: number }
 export interface NumerosDeUso {
-  contas: number; novas7: number; ativasHoje: number; ativas7: number; ativas30: number
+  contas: number; novas7: number; novas30?: number; ativasHoje: number; ativas7: number; ativas30: number
   retencao3aSemana: { turma: number; voltaram: number }
   /** Os 3 números do teste fechado. */
   teste?: { perfilCompleto: number; turmaSemana2: number; etapaSemana2: number; diario3: number }
@@ -101,6 +101,24 @@ export interface NumerosDeUso {
   dias: DiaDeUso[]
 }
 export const numerosDeUso = () => chamar<NumerosDeUso>('GET', '/painel/uso')
+
+/* ---------- assinaturas, vendas e avisos (só admin) ---------- */
+export interface PainelAssinaturas {
+  cobranca: { ligada: boolean; desde: string | null; webhook: boolean; produtos: number }
+  contas: { total: number; gratis: number; assinantes: number; bloqueadas: number; gratisVencido: number; assinaramDepoisDoGratis: number }
+  porSituacao: Record<string, number>
+  porPlano: Record<string, number>
+  receitaMensal: number
+  eventos: { tipo: string | null; email: string; aplicado: boolean; recebido_em: string }[]
+  avisos: { aparelhos: number; ultimos7: Record<string, number> }
+}
+export const assinaturasDaEquipe = () => chamar<PainelAssinaturas>('GET', '/painel/assinaturas')
+export interface ClienteDoPainel {
+  conta: boolean; nome?: string; criadoEm?: string; ultimoUso?: string | null; aparelhosComAvisos?: number
+  acesso?: import('../types').Acesso; assinatura?: import('../types').Assinatura
+}
+export const buscarClienteDaEquipe = (email: string) => chamar<ClienteDoPainel>('GET', `/painel/cliente?email=${encodeURIComponent(email)}`)
+export const liberarCortesia = (email: string, dias: number) => chamar<{ ok: true; validaAte: string }>('POST', '/painel/acesso', { email, dias })
 export interface OpinioesDaEquipe {
   media: number | null; total: number
   opinioes: { nota: number; texto: string | null; tela: string | null; criado_em: string }[]

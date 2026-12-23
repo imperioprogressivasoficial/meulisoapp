@@ -83,7 +83,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
             <Cartao>
               <ItemLista icone={Mail} titulo="E-mail de acesso" subtitulo={cliente.email ?? ''} />
               <ItemLista icone={KeyRound} titulo="Alterar senha" onClick={() => setTrocarSenha(true)} seta />
-              {cliente.assinatura && <ItemLista icone={BadgeCheck} titulo="Assinatura" subtitulo={textoAssinatura(cliente.assinatura)} />}
+              {(cliente.acesso || cliente.assinatura) && <ItemLista icone={BadgeCheck} titulo="Assinatura" subtitulo={cliente.acesso?.motivo === 'gratis' ? `Semana grátis: faltam ${cliente.acesso.diasRestantes} ${cliente.acesso.diasRestantes === 1 ? 'dia' : 'dias'}` : textoAssinatura(cliente.acesso?.assinatura ?? cliente.assinatura!)} onClick={() => navegar('/assinatura')} seta />}
             </Cartao>
           </>
         )}

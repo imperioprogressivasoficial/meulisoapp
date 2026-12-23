@@ -1,0 +1,21 @@
+.assinatura { display: grid; gap: var(--e-4, 16px); padding-bottom: 120px; }
+.assinatura__topo { text-align: center; display: grid; justify-items: center; gap: 8px; padding-top: 8px; }
+.assinatura__topo h1 { font-family: var(--fonte-marca); font-size: 26px; letter-spacing: -.02em; margin: 0; color: var(--texto); }
+.assinatura__topo p { margin: 0; color: var(--texto-suave); max-width: 34ch; line-height: 1.45; }
+.assinatura__selo { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ml-nude); color: var(--ml-marrom); }
+.assinatura__incluso strong { display: block; margin-bottom: 10px; }
+.assinatura__incluso ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.assinatura__incluso li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
+.assinatura__incluso svg { color: var(--ml-dourado); flex: none; margin-top: 1px; }
+.assinatura__planos { display: grid; gap: 12px; }
+.assinatura__plano { position: relative; display: grid; gap: 4px; padding: 18px; border-radius: 16px; border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.assinatura__plano:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgb(58 49 40 / .08); }
+.assinatura__plano--destaque { border: 2px solid var(--ml-dourado); }
+.assinatura__etiqueta { position: absolute; top: -11px; left: 16px; background: var(--ml-dourado); color: var(--ml-sobre-dourado); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.assinatura__nome { font-size: 14px; font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .06em; }
+.assinatura__preco { font-family: var(--fonte-marca); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.assinatura__preco small { font-size: 15px; font-weight: 500; color: var(--texto-suave); }
+.assinatura__detalhe { color: var(--texto-suave); font-size: 14px; line-height: 1.4; }
+.assinatura__botao { margin-top: 10px; display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 12px; background: var(--ml-tinta); color: var(--ml-branco); font-weight: 600; }
+.assinatura__plano--destaque .assinatura__botao { background: var(--ml-dourado); color: var(--ml-sobre-dourado); }
+.assinatura__loja p { margin: 0; line-height: 1.5; }

@@ -7,10 +7,11 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import { CalendarCheck2, ChevronDown, ChevronRight, HeartHandshake, LockKeyhole, X } from 'lucide-react'
+import { CalendarCheck2, Check, ChevronDown, ChevronRight, HeartHandshake, LockKeyhole, ShieldCheck, X } from 'lucide-react'
 import { MarcaMeuLiso, SimboloMeuLiso } from '../../ds/componentes'
 import { toast } from '../../ds/extras'
 import { navegar } from '../../lib/rotas'
+import { INCLUSO, PLANOS, ehAppDaLoja } from '../../lib/assinatura'
 import './vendas.css'
 import './vendas-flo.css'
 
@@ -164,7 +165,9 @@ const PORQUE: { icone: typeof CalendarCheck2; titulo: string; link?: string; aca
 const TIPOS_FAIXA = ['Liso', 'Ondulado', 'Cacheado', 'Crespo', 'Com química', 'Sem química', 'Fio fino', 'Fio grosso']
 
 const PERGUNTAS: { p: string; r: string }[] = [
-  { p: 'O Meu Liso é grátis?', r: 'Sim. O app é gratuito.' },
+  { p: 'Quanto custa?', r: 'A primeira semana é grátis, sem cartão. Depois, você escolhe: R$ 19,90 por mês ou R$ 97,90 por ano (sai por R$ 8,16 por mês).' },
+  { p: 'Como eu assino?', r: 'Escolha o plano aqui nesta página e pague com cartão, Pix ou boleto. Use na compra o mesmo e-mail da sua conta no app: o acesso é liberado sozinho, em poucos minutos.' },
+  { p: 'Posso cancelar?', r: 'Pode, quando quiser e sem multa. Você continua com acesso até o fim do período já pago. E tem 7 dias de garantia: se não gostar, devolvemos o valor.' },
   { p: 'Como eu baixo o app?', r: 'Toque em Baixar o app. Em segundos ele fica na tela inicial do seu celular, como qualquer outro app. Na App Store e no Google Play, chega em breve.' },
   { p: 'Serve para cabelo cacheado e crespo?', r: 'Sim. O Meu Liso é para todos os tipos de cabelo: liso, ondulado, cacheado e crespo. O cronograma e as dicas mudam conforme as suas respostas.' },
   { p: 'Preciso comprar algum produto específico?', r: 'Não. O app indica o tipo de produto de cada etapa, por exemplo "máscara de hidratação", sem marca. Você usa os que já tem.' },
@@ -202,10 +205,12 @@ function GrupoRodape({ titulo, children }: { titulo: string; children: ReactNode
 
 export function Vendas() {
   const [aberta, setAberta] = useState<number | null>(null)
+  const [loja] = useState(ehAppDaLoja)
+  const perguntas = loja ? PERGUNTAS.filter((q) => !['Quanto custa?', 'Como eu assino?', 'Posso cancelar?'].includes(q.p)) : PERGUNTAS
   return (
     <MotionConfig reducedMotion="user">
       <div className="vendas vf">
-        <NavSite links={[{ rotulo: 'Recursos', acao: () => rolar('recursos') }, { rotulo: 'Por que o Meu Liso', acao: () => rolar('porque') }, { rotulo: 'Dúvidas', acao: () => rolar('duvidas') }]} />
+        <NavSite links={[{ rotulo: 'Recursos', acao: () => rolar('recursos') }, ...(loja ? [] : [{ rotulo: 'Planos', acao: () => rolar('planos') }]), { rotulo: 'Dúvidas', acao: () => rolar('duvidas') }]} />
 
         {/* ---------- topo ---------- */}
         <section className="vf-hero">
@@ -293,6 +298,31 @@ export function Vendas() {
           </div>
         </section>
 
+        {/* ---------- planos (só no site; dentro do app das lojas não aparece preço) ---------- */}
+        {!loja && (
+          <section className="vf-secao vf-secao--planos" id="planos">
+            <div className="vd-container">
+              <Surge><h2 className="vf-titulo vf-titulo--secao">Comece com 7 dias grátis</h2></Surge>
+              <Surge atraso={0.05}><p className="vf-planos__sub">Baixe o app e use tudo por uma semana, sem cartão. Gostou? Escolha o seu plano.</p></Surge>
+              <div className="vf-planos">
+                {PLANOS.map((p, i) => (
+                  <Surge key={p.id} className={`vf-plano${p.destaque ? ' vf-plano--destaque' : ''}`} atraso={0.08 * i + 0.1}>
+                    {p.destaque && <span className="vf-plano__etiqueta">Mais escolhido</span>}
+                    <span className="vf-plano__nome">{p.nome}</span>
+                    <span className="vf-plano__preco">{p.preco}<small> {p.periodo}</small></span>
+                    <span className="vf-plano__detalhe">{p.detalhe}</span>
+                    <ul>{INCLUSO.map((t) => <li key={t}><Check size={18} strokeWidth={2.2} aria-hidden />{t}</li>)}</ul>
+                    <a className={`vs-btn vs-btn--grande ${p.destaque ? 'vs-btn--ouro' : 'vs-btn--cheio'}`} href={p.checkout} target="_blank" rel="noopener">Assinar {p.nome.toLowerCase()}</a>
+                  </Surge>
+                ))}
+              </div>
+              <Surge atraso={0.2}>
+                <p className="vf-planos__garantia"><ShieldCheck size={20} strokeWidth={1.6} aria-hidden /> Pagamento seguro pela Kiwify, com cartão, Pix ou boleto. 7 dias de garantia. Use o mesmo e-mail da sua conta no app.</p>
+              </Surge>
+            </div>
+          </section>
+        )}
+
         {/* ---------- por que ---------- */}
         <section className="vf-secao vf-secao--porque" id="porque">
           <div className="vd-container">
@@ -314,7 +344,7 @@ export function Vendas() {
           <div className="vd-container vd-container--estreito">
             <Surge><h2 className="vf-titulo vf-titulo--secao">Dúvidas sobre o app</h2></Surge>
             <Surge className="vf-faq" atraso={0.08}>
-              {PERGUNTAS.map((q, i) => (
+              {perguntas.map((q, i) => (
                 <Pergunta key={q.p} id={`vf-faq-${i}`} p={q.p} r={q.r} aberta={aberta === i} onTrocar={() => setAberta(aberta === i ? null : i)} />
               ))}
             </Surge>
