@@ -165,7 +165,7 @@ const PORQUE: { icone: typeof CalendarCheck2; titulo: string; link?: string; aca
 const TIPOS_FAIXA = ['Liso', 'Ondulado', 'Cacheado', 'Crespo', 'Com química', 'Sem química', 'Fio fino', 'Fio grosso']
 
 const PERGUNTAS: { p: string; r: string }[] = [
-  { p: 'Quanto custa?', r: 'A primeira semana é grátis, sem cartão. Depois, você escolhe: R$ 19,90 por mês ou R$ 97,90 por ano (sai por R$ 8,16 por mês).' },
+  { p: 'Quanto custa?', r: 'O primeiro mês é grátis, sem cartão. Depois, você escolhe: R$ 19,90 por mês ou R$ 97,90 por ano (sai por R$ 8,16 por mês).' },
   { p: 'Como eu assino?', r: 'Escolha o plano aqui nesta página e pague com cartão, Pix ou boleto. Use na compra o mesmo e-mail da sua conta no app: o acesso é liberado sozinho, em poucos minutos.' },
   { p: 'Posso cancelar?', r: 'Pode, quando quiser e sem multa. Você continua com acesso até o fim do período já pago. E tem 7 dias de garantia: se não gostar, devolvemos o valor.' },
   { p: 'Como eu baixo o app?', r: 'Toque em Baixar o app. Em segundos ele fica na tela inicial do seu celular, como qualquer outro app. Na App Store e no Google Play, chega em breve.' },
@@ -302,7 +302,7 @@ export function Vendas() {
         {!loja && (
           <section className="vf-secao vf-secao--planos" id="planos">
             <div className="vd-container">
-              <Surge><h2 className="vf-titulo vf-titulo--secao">Comece com 7 dias grátis</h2></Surge>
+              <Surge><h2 className="vf-titulo vf-titulo--secao">Comece com 1 mês grátis</h2></Surge>
               <Surge atraso={0.05}><p className="vf-planos__sub">Baixe o app e use tudo por uma semana, sem cartão. Gostou? Escolha o seu plano.</p></Surge>
               <div className="vf-planos">
                 {PLANOS.map((p, i) => (

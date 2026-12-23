@@ -61,18 +61,18 @@ try {
   const banco = new DatabaseSync(path.join(sv.dataDir, 'meuliso.db'))
   const maria = await cadastrar(sv.base, 'maria@exemplo.com')
   let ac = (await maria('GET', '/api/eu')).corpo.acesso
-  assert.equal(ac.motivo, 'gratis'); assert.equal(ac.diasRestantes, 7); assert.equal(ac.liberado, true)
-  ok('conta nova começa com 7 dias grátis')
+  assert.equal(ac.motivo, 'gratis'); assert.equal(ac.diasRestantes, 30); assert.equal(ac.liberado, true)
+  ok('conta nova começa com 30 dias grátis')
 
-  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(6)}T15:00:00.000Z`, 'maria@exemplo.com')
-  banco.prepare("UPDATE config SET valor = ? WHERE chave = 'cobranca_desde'").run(diaHa(30))
+  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(29)}T15:00:00.000Z`, 'maria@exemplo.com')
+  banco.prepare("UPDATE config SET valor = ? WHERE chave = 'cobranca_desde'").run(diaHa(60))
   ac = (await maria('GET', '/api/eu')).corpo.acesso
   assert.equal(ac.diasRestantes, 1)
-  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(7)}T15:00:00.000Z`, 'maria@exemplo.com')
+  banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(30)}T15:00:00.000Z`, 'maria@exemplo.com')
   ac = (await maria('GET', '/api/eu')).corpo.acesso
   assert.equal(ac.liberado, false); assert.equal(ac.motivo, 'bloqueado')
   assert.equal((await maria('POST', '/api/assistente', { pergunta: 'oi' })).status, 402)
-  ok('no 8º dia sem assinatura o acesso fecha (e a assistente responde que é da assinatura)')
+  ok('no 31º dia sem assinatura o acesso fecha (e a assistente responde que é da assinatura)')
 
   const sig = (t) => crypto.createHmac('sha1', TOKEN).update(t).digest('hex')
   const compra = JSON.stringify({ order_id: 'p1', order_status: 'paid', webhook_event_type: 'order_approved', Customer: { email: 'maria@exemplo.com' }, Product: { product_id: 'x' }, Subscription: { next_payment: `${diaHa(-30)} 10:00:00`, plan: { name: 'Mensal' } } })
@@ -89,8 +89,8 @@ try {
   banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(90)}T15:00:00.000Z`, 'antiga@exemplo.com')
   banco.prepare("UPDATE config SET valor = ? WHERE chave = 'cobranca_desde'").run(diaHa(2))
   ac = (await antiga('GET', '/api/eu')).corpo.acesso
-  assert.equal(ac.motivo, 'gratis'); assert.equal(ac.diasRestantes, 5)
-  ok('quem já tinha conta antes da cobrança ganha a semana grátis a partir do dia em que ela ligou')
+  assert.equal(ac.motivo, 'gratis'); assert.equal(ac.diasRestantes, 28)
+  ok('quem já tinha conta antes da cobrança ganha o mês grátis a partir do dia em que ela ligou')
 
   const equipe = await cadastrar(sv.base, 'equipe@exemplo.com')
   banco.prepare('UPDATE usuarios SET criado_em = ? WHERE email = ?').run(`${diaHa(90)}T15:00:00.000Z`, 'equipe@exemplo.com')
@@ -107,7 +107,7 @@ try {
   const painel = (await equipe('GET', '/api/painel/assinaturas')).corpo
   assert.equal(painel.cobranca.ligada, true); assert.equal(painel.cobranca.webhook, true)
   assert.equal(painel.contas.assinantes, 1); assert.equal(painel.porPlano.Mensal, 1); assert.equal(painel.receitaMensal, 19.9)
-  assert.equal(painel.contas.bloqueadas, 1, 'a antiga ficou sem semana grátis com a cobrança há 60 dias')
+  assert.equal(painel.contas.bloqueadas, 1, 'a antiga ficou sem o mês grátis com a cobrança há 60 dias')
   assert.match(painel.eventos[0].email, /^m•••@exemplo\.com$/)
   ok('painel da equipe: contas, assinantes, receita mensal estimada e vendas (e-mail mascarado); cliente não vê')
 
@@ -133,23 +133,23 @@ try {
   const db = abrirBanco(dir); db.exec(ESQUEMA_KIWIFY); db.exec(ESQUEMA_CONTA)
   const nova = (id, criado) => db.prepare("INSERT INTO usuarios (id, email, senha_hash, nome, consentimento_lgpd_em, criado_em) VALUES (?,?,'x','C',?,?)").run(id, `${id}@exemplo.com`, criado, criado)
   const ms = Date.parse(`${hoje}T13:00:00.000Z`) // 10h em Salvador
-  nova('ana', `${diaHa(5)}T13:00:00.000Z`) // 6º dia: termina amanhã
-  nova('bia', `${diaHa(9)}T13:00:00.000Z`) // já venceu
-  nova('cris', `${diaHa(9)}T13:00:00.000Z`) // venceu mas assinou e sumiu
+  nova('ana', `${diaHa(28)}T13:00:00.000Z`) // 29º dia: termina amanhã
+  nova('bia', `${diaHa(32)}T13:00:00.000Z`) // já venceu
+  nova('cris', `${diaHa(32)}T13:00:00.000Z`) // venceu mas assinou e sumiu
   db.prepare("INSERT INTO assinaturas (email, situacao, plano, valida_ate, atualizado_em) VALUES ('cris@exemplo.com','atrasada','Mensal',?,?)").run(diaHa(-2), new Date().toISOString())
   const push = []
   const env = async (i, c) => { push.push(c); return 'ok' }
   db.prepare('INSERT INTO push_inscricoes (endpoint, usuario_id, p256dh, auth, criado_em) VALUES (?,?,?,?,?)').run('https://x/ana', 'ana', 'p', 'a', new Date().toISOString())
   const opts = { cobrancaDesde: diaHa(60), ehEquipe: () => false, usouDesde: () => false }
-  assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: Date.parse(`${hoje}T11:00:00.000Z`) }), 0, 'antes das 10h não avisa a semana grátis')
+  assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: Date.parse(`${hoje}T11:00:00.000Z`) }), 0, 'antes das 10h não avisa o mês grátis')
   const criados = await rodarRotinaConta(db, env, { ...opts, ms })
   const caixa = (id) => db.prepare('SELECT titulo FROM notificacoes WHERE usuario_id = ?').all(id).map((r) => r.titulo)
-  assert.deepEqual(caixa('ana'), ['Sua semana grátis termina amanhã'])
+  assert.deepEqual(caixa('ana'), ['Seu mês grátis termina amanhã'])
   assert.deepEqual(caixa('bia'), ['Sua rotina está esperando por você'])
   assert.deepEqual(caixa('cris'), ['Pagamento pendente'])
   assert.equal(criados, 3); assert.equal(push.length, 1, 'só a ana tem aparelho com avisos')
   assert.equal(await rodarRotinaConta(db, env, { ...opts, ms: ms + 3_600_000 }), 0)
-  ok('rotina: avisa fim da semana grátis (véspera e depois) e pagamento pendente, na caixa do app e no celular, sem repetir')
+  ok('rotina: avisa fim do mês grátis (véspera e depois) e pagamento pendente, na caixa do app e no celular, sem repetir')
 
   const msNoite = Date.parse(`${hoje}T21:30:00.000Z`) // 18h30 em Salvador
   assert.equal(await rodarRotinaConta(db, env, { ...opts, usouDesde: () => true, ms: msNoite }), 0)
@@ -179,9 +179,9 @@ try {
   assert.equal(paradaDaConta(db, 'duda', hoje), null, 'só 1 etapa perdida no fim não conta como parada')
   ok('rotina: quem deixa 2 etapas seguidas passarem recebe "cronograma parado" às 11h, no máximo a cada 5 dias')
 
-  assert.equal(fimDoGratis(`${hoje}T02:00:00.000Z`, null), new Date(Date.parse(diaHa(1) + 'T12:00:00Z') + 6 * 86_400_000).toISOString().slice(0, 10))
+  assert.equal(fimDoGratis(`${hoje}T02:00:00.000Z`, null), new Date(Date.parse(diaHa(1) + 'T12:00:00Z') + 29 * 86_400_000).toISOString().slice(0, 10))
   assert.equal(acessoDaConta(db, { email: 'x@y.com', criado_em: new Date().toISOString() }, { cobrancaDesde: null, hoje }).motivo, 'aberto')
-  ok('a semana grátis conta pelo dia em Salvador (cadastro às 23h ainda é o mesmo dia)')
+  ok('o mês grátis conta pelo dia em Salvador (cadastro às 23h ainda é o mesmo dia)')
   db.close(); banco.close()
 
   console.log(`\nConta: ${n} grupos passaram.`)

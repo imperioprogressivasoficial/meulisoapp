@@ -8,14 +8,14 @@ import { formatarData } from '../../lib/regras'
 const SITUACAO: Record<string, string> = { ativa: 'Ativas', atrasada: 'Pagamento pendente', cancelada: 'Canceladas (ainda no período pago)', encerrada: 'Encerradas' }
 const AVISOS: Record<string, string> = {
   cronograma: 'Dia de cuidado', diario: 'Diário do cabelo', evolucao: 'Foto da semana', jornada: 'Leitura da semana',
-  'gratis-amanha': 'Semana grátis termina amanhã', 'gratis-fim': 'Semana grátis terminou', 'pagamento-pendente': 'Pagamento pendente', 'sentimos-falta': 'Sentimos sua falta', 'parou-cronograma': 'Cronograma parado',
+  'gratis-amanha': 'Mês grátis termina amanhã', 'gratis-fim': 'Mês grátis terminou', 'pagamento-pendente': 'Pagamento pendente', 'sentimos-falta': 'Sentimos sua falta', 'parou-cronograma': 'Cronograma parado',
 }
 const EVENTO: Record<string, string> = {
   order_approved: 'Compra aprovada', subscription_renewed: 'Renovação', subscription_canceled: 'Cancelamento', subscription_late: 'Pagamento atrasado',
   order_refunded: 'Reembolso', chargeback: 'Chargeback', pix_created: 'Pix gerado', billet_created: 'Boleto gerado',
 }
 const real = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const MOTIVO: Record<string, string> = { aberto: 'Liberado (cobrança desligada)', equipe: 'Equipe', demo: 'Demonstração', assinatura: 'Assinante', gratis: 'Semana grátis', bloqueado: 'Sem acesso (semana grátis acabou)' }
+const MOTIVO: Record<string, string> = { aberto: 'Liberado (cobrança desligada)', equipe: 'Equipe', demo: 'Demonstração', assinatura: 'Assinante', gratis: 'Mês grátis', bloqueado: 'Sem acesso (mês grátis acabou)' }
 
 /** Assinaturas, vendas da Kiwify, avisos enviados e busca de cliente para suporte. */
 export function PainelAssinaturas() {
@@ -52,15 +52,15 @@ export function PainelAssinaturas() {
       {d.cobranca.webhook && !d.cobranca.produtos && <Alerta tom="aviso">O webhook está ligado, mas falta o id do produto Meu Liso na VPS (KIWIFY_PRODUTOS). Sem ele, as compras não liberam acesso.</Alerta>}
       <div className="num-grade">
         <Cartao className="num-bloco"><span className="num-valor">{d.contas.assinantes}</span><span className="num-rotulo">assinantes</span></Cartao>
-        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratis}</span><span className="num-rotulo">na semana grátis</span></Cartao>
+        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratis}</span><span className="num-rotulo">no mês grátis</span></Cartao>
         <Cartao className="num-bloco"><span className="num-valor">{real(d.receitaMensal)}</span><span className="num-rotulo">receita mensal estimada</span></Cartao>
-        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratisVencido ? `${Math.round((d.contas.assinaramDepoisDoGratis / d.contas.gratisVencido) * 100)}%` : '—'}</span><span className="num-rotulo">assinaram depois da semana grátis</span></Cartao>
+        <Cartao className="num-bloco"><span className="num-valor">{d.contas.gratisVencido ? `${Math.round((d.contas.assinaramDepoisDoGratis / d.contas.gratisVencido) * 100)}%` : '—'}</span><span className="num-rotulo">assinaram depois do mês grátis</span></Cartao>
       </div>
       <Cartao className="num-totais">
         <strong>Situação das assinaturas</strong>
         {Object.keys(SITUACAO).map((k) => <div key={k} className="num-linha"><span>{SITUACAO[k]}</span><span>{d.porSituacao[k] ?? 0}</span></div>)}
         {Object.entries(d.porPlano).map(([p, n]) => <div key={p} className="num-linha"><span>Plano {p}</span><span>{n}</span></div>)}
-        <div className="num-linha"><span>Contas sem acesso (semana grátis acabou)</span><span>{d.contas.bloqueadas}</span></div>
+        <div className="num-linha"><span>Contas sem acesso (mês grátis acabou)</span><span>{d.contas.bloqueadas}</span></div>
         <span className="fraco">{d.cobranca.ligada ? `Cobrança ligada desde ${formatarData(d.cobranca.desde!)}.` : 'Cobrança desligada.'} A receita estimada soma os planos mensal e anual ativos (anual dividido por 12), sem as taxas da Kiwify.</span>
       </Cartao>
       <Cartao className="num-totais">

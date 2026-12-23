@@ -1,0 +1,102 @@
+/* Telas de passagem do primeiro acesso (privacidade, prazer, ajudar, comparar, compromisso, fase) */
+.mom { flex: 1; display: flex; flex-direction: column; gap: var(--e-4); text-align: center; }
+.mom--centro { justify-content: center; align-items: center; padding-bottom: var(--e-8); }
+.mom--toque { background: none; border: 0; color: inherit; font: inherit; width: 100%; cursor: pointer; min-height: 70dvh; }
+
+.mom-titulo {
+  margin: 0; font-family: var(--fonte-marca); font-weight: 700; font-size: clamp(24px, 6.8vw, 28px);
+  line-height: 1.18; letter-spacing: -.02em; color: var(--texto); text-wrap: balance;
+}
+.mom-titulo em { font-style: normal; color: var(--acento-texto); }
+.mom-titulo--grande { font-size: clamp(28px, 8vw, 34px); max-width: 320px; }
+.mom-texto { margin: 0; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.5; text-wrap: pretty; }
+.mom-sobre { margin: 0; color: var(--acento-texto); font-weight: 600; font-size: var(--t-sm); }
+.mom-nota { margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--texto-fraco); font-size: var(--t-xs); line-height: 1.45; }
+.mom-rodape { margin-top: auto; padding-top: var(--e-3); display: flex; flex-direction: column; gap: var(--e-2); }
+.mom-link { min-height: 44px; color: var(--acento-texto); font-weight: 600; font-size: var(--t-md); }
+
+/* marcador redondo (vazio ou dourado com ✓) */
+.mom-check {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 2px var(--ml-nude-medio); color: var(--ml-sobre-dourado);
+  transition: background .35s, box-shadow .35s;
+}
+.mom-check--ok { background: var(--ml-dourado); box-shadow: none; }
+
+/* privacidade */
+.mom-escudo { position: relative; width: 148px; height: 148px; margin: var(--e-5) auto var(--e-2); display: grid; place-items: center; }
+.mom-escudo__halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, var(--ml-dourado-veu) 0%, transparent 70%); }
+.mom-escudo > img { position: relative; }
+.mom-escudo__cadeado {
+  position: absolute; right: 18px; bottom: 22px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--fundo); color: var(--acento-texto); box-shadow: 0 0 0 1px var(--ml-nude-medio), 0 4px 12px rgba(46, 38, 30, .08);
+}
+.mom-aceites { display: flex; flex-direction: column; gap: var(--e-4); text-align: left; padding-top: var(--e-2); }
+.mom-aceite { display: flex; align-items: flex-start; gap: var(--e-3); text-align: left; font-size: var(--t-md); line-height: 1.45; color: var(--texto); padding: 2px 0; }
+.mom-aceite .mom-check { margin-top: 1px; }
+.mom-aceite a { color: var(--acento-texto); font-weight: 600; text-decoration: none; }
+
+.mom-foto { position: relative; margin: 0 calc(var(--e-5) * -1); height: min(38vh, 300px); overflow: hidden; border-radius: 0 0 32px 32px; }
+.mom-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+
+/* fase */
+.mom-foto--fase { height: min(42vh, 330px); }
+.mom-foto--fase::after { content: ''; position: absolute; inset: auto 0 0; height: 55%; background: linear-gradient(to top, rgba(28, 22, 16, .62), transparent); }
+.mom-trilha { position: absolute; left: var(--e-5); right: var(--e-5); bottom: var(--e-4); z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mom-trilha__parte { position: relative; display: flex; flex-direction: column; gap: 6px; color: rgba(255, 253, 248, .72); font-size: 12px; font-weight: 600; }
+.mom-trilha__parte.atual { color: #FFFDF8; }
+.mom-trilha__barra { display: block; height: 6px; border-radius: 999px; transform-origin: left; opacity: .55; }
+.mom-trilha__parte.atual .mom-trilha__barra { opacity: 1; }
+.mom-trilha__seta { position: absolute; top: -14px; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: #FFFDF8; border-bottom: 0; }
+.mom-foco { list-style: none; margin: 0; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); border-radius: 20px; background: var(--ml-nude); text-align: left; }
+.mom-foco li { position: relative; padding-left: 18px; font-size: var(--t-sm); line-height: 1.45; color: var(--texto); }
+.mom-foco li::before { content: ''; position: absolute; left: 2px; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--ml-dourado); }
+
+
+
+/* fio que se desenha */
+.mom-fio { width: min(260px, 70%); height: auto; margin-bottom: var(--e-5); overflow: visible; }
+
+/* ficha do fio */
+.mom-ficha { margin-top: var(--e-2); padding: var(--e-5); border-radius: 24px; text-align: left; background: var(--fundo); box-shadow: 0 0 0 1px var(--ml-nude-medio), 0 18px 40px rgba(46, 38, 30, .07); }
+.mom-ficha__topo { display: flex; align-items: center; gap: var(--e-3); padding-bottom: var(--e-4); border-bottom: 1px dashed var(--ml-nude-medio); }
+.mom-ficha__topo strong { display: block; font-family: var(--fonte-marca); font-size: var(--t-lg); letter-spacing: -.01em; }
+.mom-ficha__topo small { color: var(--texto-fraco); font-size: var(--t-sm); }
+.mom-ficha dl { margin: var(--e-3) 0 0; display: flex; flex-direction: column; }
+.mom-ficha dl > div { display: grid; grid-template-columns: 112px 1fr; gap: var(--e-3); padding: 9px 0; border-bottom: 1px solid var(--ml-nude); }
+.mom-ficha dl > div:last-child { border-bottom: 0; }
+.mom-ficha dt { color: var(--texto-fraco); font-size: var(--t-sm); }
+.mom-ficha dd { margin: 0; color: var(--texto); font-size: var(--t-sm); font-weight: 600; }
+
+/* alinhar os fios */
+.mom--alinhar { justify-content: flex-start; padding-top: var(--e-6); }
+.mom-mecha { width: min(240px, 66%); height: auto; margin: var(--e-5) auto 0; overflow: visible; }
+.mom-mecha path { fill: none; stroke: var(--ml-nude-medio); stroke-width: 5; stroke-linecap: round; transition: stroke 1.2s ease; }
+.mom-mecha--pronta path { stroke: var(--ml-dourado); }
+.mom-deslizar { position: relative; height: 64px; border-radius: 999px; background: var(--ml-nude); touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; cursor: grab; }
+.mom-deslizar:focus-visible { outline: 2px solid var(--ml-dourado); outline-offset: 3px; }
+.mom-deslizar__brilho { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(198, 165, 106, .45)); }
+.mom-deslizar__texto { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; color: var(--texto-suave); pointer-events: none; }
+.mom-deslizar__botao { position: absolute; top: 4px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--fundo); color: var(--ml-sobre-dourado); box-shadow: 0 4px 14px rgba(46, 38, 30, .12); pointer-events: none; }
+.mom-deslizar--pronto { background: var(--ml-dourado); }
+.mom-deslizar--pronto .mom-deslizar__brilho { display: none; }
+.mom-deslizar--pronto .mom-deslizar__texto { color: var(--ml-sobre-dourado); }
+
+/* cartão presente */
+.mom-cartao {
+  position: relative; overflow: hidden; margin: var(--e-3) auto 0; width: min(320px, 100%); aspect-ratio: 1.586; border-radius: 20px; padding: var(--e-5);
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: var(--ml-sobre-dourado);
+  background: linear-gradient(135deg, #D9BE88 0%, #C6A56A 48%, #B89559 100%); box-shadow: 0 22px 44px rgba(120, 92, 40, .22);
+  transform-style: preserve-3d;
+}
+.mom-cartao__reflexo { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 253, 248, .38) 50%, transparent 58%); animation: mom-reflexo 5.5s ease-in-out 1.2s infinite; pointer-events: none; }
+@keyframes mom-reflexo { 0% { transform: translateX(-30%); } 45%, 100% { transform: translateX(30%); } }
+.mom-cartao__topo { position: relative; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-sm); font-weight: 600; }
+.mom-cartao__topo .ml-simbolo { filter: brightness(.35) sepia(.4); }
+.mom-cartao__valor { position: relative; font-family: var(--fonte-marca); font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.mom-cartao__rodape { position: relative; font-size: var(--t-xs); opacity: .8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mom-cartao__reflexo { animation: none; }
+  .mom-mecha path { transition: none; }
+}

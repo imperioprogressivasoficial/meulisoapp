@@ -208,3 +208,15 @@
 .ob-saiba__dica { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(198, 165, 106, .45); }
 .ob-saiba__dica strong { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--acento-texto, #8a6d3b); }
 .ob-saiba__fonte { margin: 0; font-size: 12px; color: var(--texto-fraco); line-height: 1.4; }
+
+/* ---------- ritmo dos apps de rotina: título centrado e forte, opções lisas em nude, escolhida em dourado ---------- */
+.ob-pergunta { text-align: center; align-items: center; }
+.ob-pergunta h1 { font-weight: 700; font-size: clamp(25px, 7vw, 30px); line-height: 1.16; text-wrap: balance; }
+.ob-pergunta p { max-width: 340px; }
+.ob-tile, .ob-escolha { background: var(--ml-nude); box-shadow: none; border-color: transparent; transition: background .35s ease, color .35s ease, transform var(--dur-rapida); }
+.ob-escolha { border-radius: 18px; min-height: 60px; }
+.ob-tile--sel, .ob-escolha--sel { background: var(--ml-dourado); border-color: var(--ml-dourado); color: var(--ml-sobre-dourado); }
+.ob-tile--sel small, .ob-escolha--sel small, .ob-escolha--sel .ob-escolha__texto small { color: var(--ml-sobre-dourado); opacity: .78; }
+.ob-tile__marca, .ob-escolha__marca { background: transparent; border-color: var(--ml-nude-medio); }
+.ob-tile--sel .ob-tile__marca, .ob-escolha--sel .ob-escolha__marca { background: var(--fundo); border-color: var(--fundo); color: var(--ml-sobre-dourado); }
+.ob--embutido .ob-pergunta { text-align: left; align-items: stretch; }

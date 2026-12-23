@@ -65,7 +65,7 @@ const ROTAS_CLIENTE: Record<string, boolean> = {
   notificacoes: false, perfil: false, 'perfil-cabelo': false, configuracoes: false, avisos: false, numeros: false, assinatura: false, opiniao: false, pesquisa: false, assistente: false, jornada: true, calendario: false, fase: false,
 }
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
-/** Telas que continuam abertas depois da semana grátis (conta, dados, ajuda). */
+/** Telas que continuam abertas depois do mês grátis (conta, dados, ajuda). */
 const TELAS_LIVRES = ['perfil', 'configuracoes', 'assinatura', 'avisos', 'notificacoes', 'opiniao', 'numeros']
 
 
@@ -171,7 +171,7 @@ export default function App() {
     case 'jornada': tela = <Jornada cliente={cliente} capitulo={sub} />; break
     default: tela = <Inicio cliente={cliente} />
   }
-  // semana grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
+  // mês grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
   const bloqueada = cliente.acesso?.liberado === false && !TELAS_LIVRES.includes(raiz)
   if (bloqueada) tela = <Assinatura cliente={cliente} bloqueio />
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')
@@ -186,7 +186,7 @@ export default function App() {
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
       {raiz === 'inicio' && cliente.acesso?.motivo === 'gratis' && (cliente.acesso.diasRestantes ?? 9) <= 3 && (
         <button className="faixa-gratis" onClick={() => navegar('/assinatura')}>
-          {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia da sua semana grátis' : `Faltam ${cliente.acesso.diasRestantes} dias da sua semana grátis`}
+          {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu mês grátis' : `Faltam ${cliente.acesso.diasRestantes} dias do seu mês grátis`}
           <span>Ver assinatura</span>
         </button>
       )}

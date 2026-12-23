@@ -1,13 +1,13 @@
 /**
  * Acesso ao app e rotina de avisos da conta.
  *
- * Acesso: toda conta nova tem a primeira semana grátis (DIAS_GRATIS). Depois, vale a assinatura da Kiwify
+ * Acesso: toda conta nova tem o primeiro mês grátis (DIAS_GRATIS). Depois, vale a assinatura da Kiwify
  * (kiwify.mjs). A cobrança só liga com o webhook configurado (KIWIFY_TOKEN) e pode ser desligada com
  * COBRANCA=0: sem isso, ninguém fica bloqueado. Contas que já existiam ganham a semana a partir do dia em
  * que a cobrança ligou. Equipe (ADMIN_EMAILS) e demonstrações nunca são bloqueadas.
  *
  * Rotina (roda a cada 5 minutos, junto com os lembretes): avisa no celular e na caixa de notificações do app
- * quando a semana grátis está acabando, quando acabou, quando o pagamento ficou pendente e quando a cliente
+ * quando o mês grátis está acabando, quando acabou, quando o pagamento ficou pendente e quando a cliente
  * some por alguns dias. Nada depois das 21h, cada aviso com o seu intervalo mínimo.
  */
 import crypto from 'node:crypto'
@@ -15,7 +15,7 @@ import { acessoDe } from './kiwify.mjs'
 import { relogioSalvador } from './lembretes.mjs'
 import { enviarParaAparelhos, lerPreferencias } from './avisos.mjs'
 
-export const DIAS_GRATIS = 7
+export const DIAS_GRATIS = 30
 export const ESQUEMA_CONTA = `
 CREATE TABLE IF NOT EXISTS config (
   chave TEXT PRIMARY KEY,
@@ -36,7 +36,7 @@ export function prepararCobranca(db, env, hoje) {
   return db.prepare("SELECT valor FROM config WHERE chave = 'cobranca_desde'").get().valor
 }
 
-/** Último dia da semana grátis da conta. */
+/** Último dia do mês grátis da conta. */
 export function fimDoGratis(criadoEm, cobrancaDesde) {
   const criada = diaLocal(criadoEm)
   const inicio = cobrancaDesde && cobrancaDesde > criada ? cobrancaDesde : criada
@@ -61,8 +61,8 @@ export function acessoDaConta(db, u, { cobrancaDesde, equipe = false, demo = fal
 
 /* ---------- rotina de avisos da conta ---------- */
 export const TEXTOS_CONTA = {
-  'gratis-amanha': { titulo: 'Sua semana grátis termina amanhã', texto: 'Seu cronograma, diário e fotos continuam guardados. Veja como seguir com a rotina.', rota: '/assinatura', tag: 'conta' },
-  'gratis-fim': { titulo: 'Sua rotina está esperando por você', texto: 'A semana grátis terminou. Tudo o que você registrou continua guardado na sua conta.', rota: '/assinatura', tag: 'conta' },
+  'gratis-amanha': { titulo: 'Seu mês grátis termina amanhã', texto: 'Seu cronograma, diário e fotos continuam guardados. Veja como seguir com a rotina.', rota: '/assinatura', tag: 'conta' },
+  'gratis-fim': { titulo: 'Sua rotina está esperando por você', texto: 'O mês grátis terminou. Tudo o que você registrou continua guardado na sua conta.', rota: '/assinatura', tag: 'conta' },
   'pagamento-pendente': { titulo: 'Pagamento pendente', texto: 'Não recebemos a confirmação do pagamento da sua assinatura. Seu acesso continua por enquanto.', rota: '/assinatura', tag: 'conta' },
   'sentimos-falta': { titulo: 'Seu cabelo sentiu sua falta', texto: 'Faz alguns dias. Um minuto no diário já ajuda a ver a evolução.', rota: '/diario', tag: 'retorno' },
   'parou-cronograma': { titulo: 'Seu cronograma ficou parado', texto: 'Duas etapas passaram sem marcar. Abra o app: ele reorganiza o ciclo a partir de hoje, sem perder a fase do seu fio.', rota: '/cuidados', tag: 'cronograma' },

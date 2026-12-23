@@ -10,6 +10,7 @@ import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { Montando } from './Montando'
+import { Alinhar, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
 import { VoceSabia, type IdSaiba } from './VoceSabia'
 import { festejar } from '../../ds/confete'
 import { mensagemErro, modoNuvem, pedirNovaSenha } from '../../data/nuvem'
@@ -20,9 +21,18 @@ import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, p
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
-type Etapa = 'boas-vindas' | IdPergunta | IdSaiba | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
-/** Questionário com duas telas "Você sabia?" no meio: depois do tipo de cabelo e depois do estado do fio. */
-const QUIZ: Etapa[] = ORDEM_ONBOARDING.flatMap((id): Etapa[] => (id === 'cabelo' ? [id, 'saber-formato'] : id === 'estado' ? [id, 'saber-dano'] : [id])).concat('plano')
+type Passagem = 'privacidade' | 'fio' | 'ficha' | 'alinhar' | 'fase' | 'presente'
+type Etapa = 'boas-vindas' | IdPergunta | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro'
+/**
+ * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
+ * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
+ */
+const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
+  nome: ['fio'], cabelo: ['saber-formato'], estado: ['saber-dano'], lembretes: ['ficha', 'alinhar'],
+}
+const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
+/** Telas que só passam (sem botão de voltar para elas). */
+const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar']
 const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
 const ehPergunta = (e: Etapa): e is IdPergunta => (ORDEM_ONBOARDING as Etapa[]).includes(e)
 
@@ -148,13 +158,14 @@ export function Entrada() {
   const voltar = () => {
     setDirecao(-1)
     // a tela "Montando o seu plano" é só uma transição: voltar do plano vai direto à última pergunta
-    setHistorico((h) => { let n = h.slice(0, -1); if (n[n.length - 1] === 'montando') n = n.slice(0, -1); return n.length ? n : h })
+    setHistorico((h) => { let n = h.slice(0, -1); while (n.length > 1 && SO_PASSA.includes(n[n.length - 1]!)) n = n.slice(0, -1); return n.length ? n : h })
     window.scrollTo({ top: 0 })
   }
   /** Avança a partir de uma pergunta (dois toques rápidos não pulam a seguinte). */
   const avancarDe = (de: Etapa) => {
     let i = QUIZ.indexOf(de) + 1
-    while (i < QUIZ.length && ehPergunta(QUIZ[i]) && pularPergunta(QUIZ[i] as IdPergunta, r)) i++
+    const pula = (e: Etapa) => (ehPergunta(e) && pularPergunta(e, r)) || (e === 'fio' && !r.apelido?.trim())
+    while (i < QUIZ.length && pula(QUIZ[i]!)) i++
     const proxima: Etapa = (QUIZ[i] ?? 'plano') === 'plano' ? 'montando' : QUIZ[i]!
     setDirecao(1)
     setHistorico((h) => (h[h.length - 1] === de ? [...h, proxima] : h))
@@ -175,7 +186,7 @@ export function Entrada() {
   if (etapa === 'boas-vindas')
     tela = (
       <Intro
-        onComecar={() => irPara(ORDEM_ONBOARDING[0])}
+        onComecar={() => irPara('privacidade')}
         onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')}
         rodape={
           <div className="ob-links">
@@ -189,8 +200,25 @@ export function Entrada() {
     tela = <CorpoPergunta id={etapa} r={r} mudar={mudar} avancar={() => avancarDe(etapa)} />
   else if (ehSaiba(etapa))
     tela = <VoceSabia id={etapa} r={r} avancar={() => avancarDe(etapa)} />
+  else if (etapa === 'presente')
+    tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} avancar={() => irPara(modoNuvem() ? 'cadastro' : 'conta')} />
+  else if (etapa === 'privacidade')
+    tela = <Privacidade aoAceitar={() => { setAceite(true); avancarDe('privacidade') }} />
+  else if (etapa === 'fio')
+    tela = <FioNome nome={primeiroNomeDe(r.apelido ?? '')} aoTerminar={() => avancarDe('fio')} />
+  else if (etapa === 'ficha')
+    tela = <FichaDoFio r={r} confirmar={() => avancarDe('ficha')} />
+  else if (etapa === 'alinhar')
+    tela = <Alinhar aoTerminar={() => avancarDe('alinhar')} />
+  else if (etapa === 'fase' && r.estado)
+    tela = <SuaFase estado={r.estado} avancar={() => { setDirecao(1); setHistorico((h) => [...h, 'plano']); window.scrollTo({ top: 0 }); setTimeout(() => festejar({ forte: false }), 450) }} />
   else if (etapa === 'montando')
-    tela = <Montando nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} aoTerminar={() => { setDirecao(1); setHistorico((h) => (h[h.length - 1] === 'montando' ? [...h, 'plano'] : h)); setTimeout(() => festejar(), 350) }} />
+    tela = <Montando nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} aoTerminar={() => {
+      setDirecao(1)
+      const depois: Etapa = r.estado ? 'fase' : 'plano'
+      setHistorico((h) => (h[h.length - 1] === 'montando' ? [...h, depois] : h))
+      if (!r.estado) setTimeout(() => festejar({ forte: false }), 350)
+    }} />
   else if (etapa === 'plano') {
     const plano = montarPlanoInicial(r)
     tela = (
@@ -214,7 +242,7 @@ export function Entrada() {
           })}
         </div>
         {plano.aviso && <Alerta tom="aviso">{plano.aviso}</Alerta>}
-        <div className="ob-rodape"><Botao onClick={() => irPara(modoNuvem() ? 'cadastro' : 'conta')}>Criar minha conta</Botao></div>
+        <div className="ob-rodape"><Botao onClick={() => irPara('presente')}>Continuar</Botao></div>
       </>
     )
   }
@@ -252,7 +280,7 @@ export function Entrada() {
         <Campo rotulo="Senha" placeholder="Sua senha" type={verSenha ? 'text' : 'password'} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" aria-label="Senha" />
         <button type="button" className="ob-ver-senha" onClick={() => setVerSenha((v) => !v)}>{verSenha ? <EyeOff size={16} /> : <Eye size={16} />} {verSenha ? 'Ocultar senha' : 'Mostrar senha'}</button>
         <Botao type="submit" disabled={!EMAIL_OK.test(email.trim()) || senha.length < 1 || enviando}>{enviando ? 'Entrando…' : 'Entrar'}</Botao>
-        <Botao type="button" variante="texto" onClick={() => irPara(ORDEM_ONBOARDING[0])}>Ainda não tenho conta</Botao>
+        <Botao type="button" variante="texto" onClick={() => irPara('privacidade')}>Ainda não tenho conta</Botao>
         <Botao type="button" variante="texto" onClick={() => { setLinkPedido(false); irPara('esqueci') }}>Esqueci minha senha</Botao>
       </form>
     )
@@ -375,10 +403,10 @@ export function Entrada() {
   const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
   return (
     <div className="ob">
-      {etapa !== 'boas-vindas' && etapa !== 'montando' && (
+      {!['boas-vindas', 'montando', 'fio', 'alinhar'].includes(etapa) && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
-          {passo >= 0 ? (
+          {passo >= 0 && ehPergunta(etapa) ? (
             <div className="ob-barra" role="progressbar" aria-label={`Passo ${passo + 1} de ${QUIZ.length}`} aria-valuemin={0} aria-valuemax={QUIZ.length} aria-valuenow={passo + 1}>
               <motion.span initial={false} animate={{ width: `${((passo + 1) / QUIZ.length) * 100}%` }} transition={TRANSICAO} />
             </div>

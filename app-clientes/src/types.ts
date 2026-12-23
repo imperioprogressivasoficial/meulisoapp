@@ -62,7 +62,7 @@ export interface Cliente {
   pesquisas?: number[]
   /** Acesso pago pela Kiwify (definido no servidor pelos avisos de venda). */
   assinatura?: Assinatura
-  /** Se as telas do app estão liberadas (semana grátis, assinatura, equipe ou cobrança desligada). */
+  /** Se as telas do app estão liberadas (mês grátis, assinatura, equipe ou cobrança desligada). */
   acesso?: Acesso
 }
 
