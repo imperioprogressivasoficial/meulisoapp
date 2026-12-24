@@ -3,7 +3,7 @@
 .ent-topo { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--e-3); }
 .ent-voltar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); }
 .ent-pular { min-height: 40px; padding: 0 4px; color: var(--texto-fraco); font-weight: 600; font-size: var(--t-sm); }
-.ent-fio { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.ent-fio { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .ent-fio__trecho { height: 4px; border-radius: 999px; background: var(--ml-nude-medio); overflow: hidden; }
 .ent-fio__trecho i { display: block; height: 100%; background: var(--ml-dourado); transform-origin: left; border-radius: inherit; }
 
