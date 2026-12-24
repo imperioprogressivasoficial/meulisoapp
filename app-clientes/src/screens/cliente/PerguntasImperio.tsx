@@ -47,7 +47,7 @@ export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
-        <Foto chave="boasVindas" prioridade />
+        <Foto chave="splash" prioridade />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
           <span>Você ganhou</span>
           <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
