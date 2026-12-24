@@ -1,6 +1,7 @@
 import './lib/armazenamento'
 import './lib/instalar'
 import './lib/relatarErros'
+import './lib/fotosDeNovo'
 import { iniciarTema } from './lib/tema'
 import { instalarSons } from './lib/sons'
 import { StrictMode } from 'react'

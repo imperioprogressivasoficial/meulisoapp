@@ -1,8 +1,14 @@
 // Service worker: guarda o app para abrir mesmo sem internet e mostra os lembretes que chegam com o app fechado.
-const CACHE = 'meuliso-v7-fotos'
+const CACHE = 'meuliso-v8-fotos'
 // Fotos e arquivos com nome versionado não mudam: vêm direto do aparelho depois da primeira vez.
 const FOTOS = 'meuliso-fotos-v1'
 const guardadoPrimeiro = (url) => url.pathname.startsWith('/img/') || url.pathname.startsWith('/marca/') || url.pathname.startsWith('/assets/')
+
+// Servidor reiniciando ou internet oscilando: tenta mais duas vezes antes de desistir da foto.
+const espera = (ms) => new Promise((r) => setTimeout(r, ms))
+const buscarComPaciencia = (req, n = 0) =>
+  fetch(req).then((res) => (res.status >= 500 && n < 2 ? espera(1500 * (n + 1)).then(() => buscarComPaciencia(req, n + 1)) : res))
+    .catch((erro) => (n < 2 ? espera(1500 * (n + 1)).then(() => buscarComPaciencia(req, n + 1)) : Promise.reject(erro)))
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/favicon-32.png', '/marca/simbolo.png'])))
@@ -21,8 +27,8 @@ self.addEventListener('fetch', (e) => {
   if (guardadoPrimeiro(url)) {
     // Do aparelho primeiro; se ainda não tiver, baixa e guarda.
     e.respondWith(
-      caches.open(FOTOS).then((c) => c.match(req).then((guardada) => guardada || fetch(req).then((res) => {
-        if (res.ok) c.put(req, res.clone())
+      caches.open(FOTOS).then((c) => c.match(req).then((guardada) => guardada || buscarComPaciencia(req).then((res) => {
+        if (res.ok && res.status === 200) c.put(req, res.clone())
         return res
       }))),
     )
