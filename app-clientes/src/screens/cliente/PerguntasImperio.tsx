@@ -45,7 +45,7 @@ function BotaoComecar({ onComecar }: { onComecar: () => void }) {
 }
 
 /** As fotos da boas-vindas se revezam devagar, uma dissolvendo na outra. */
-const FOTOS_BOAS_VINDAS: ChaveFoto[] = ['splash', 'retrato', 'madura']
+const FOTOS_BOAS_VINDAS: ChaveFoto[] = ['splash', 'retrato', 'emoFeliz']
 function FotosRevezando() {
   const reduzido = useReducedMotion()
   const [i, setI] = useState(0)
