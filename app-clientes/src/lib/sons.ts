@@ -3,7 +3,7 @@
  * Tocam pelo Web Audio (sem atraso). No iPhone seguem a chave do silencioso
  * (audioSession "ambient") e não interrompem a música da pessoa.
  * Desligáveis em Configurações; no Android, alguns também vibram de leve.
- * Texturas de salão: escova (alternar, conquista, página), prancha (folha, alinhar, enviar), vapor (sucesso),
+ * Texturas de salão: escova (alternar, conquista), nota limpa de madeira clara (página, sem ruído), prancha (folha, alinhar, enviar), vapor (sucesso),
  * creme (toque, aviso, mensagem) e borrifador (notificação, lembrete). Gerador: docs/sons.md.
  */
 const SONS = ['toque', 'alternar', 'folha', 'sucesso', 'conquista', 'aviso', 'erro',
