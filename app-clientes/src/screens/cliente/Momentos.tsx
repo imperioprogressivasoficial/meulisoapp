@@ -9,7 +9,7 @@ import { animate, motion, useReducedMotion } from 'motion/react'
 import { Check, Lock, Pencil, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { tocar } from '../../lib/sons'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
-import { Foto, VideoLoop } from '../../ds/extras'
+import { Foto } from '../../ds/extras'
 import { FASES, FOTO_FASE, ORDEM_FASES, faseDoEstado } from '../../data/metodo'
 import { CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, progressivaRecente } from '../../data/perfilCabelo'
 import type { EstadoFio, RespostasOnboarding } from '../../types'
@@ -360,7 +360,6 @@ export function CriandoConta({ nome, dias }: { nome?: string; dias?: number }) {
   }, [])
   return (
     <div className="mom mom--centro mom--criando" role="status" aria-live="polite">
-      <div className="mom-criando__fundo" aria-hidden><VideoLoop nome="fios-brilho" rotulo="" prioridade /></div>
       <div className="mom-criando__anel" aria-hidden>
         <motion.span className="mom-criando__giro" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }} />
         <SimboloMeuLiso altura={44} />
