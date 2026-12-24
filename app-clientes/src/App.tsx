@@ -12,8 +12,8 @@ import { modoNuvem } from './data/nuvem'
 import { entrar, entrarDemo, verificarEventos } from './data/acoes'
 import { navegar, substituir, useRota } from './lib/rotas'
 import { registrarVisita } from './data/descoberta'
-import { DicaDeTela } from './screens/cliente/descoberta/DicaDeTela'
 import { Entrada } from './screens/cliente/Entrada'
+import { useEntradaSegura } from './lib/segurarEntrada'
 import { Inicio } from './screens/cliente/Inicio'
 import { Cuidados, EtapaCuidado } from './screens/cliente/Cuidados'
 import { Diario } from './screens/cliente/Diario'
@@ -75,6 +75,7 @@ export default function App() {
   const indiceAbaAnterior = useRef(0)
   const { partes } = useRota()
   const cliente = useClienteLogada()
+  const entradaSegura = useEntradaSegura()
   const raiz = partes[0] ?? ''
   const sub = partes[1]
   useEffect(() => { if (cliente) registrarVisita(raiz) }, [raiz, cliente])
@@ -156,7 +157,7 @@ export default function App() {
   if (raiz === 'redefinir-senha') return publica(<RedefinirSenha />)
   if (raiz === 'excluir-conta') return publica(<ExcluirConta />)
 
-  if (!cliente) {
+  if (!cliente || entradaSegura) {
     return <>{lateral}<Entrada /><Toaster /><CamadaConfete /></>
   }
 
@@ -214,7 +215,6 @@ export default function App() {
           {tela}
         </motion.main>
       </AnimatePresence>
-      {!sub && <DicaDeTela key={raiz} tela={raiz} />}
       <BarraAbas itens={ABAS} ativa={aba} onTrocar={(id) => navegar(`/${id}`)} topo={<MarcaMeuLiso tamanho="sm" horizontal />} />
       <Toaster />
       <CamadaConfete />

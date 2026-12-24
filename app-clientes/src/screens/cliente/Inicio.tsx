@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from 'react'
-import { AnimatePresence } from 'motion/react'
+import { useEffect, type ReactNode } from 'react'
 import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus } from 'lucide-react'
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
@@ -8,13 +7,10 @@ import { ETAPA, faseAtual, lembreteDoDia, resumoHoje, useCronograma } from '../.
 import { FASES } from '../../data/metodo'
 import { useDiario } from '../../data/diario'
 import { comoChamar, cronogramaDasRespostas, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
-import { MontandoCronograma } from './MontandoCronograma'
-import { tocar } from '../../lib/sons'
 import type { Cliente, Incomodo } from '../../types'
 import { Cartao, ItemLista, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { criarCronogramaDasRespostas } from '../../data/criarCronograma'
-import { festejar } from '../../ds/confete'
 import { InstalarApp } from './InstalarApp'
 import { pesquisaPendente } from '../../data/pesquisa'
 import { useAssistente } from '../../data/assistente'
@@ -66,7 +62,9 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
   const r = resumoHoje(cliente)
   const hoje = hojeISO()
   const progresso = r ? r.feitas / Math.max(1, r.plano.length) : 0
-  const [montando, setMontando] = useState(false)
+  // o cronograma já foi montado nas perguntas: ao entrar no app ele já está pronto, sem montar de novo
+  const temRespostas = !r && !!cronogramaDasRespostas(cliente)
+  useEffect(() => { if (temRespostas) criarCronogramaDasRespostas(cliente) }, [temRespostas]) // eslint-disable-line react-hooks/exhaustive-deps
   let tom = 'neutro'
   let linha: string, grande: string, sub: string | undefined, acao: string, rota: string
   if (!r) {
@@ -100,13 +98,8 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
         <span className="circulo__linha">{linha}</span>
         <strong className="circulo__grande">{grande}</strong>
         {sub && <span className="circulo__sub">{sub}</span>}
-        <button className="circulo__botao" disabled={montando} onClick={() => {
-          // sem cronograma: o botão já monta com as respostas do cadastro, com uma animação curta
-          if (!r && cronogramaDasRespostas(cliente)) { setMontando(true); return }
-          navegar(rota)
-        }}>{acao}</button>
+        <button className="circulo__botao" onClick={() => navegar(rota)}>{acao}</button>
       </div>
-      <AnimatePresence>{montando && <MontandoCronograma aoTerminar={() => { criarCronogramaDasRespostas(cliente); festejar(); tocar('sucesso'); navegar('/cuidados') }} />}</AnimatePresence>
     </div>
   )
 }

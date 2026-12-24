@@ -255,8 +255,27 @@ export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { 
     return (el?.dataset.aba as T | undefined) ?? null
   }
   const destaque = sob ?? ativa
+  // Rolou para baixo: a barra encolhe para dar espaço ao conteúdo. Rolou para cima (ou voltou ao topo): cresce de novo.
+  const [compacta, setCompacta] = useState(false)
+  useEffect(() => {
+    let ultimoY = -1
+    const aoRolar = (e: Event) => {
+      const alvo = e.target instanceof HTMLElement ? e.target : document.scrollingElement
+      if (!alvo || (alvo as HTMLElement).closest?.('.ds-abas')) return
+      const y = (alvo as HTMLElement).scrollTop
+      if (ultimoY < 0) { ultimoY = y; return }
+      const dif = y - ultimoY
+      if (y < 24) setCompacta(false)
+      else if (dif > 6) setCompacta(true)
+      else if (dif < -6) setCompacta(false)
+      if (Math.abs(dif) > 6 || y < 24) ultimoY = y
+    }
+    document.addEventListener('scroll', aoRolar, { capture: true, passive: true })
+    return () => document.removeEventListener('scroll', aoRolar, { capture: true })
+  }, [])
+  const trocar = (id: T) => { setCompacta(false); onTrocar(id) }
   return (
-    <nav className="ds-abas" aria-label="Menu principal"
+    <nav className={cx('ds-abas', compacta && 'ds-abas--compacta')} aria-label="Menu principal"
       onPointerDown={(e) => { if (e.pointerType !== 'mouse') arrasto.current = { x: e.clientX, moveu: false } }}
       onPointerMove={(e) => {
         const a = arrasto.current
@@ -268,15 +287,15 @@ export function BarraAbas<T extends string>({ itens, ativa, onTrocar, topo }: { 
       }}
       onPointerUp={() => {
         const a = arrasto.current; arrasto.current = null
-        if (a?.moveu) { ignorarClique.current = true; setTimeout(() => { ignorarClique.current = false }, 60); if (sob && sob !== ativa) onTrocar(sob) }
+        if (a?.moveu) { ignorarClique.current = true; setTimeout(() => { ignorarClique.current = false }, 60); if (sob && sob !== ativa) trocar(sob) }
         setSob(null)
       }}
       onPointerCancel={() => { arrasto.current = null; setSob(null) }}>
       {topo && <div className="ds-abas__topo">{topo}</div>}
       {itens.map(({ id, rotulo, icone: Icone, soPc }) => (
-        <motion.button key={id} data-aba={id} className={cx(destaque === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => { if (!ignorarClique.current) onTrocar(id) }} aria-current={ativa === id ? 'page' : undefined} aria-label={rotulo} title={rotulo} whileTap={{ scale: 0.92 }}>
+        <motion.button key={id} data-aba={id} className={cx(destaque === id && 'ativa', soPc && 'ds-abas__so-pc')} onClick={() => { if (!ignorarClique.current) trocar(id) }} aria-current={ativa === id ? 'page' : undefined} aria-label={rotulo} title={rotulo} whileTap={{ scale: 0.92 }}>
           {destaque === id && <motion.span className="ds-abas__indicador" layoutId="aba-ativa" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-          <Icone size={26} strokeWidth={destaque === id ? 1.9 : 1.6} {...({ ativo: destaque === id } as object)} />
+          <Icone size={23} strokeWidth={destaque === id ? 1.9 : 1.6} {...({ ativo: destaque === id } as object)} />
           <span className="ds-abas__rotulo">{rotulo}</span>
         </motion.button>
       ))}

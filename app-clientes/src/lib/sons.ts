@@ -15,6 +15,8 @@ const VOLUME: Record<Som, number> = {
 }
 const VIBRAR: Partial<Record<Som, number | number[]>> = { sucesso: 12, conquista: [12, 60, 18], erro: [20, 40, 20], presente: [12, 60, 18], notificacao: 10, lembrete: 10 }
 const CHAVE = 'ml-sons'
+/** Volume geral do app: discreto, só um acompanhamento dos toques. */
+const VOLUME_GERAL = 0.45
 
 let ctx: AudioContext | undefined
 const buffers = new Map<Som, AudioBuffer>()
@@ -60,7 +62,7 @@ export function tocar(som: Som) {
   if (!c || !b) { prepararSons(); return }
   if (c.state === 'suspended') void c.resume()
   const fonte = c.createBufferSource(); const ganho = c.createGain()
-  fonte.buffer = b; ganho.gain.value = VOLUME[som]
+  fonte.buffer = b; ganho.gain.value = VOLUME[som] * VOLUME_GERAL
   fonte.connect(ganho).connect(c.destination); fonte.start()
 }
 

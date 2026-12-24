@@ -10,6 +10,7 @@ import { entrarApple, entrarGoogle, idsProvedores, prepararGoogle } from '../../
 import { navegar } from '../../lib/rotas'
 import { Intro } from './Intro'
 import { MontandoCronograma } from './MontandoCronograma'
+import { segurarEntrada } from '../../lib/segurarEntrada'
 import { faseDoEstado } from '../../data/metodo'
 import { Alinhar, CriandoConta, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
 import { EntendaFio } from './EntendaFio'
@@ -414,6 +415,7 @@ export function Entrada() {
     const criarConta = async () => {
       if (!online && pedirWhats && clientePorTelefone(digitosWhats)) return toast('Este WhatsApp já tem cadastro. Entre com "Continuar com WhatsApp".')
       setEnviando(true)
+      segurarEntrada(true)
       irPara('criando')
       // a conta é criada enquanto a animação de "criando sua conta" roda (cerca de 5 s); depois o app abre o Início
       const [id] = await Promise.all([cadastrar({
@@ -423,6 +425,7 @@ export function Entrada() {
         ...origem,
       }), new Promise((ok) => setTimeout(ok, 5800))])
       setEnviando(false)
+      segurarEntrada(false)
       if (!id) { setDirecao(-1); setHistorico((h) => (h[h.length - 1] === 'criando' ? h.slice(0, -1) : h)); return } // o erro já apareceu num aviso
       esquecerConvite()
       navegar('/inicio')
