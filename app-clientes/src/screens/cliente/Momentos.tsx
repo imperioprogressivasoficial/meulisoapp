@@ -131,7 +131,7 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
   const [agora] = useState(() => new Date())
   const quando = `${agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '').replace(/ de /g, ' ')} · ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
   const nome = r.apelido?.trim() || 'Você'
-  useEffect(() => { if (!reduzido) { const t = setTimeout(() => tocar('pagina'), 350); return () => clearTimeout(t) } }, [reduzido])
+  // sem som aqui: a apresentação dos fios fica silenciosa (só a música de fundo)
 
   return (
     <div className="mom mom--ficha">

@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { Bell, BookOpen, Check, MessageCircleQuestion, MessageSquareHeart, Plus } from 'lucide-react'
 import {
   IlCabelo, IlCronograma, IlDiagnostico, IlGaleria, IlHidratacao, IlNutricao, IlReconstrucao, IlSino, type Icone,
@@ -8,7 +9,7 @@ import { FASES } from '../../data/metodo'
 import { useDiario } from '../../data/diario'
 import { comoChamar, cronogramaDasRespostas, dicaDoPerfil, quimicaRecente } from '../../data/perfilCabelo'
 import type { Cliente, Incomodo } from '../../types'
-import { Cartao, ItemLista, TituloSecao } from '../../ds/componentes'
+import { Cartao, ItemLista, SimboloMeuLiso, TituloSecao } from '../../ds/componentes'
 import { navegar } from '../../lib/rotas'
 import { criarCronogramaDasRespostas } from '../../data/criarCronograma'
 import { InstalarApp } from './InstalarApp'
@@ -57,7 +58,34 @@ const diasAte = (de: string, ate: string) => Math.round((parseData(ate).getTime(
  * O círculo do dia: o centro do Início. Mostra o cuidado de hoje (ou quanto falta para o
  * próximo), com o anel de progresso do ciclo de 4 semanas em volta e a ação principal dentro.
  */
+/** O círculo carrega uma vez por abertura do app (não a cada troca de aba). */
+let circuloJaCarregou = false
+const SUAVE = [0.2, 0.8, 0.2, 1] as const
+const PECA = { fora: { opacity: 0, y: 12, filter: 'blur(6px)' }, dentro: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: SUAVE } } }
+
+/** Carregamento do círculo: o anel dourado se completa enquanto o símbolo respira e a porcentagem sobe. */
+function CirculoCarregando() {
+  const n = useMotionValue(0)
+  const texto = useTransform(n, (v) => `${Math.round(v)}%`)
+  useEffect(() => { const c = animate(n, 100, { duration: 3.2, ease: [0.45, 0, 0.2, 1] }); return () => c.stop() }, [n])
+  return (
+    <motion.div className="circulo__carrega" exit={{ opacity: 0, scale: 0.9, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: SUAVE }}>
+      <motion.span animate={{ scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}>
+        <SimboloMeuLiso altura={40} />
+      </motion.span>
+      <motion.span className="circulo__porcento">{texto}</motion.span>
+    </motion.div>
+  )
+}
+
 function CirculoDoDia({ cliente }: { cliente: Cliente }) {
+  const reduzido = useReducedMotion()
+  const [carregando, setCarregando] = useState(() => !circuloJaCarregou && !reduzido)
+  useEffect(() => {
+    if (!carregando) return
+    const t = setTimeout(() => { circuloJaCarregou = true; setCarregando(false) }, 3500)
+    return () => clearTimeout(t)
+  }, [carregando])
   useCronograma(cliente.id)
   const r = resumoHoje(cliente)
   const hoje = hojeISO()
@@ -92,14 +120,25 @@ function CirculoDoDia({ cliente }: { cliente: Cliente }) {
     <div className={`circulo circulo--${tom}${!r ? ' circulo--pulsa' : ''}`}>
       <svg className="circulo__anel" viewBox="0 0 200 200" aria-hidden>
         <circle cx="100" cy="100" r="96" className="circulo__trilho" />
-        {progresso > 0 && <circle cx="100" cy="100" r="96" className="circulo__feito" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - progresso * 100} transform="rotate(-90 100 100)" />}
+        <AnimatePresence>
+          {carregando && (
+            <motion.circle key="carga" cx="100" cy="100" r="96" className="circulo__carga" transform="rotate(-90 100 100)"
+              initial={{ pathLength: 0, opacity: 1 }} animate={{ pathLength: 1 }} exit={{ opacity: 0 }}
+              transition={{ pathLength: { duration: 3.2, ease: [0.45, 0, 0.2, 1] }, opacity: { duration: 0.6 } }} />
+          )}
+        </AnimatePresence>
+        {!carregando && progresso > 0 && <circle cx="100" cy="100" r="96" className="circulo__feito" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - progresso * 100} transform="rotate(-90 100 100)" />}
       </svg>
-      <div className="circulo__miolo">
-        <span className="circulo__linha">{linha}</span>
-        <strong className="circulo__grande">{grande}</strong>
-        {sub && <span className="circulo__sub">{sub}</span>}
-        <button className="circulo__botao" onClick={() => navegar(rota)}>{acao}</button>
-      </div>
+      <AnimatePresence mode="wait">
+        {carregando ? <CirculoCarregando key="carrega" /> : (
+          <motion.div key="miolo" className="circulo__miolo" initial="fora" animate="dentro" variants={{ dentro: { transition: { staggerChildren: 0.18 } } }}>
+            <motion.span variants={PECA} className="circulo__linha">{linha}</motion.span>
+            <motion.strong variants={PECA} className="circulo__grande">{grande}</motion.strong>
+            {sub && <motion.span variants={PECA} className="circulo__sub">{sub}</motion.span>}
+            <motion.button variants={PECA} className="circulo__botao" onClick={() => navegar(rota)}>{acao}</motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

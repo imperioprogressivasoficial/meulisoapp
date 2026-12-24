@@ -35,8 +35,8 @@ export function esquecerConvite() { try { localStorage.removeItem(CHAVE) } catch
 /* ---------- procedimentos (tabela Liso Infinito) ---------- */
 export const PROCEDIMENTOS = [
   { id: 'essencial', rotulo: 'Progressiva Espelhada Essencial', detalhe: 'Para quem fez alisamento nos últimos 3 meses' },
-  { id: 'ultra-liss', rotulo: 'Progressiva Espelhada Ultra Liss', detalhe: 'Para cabelos mais resistentes e crespos' },
-  { id: 'transformacao', rotulo: 'Transformação Completa com Ultra Liss', detalhe: 'Primeiro alisamento, cacheados e crespos' },
+  { id: 'ultra-liss', rotulo: 'Progressiva Espelhada Ultra Liss', detalhe: 'Para cabelos resistentes' },
+  { id: 'transformacao', rotulo: 'Transformação Completa com Ultra Liss', detalhe: 'Para cabelos cacheados, crespos, volumosos e Rapunzel' },
   { id: 'nao-sei', rotulo: 'Não sei o nome', detalhe: 'Tudo bem, o plano funciona do mesmo jeito' },
 ] as const
 

@@ -26,7 +26,42 @@ const ultimo = new Map<Som, number>()
 export const sonsLigados = () => { try { return localStorage.getItem(CHAVE) !== 'desligado' } catch { return true } }
 export function ligarSons(ligado: boolean) {
   try { localStorage.setItem(CHAVE, ligado ? 'ligado' : 'desligado') } catch { /* sem armazenamento */ }
-  if (ligado) tocar('alternar')
+  if (ligado) { tocar('alternar'); void iniciarMusica() } else pararMusica()
+}
+
+/* ---------- Música de fundo: leve, bem baixinha (15%), em loop ---------- */
+const CHAVE_MUSICA = 'ml-musica'
+const VOLUME_MUSICA = 0.15
+let musica: { fonte: AudioBufferSourceNode; ganho: GainNode } | undefined
+let bufferMusica: Promise<AudioBuffer | undefined> | undefined
+export const musicaLigada = () => { try { return localStorage.getItem(CHAVE_MUSICA) !== 'desligada' } catch { return true } }
+export function ligarMusica(ligada: boolean) {
+  try { localStorage.setItem(CHAVE_MUSICA, ligada ? 'ligada' : 'desligada') } catch { /* sem armazenamento */ }
+  if (ligada) void iniciarMusica(); else pararMusica()
+}
+async function iniciarMusica() {
+  if (musica || !musicaLigada() || !sonsLigados()) return
+  const c = contexto()
+  if (!c) return
+  if (c.state === 'suspended') void c.resume()
+  bufferMusica ??= fetch(`${import.meta.env.BASE_URL}sons/musica.mp3`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).catch(() => undefined)
+  const b = await bufferMusica
+  if (!b || musica || !musicaLigada() || !sonsLigados()) return
+  const fonte = c.createBufferSource(); const ganho = c.createGain()
+  fonte.buffer = b; fonte.loop = true
+  ganho.gain.setValueAtTime(0, c.currentTime)
+  ganho.gain.linearRampToValueAtTime(VOLUME_MUSICA, c.currentTime + 4) // entra devagar
+  fonte.connect(ganho).connect(c.destination); fonte.start()
+  musica = { fonte, ganho }
+}
+function pararMusica() {
+  const m = musica; const c = ctx
+  musica = undefined
+  if (!m || !c) return
+  m.ganho.gain.cancelScheduledValues(c.currentTime)
+  m.ganho.gain.setValueAtTime(m.ganho.gain.value, c.currentTime)
+  m.ganho.gain.linearRampToValueAtTime(0, c.currentTime + 0.8)
+  m.fonte.stop(c.currentTime + 0.85)
 }
 
 function contexto() {
@@ -68,8 +103,14 @@ export function tocar(som: Som) {
 
 /** Sons que valem para o app todo: troca de aba e chaves liga/desliga. */
 export function instalarSons() {
-  const primeiro = () => prepararSons()
+  const primeiro = () => { prepararSons(); void iniciarMusica() }
   window.addEventListener('pointerdown', primeiro, { once: true, capture: true })
+  // app em segundo plano ou tela bloqueada: a música para; voltou, continua de onde estava
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return
+    if (document.visibilityState === 'hidden') void ctx.suspend()
+    else void ctx.resume()
+  })
   document.addEventListener('click', (e) => {
     const alvo = e.target as Element | null
     if (alvo?.closest?.('.ds-abas button:not(.ativa)')) tocar('toque')

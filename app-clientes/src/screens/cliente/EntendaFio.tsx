@@ -2,7 +2,7 @@
  * "Entenda o seu fio": seis cartões no começo do primeiro acesso, antes das perguntas.
  * Explica em linguagem simples como o cabelo nasce, o ciclo de vida do fio, as camadas,
  * o que desgasta, por que tratar antes e depois da química e por que existe o cronograma capilar.
- * Abre com "Antes de tudo, precisamos te explicar algo." e cada bloco do cartão entra em sequência.
+ * Abre com "Antes de tudo, deixa eu te explicar uma coisa." e cada bloco do cartão entra em sequência.
  * O progresso é um fio dourado dividido em seis trechos, que vai se preenchendo. As fontes ficam em `fontes` (Jornada do fio).
  */
 import { useEffect, useState, type ReactNode } from 'react'
@@ -10,7 +10,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft } from 'lucide-react'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
-import { tocar } from '../../lib/sons'
 import './entenda.css'
 
 const CALMO = [0.22, 0.7, 0.2, 1] as const
@@ -26,38 +25,38 @@ const ETAPAS = [
 
 const CARTOES: Cartao[] = [
   {
-    img: 'raiz', sobre: '1 · Onde tudo começa', titulo: 'O seu cabelo nasce vivo, na raiz',
-    texto: 'Debaixo da pele, o folículo fabrica o fio todos os dias. Da pele para fora, o fio já não tem células vivas: o que ele perde, não recupera sozinho.',
-    destaque: 'Por isso o cuidado de fora faz tanta diferença.',
+    img: 'raiz', sobre: '1 · Onde tudo começa', titulo: 'Seu cabelo só é vivo lá na raiz, sabia?',
+    texto: 'Funciona assim: debaixo da pele, o folículo fabrica o fio todo dia. Mas da pele pra fora, o fio já não tem célula viva. Então o que ele perde, não recupera sozinho.',
+    destaque: 'É por isso que o cuidado de fora faz tanta diferença, entendeu?',
     fontes: ['paus1999', 'buffoli2014'],
   },
   {
-    img: 'ciclo', sobre: '2 · O ciclo do fio', titulo: 'Cada fio vive em ciclos',
-    texto: 'Ele cresce por anos, passa algumas semanas numa fase de transição e descansa uns 3 meses antes de cair e dar lugar a um fio novo.',
-    destaque: <>Perder de <strong>50 a 100 fios por dia</strong> é normal. E o cabelo cresce cerca de <strong>1 cm por mês</strong>.</>,
+    img: 'ciclo', sobre: '2 · O ciclo do fio', titulo: 'Cada fio tem a vidinha dele',
+    texto: 'Olha que interessante: ele cresce por anos, passa umas semanas numa fase de transição e descansa uns 3 meses antes de cair. Aí nasce um fio novo no lugar.',
+    destaque: <>Pode ficar tranquila: perder de <strong>50 a 100 fios por dia</strong> é normal. E o cabelo cresce mais ou menos <strong>1 cm por mês</strong>.</>,
     fontes: ['statpearls-cabelo', 'paus1999'],
   },
   {
-    img: 'anatomia', sobre: '3 · Por dentro do fio', titulo: 'Três camadas, cada uma com uma função',
-    texto: <>A <strong>cutícula</strong> são escamas que protegem por fora. O <strong>córtex</strong>, no meio, dá força e elasticidade. A <strong>medula</strong> fica no centro.</>,
-    destaque: 'Escamas fechadas refletem luz: é o brilho. Escamas abertas soltam água: é o frizz.',
+    img: 'anatomia', sobre: '3 · Por dentro do fio', titulo: 'Agora deixa eu te mostrar o fio por dentro',
+    texto: <>É assim que ele funciona, tá? São três camadas. Por fora, a <strong>cutícula</strong>: umas escamas que protegem. No meio, o <strong>córtex</strong>, que dá força e elasticidade. E bem no centro, a <strong>medula</strong>.</>,
+    destaque: 'Escama fechadinha reflete a luz: isso é o brilho. Escama aberta deixa a água escapar: aí vem o frizz.',
     fontes: ['robbins2012', 'wolfram2003'],
   },
   {
-    img: 'dano', sobre: '4 · O que desgasta', titulo: 'Aos poucos, o fio perde água, óleo e proteína',
-    texto: 'Química, calor, sol e atrito vão abrindo a cutícula. Um cabelo longo tem pontas com anos de história, por isso elas sentem mais.',
-    destaque: 'A boa notícia: dá para repor o que saiu, com o cuidado certo na hora certa.',
+    img: 'dano', sobre: '4 · O que desgasta', titulo: 'Com o tempo, o fio vai perdendo água, óleo e proteína',
+    texto: 'Química, calor, sol e atrito vão abrindo a cutícula aos pouquinhos. E repara: a ponta de um cabelo longo tem anos de história, por isso ela sente mais.',
+    destaque: 'Mas calma, tem jeito: dá pra repor o que saiu, com o cuidado certo na hora certa.',
     fontes: ['robbins2012', 'gavazzoni2015'],
   },
   {
-    img: 'anatomia', sobre: '5 · Química e tratamento', titulo: 'Por que tratar antes e depois da química',
-    texto: <>A progressiva age <strong>dentro do fio</strong>, no córtex. Um fio ressecado ou fraco recebe a química pior e sofre mais. Tratado, ele chega forte, e o liso fica mais bonito e dura mais.</>,
-    destaque: 'Tratamento não é um extra: é o que mantém o cabelo saudável entre uma progressiva e outra.',
+    img: 'quimica', sobre: '5 · Química e tratamento', titulo: 'Por que tratar antes e depois da química?',
+    texto: <>Te explico: a progressiva age <strong>dentro do fio</strong>, no córtex. Se o fio tá ressecado ou fraco, ele recebe a química pior e sofre mais. Tratado, ele chega forte, e o liso fica mais bonito e dura mais.</>,
+    destaque: 'Então tratamento não é luxo, viu? É o que segura o cabelo saudável entre uma progressiva e outra.',
     fontes: ['robbins2012', 'gavazzoni2015'],
   },
   {
-    sobre: '6 · O cronograma capilar', titulo: 'Cada etapa repõe uma coisa',
-    texto: 'O Meu Liso decide qual etapa vem em cada lavagem, de acordo com o seu fio. Você só marca o que fez.',
+    sobre: '6 · O cronograma capilar', titulo: 'E cada etapa repõe uma coisa',
+    texto: 'Relaxa que você não precisa decorar nada: o Meu Liso decide qual etapa vem em cada lavagem, de acordo com o seu fio. Você só marca o que fez.',
     fontes: ['gavazzoni2015', 'keis2005', 'malinauskyte2021'],
   },
 ]
@@ -69,9 +68,9 @@ const vem = (ordem: number) => ({
   transition: { delay: 0.12 + ordem * 0.13, duration: 0.65, ease: CALMO },
 })
 
-/** "Antes de tudo, precisamos te explicar algo.": a tela se abre num círculo a partir do centro. */
+/** "Antes de tudo, deixa eu te explicar uma coisa.": a tela se abre num círculo a partir do centro. */
 function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
-  useEffect(() => { tocar('pagina'); const t = setTimeout(aoTerminar, 5200); return () => clearTimeout(t) }, [aoTerminar])
+  useEffect(() => { const t = setTimeout(aoTerminar, 5200); return () => clearTimeout(t) }, [aoTerminar])
   return (
     <motion.button type="button" className="ent-abre" onClick={aoTerminar} aria-label="Continuar"
       initial={{ clipPath: 'circle(0% at 50% 45%)' }} animate={{ clipPath: 'circle(150% at 50% 45%)' }} exit={{ opacity: 0, scale: 1.02 }}
@@ -80,7 +79,7 @@ function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
         <SimboloMeuLiso altura={44} />
       </motion.span>
       <motion.span className="ent-abre__antes" {...vem(9)}>Antes de tudo,</motion.span>
-      <motion.strong className="ent-abre__titulo" {...vem(12)}>precisamos te explicar algo.</motion.strong>
+      <motion.strong className="ent-abre__titulo" {...vem(12)}>deixa eu te explicar uma coisa.</motion.strong>
       <motion.span className="ent-abre__linha" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 2.6, ease: CALMO }} />
     </motion.button>
   )
@@ -92,7 +91,7 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
   const [dir, setDir] = useState(1)
   const c = CARTOES[i]!
   const ultimo = i === CARTOES.length - 1
-  const ir = (n: number) => { tocar('pagina'); setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
+  const ir = (n: number) => { setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
   const proximo = () => (ultimo ? aoTerminar() : ir(i + 1))
 
   if (abrindo) return <AnimatePresence><Abertura aoTerminar={() => setAbrindo(false)} /></AnimatePresence>

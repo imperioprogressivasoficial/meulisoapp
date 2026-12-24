@@ -25,19 +25,19 @@ function conteudo(id: IdSaiba, r: RespostasOnboarding) {
   if (id === 'saber-formato') {
     const curvo = r.tipoCabelo === 'cacheado' || r.tipoCabelo === 'crespo'
     return {
-      img: 'formato', titulo: 'O formato do seu fio nasce na raiz',
+      img: 'formato', titulo: 'Sabia que o formato do fio vem lá da raiz?',
       texto: curvo
-        ? 'O folículo do cabelo cacheado e crespo é curvo, e o fio já sai dele com a curva. Cada curva é um ponto que pede mais cuidado ao pentear.'
-        : 'O fio liso sai de um folículo reto, e o ondulado de um levemente curvo. A curvatura é contínua, do bem liso ao bem crespo, e nenhum tipo é melhor que o outro.',
-      dica: curvo ? 'Penteie com o fio molhado e com condicionador, das pontas para a raiz.' : 'O que mais desgasta o fio liso é o atrito e o calor do dia a dia.',
+        ? 'Pois é: no cabelo cacheado e crespo, o folículo é curvinho, e o fio já sai dele com a curva. Cada curva é um ponto que pede mais carinho na hora de pentear.'
+        : 'Pois é: o fio liso sai de um folículo reto, e o ondulado de um levemente curvo. Existe de tudo no caminho, do bem liso ao bem crespo, e nenhum tipo é melhor que o outro.',
+      dica: curvo ? 'Dica de amiga: penteie com o fio molhado e com condicionador, das pontas pra raiz.' : 'O que mais desgasta o fio liso é o atrito e o calor do dia a dia, viu?',
       fontes: curvo ? ['thibaut2005', 'camacho2015'] : ['thibaut2005', 'westgate2017'],
     }
   }
   const danificado = r.estado === 'danificado' || r.estado === 'ressecado'
   return {
-    img: 'dano', titulo: 'A ponta é a parte mais antiga do seu cabelo',
-    texto: 'A ponta de um cabelo longo pode ter anos de lavagens, sol, escova e química. Esse desgaste vai abrindo a cutícula, por isso as pontas ficam mais secas e frágeis que a raiz.',
-    dica: danificado ? 'Atrito é um grande vilão: toalha esfregando, pentear seco e elástico apertado. Por isso o condicionador protege tanto.' : 'Para manter assim, o cronograma cuida do comprimento antes que o desgaste apareça.',
+    img: 'ponta', titulo: 'Sabia que a ponta é a parte mais velhinha do seu cabelo?',
+    texto: 'Pensa comigo: a ponta de um cabelo longo pode ter anos de lavagem, sol, escova e química. Esse desgaste vai abrindo a cutícula, por isso as pontas ficam mais secas e frágeis que a raiz.',
+    dica: danificado ? 'O atrito é um vilão e tanto: toalha esfregando, pentear seco, elástico apertado. É por isso que o condicionador protege tanto.' : 'Pra continuar assim, o cronograma cuida do comprimento antes de o desgaste aparecer.',
     fontes: danificado ? ['robbins2012', 'gavazzoni2015'] : ['robbins2012', 'camacho2015'],
   }
 }

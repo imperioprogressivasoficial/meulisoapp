@@ -10,13 +10,14 @@ import { notificacoesAtivas } from '../../lib/notificar'
 import { avisosNesteAparelho, suportaPush } from '../../lib/push'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
-import { ligarSons, sonsLigados } from '../../lib/sons'
+import { ligarMusica, ligarSons, musicaLigada, sonsLigados } from '../../lib/sons'
 import { definirTema, usePreferenciaTema } from '../../lib/tema'
 
 export function Configuracoes({ cliente }: { cliente: Cliente }) {
   const tema = usePreferenciaTema()
   const [push, setPush] = useState(notificacoesAtivas())
   const [sons, setSons] = useState(sonsLigados)
+  const [musica, setMusica] = useState(musicaLigada)
   // com a conta conectada, "ativo" quer dizer inscrito nos avisos com o app fechado
   useEffect(() => { if (suportaPush()) void avisosNesteAparelho().then(setPush) }, [])
   const [excluir, setExcluir] = useState(false)
@@ -101,6 +102,12 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
             <span>Sons do app<br /><small className="suave">Toques suaves ao marcar etapas e trocar de tela. No iPhone, seguem a chave do silencioso.</small></span>
             <input type="checkbox" checked={sons} onChange={(e) => { setSons(e.target.checked); ligarSons(e.target.checked) }} />
           </label>
+          {sons && (
+            <label className="linha interruptor">
+              <span>Música de fundo<br /><small className="suave">Uma música leve, bem baixinha, enquanto você usa o app.</small></span>
+              <input type="checkbox" checked={musica} onChange={(e) => { setMusica(e.target.checked); ligarMusica(e.target.checked) }} />
+            </label>
+          )}
         </Cartao>
 
         <TituloSecao>Seus dados</TituloSecao>
