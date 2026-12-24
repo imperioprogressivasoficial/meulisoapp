@@ -62,3 +62,10 @@
 @media (min-width: 1280px) {
   .pf-jornada__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* convite antes do primeiro registro do diário */
+.pf--convite { gap: var(--e-3); }
+.pf--convite .pf__registrar { align-self: flex-start; }
+.pf-convite__metricas { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-convite__metricas li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ml-nude); font-size: 13px; font-weight: 600; }
+.pf-convite__metricas i { width: 8px; height: 8px; border-radius: 50%; }

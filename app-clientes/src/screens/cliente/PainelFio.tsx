@@ -83,6 +83,18 @@ export function PainelFio({ cliente }: { cliente: Cliente }) {
   const ant = useMemo(() => medias(registros, 7, 14, hoje), [registros, hoje])
   const dica = insightDiario(registros, hoje)
   const vazio = sem.n === 0
+  // Sem nenhum registro ainda: em vez de gráfico e números vazios, um convite curto para o primeiro registro.
+  if (registros.length === 0) return (
+    <section className="pf pf--convite" aria-labelledby="pf-titulo">
+      <span className="pf__sobre">Análise do fio</span>
+      <h2 id="pf-titulo">Seu cabelo vai ganhar um painel</h2>
+      <p className="suave">Dê uma nota para frizz, brilho e maciez uma vez por dia. Leva um minuto. Com alguns registros, aqui aparecem o gráfico, o retrato do seu fio e o que está melhorando.</p>
+      <ul className="pf-convite__metricas" aria-hidden>
+        {METRICAS.map((m) => <li key={m.id}><i style={{ background: m.cor }} />{m.nome}</li>)}
+      </ul>
+      <button className="pf__registrar" onClick={() => navegar('/diario')}><Plus size={18} /> Fazer o primeiro registro</button>
+    </section>
+  )
   return (
     <section className="pf" aria-labelledby="pf-titulo">
       <header className="pf__topo">

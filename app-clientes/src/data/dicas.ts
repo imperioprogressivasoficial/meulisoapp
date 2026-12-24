@@ -111,7 +111,7 @@ export const DICAS: Dica[] = [
     ],
   },
   {
-    id: 'fita', titulo: 'Cronograma capilar: como funciona', duracao: '2 min', foto: 'etapaHidratacao', para: [],
+    id: 'fita', titulo: 'Cronograma capilar: como funciona', duracao: '2 min', foto: 'produtos', para: [],
     texto: [
       'Hidratação repõe água, nutrição repõe óleos e reconstrução repõe proteína. O cabelo precisa dos três.',
       'Uma semana de cada, em ciclo, costuma ser um bom ponto de partida. Ajuste conforme o seu cabelo responde.',

@@ -84,6 +84,8 @@
    Coluna da esquerda fixa com o dia (saudação, semana, círculo);
    à direita, o dia em grade, a análise do fio e a Jornada. */
 .inicio__rodape { display: grid; gap: var(--e-4); }
+/* no celular o resumo do perfil fica só no Perfil, para o Início não ficar longo demais */
+@media (max-width: 759px) { .inicio__rodape .pf-perfil { display: none; } }
 @media (min-width: 760px) {
   .inicio .hoje { border-radius: 0 0 32px 32px; }
   .inicio .cdias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }

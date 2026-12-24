@@ -46,7 +46,7 @@ export const FOTOS = {
   retornoSalao: { arquivo: 'retorno-salao', remoto: '', foco: '55% 35%', alt: 'Cliente sorrindo na cadeira do salão enquanto a profissional cuida dos fios' },
   mechaTeste: { arquivo: 'mecha-teste', remoto: '', foco: '50% 50%', alt: 'Mecha de cabelo dentro de um copo de água: teste de porosidade' },
   mechaAlinhada: { arquivo: 'mecha-alinhada', remoto: '', foco: '50% 30%', alt: 'Mecha de cabelo metade ondulada e metade lisa e brilhante' },
-  etapaHidratacao: { arquivo: 'etapa-hidratacao', remoto: '', foco: '50% 14%', alt: 'Mãos aplicando máscara no comprimento do cabelo molhado' },
+  etapaHidratacao: { arquivo: 'rotina-banho', remoto: '', foco: '50% 14%', alt: 'Mulher de costas cuidando do cabelo molhado no banho' }, // a foto antiga tinha uma mão na posição errada
   etapaNutricao: { arquivo: 'etapa-nutricao', remoto: '', foco: '50% 18%', alt: 'Mãos espalhando óleo nas pontas do cabelo' },
   etapaReconstrucao: { arquivo: 'etapa-reconstrucao', remoto: '', foco: '50% 16%', alt: 'Mulher relaxando com o cabelo na toalha durante a reconstrução' },
   rotinaBanho: { arquivo: 'rotina-banho', remoto: '', foco: '50% 14%', alt: 'Mulher lavando o cabelo no chuveiro com espuma suave' },

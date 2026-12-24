@@ -293,7 +293,7 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
   const hoje = hojeISO()
   const sessaoHoje = salvo.perfil ? montarPlano(salvo.perfil, cliente, salvo.feitos).find((s) => s.data === hoje && s.etapa === etapa) : undefined
   const foto = etapa === 'H' ? 'etapaHidratacao' : etapa === 'N' ? 'etapaNutricao' : 'etapaReconstrucao'
-  const video = etapa === 'H' ? 'etapa-hidratacao' : etapa === 'N' ? 'etapa-nutricao' : 'etapa-reconstrucao'
+  const video = etapa === 'N' ? 'etapa-nutricao' : 'etapa-reconstrucao'
   const tipo = cliente.onboarding?.tipoCabelo || undefined
 
   return (
@@ -328,7 +328,8 @@ export function EtapaCuidado({ cliente, etapa }: { cliente: Cliente; etapa: Etap
 
         <BaseCientifica regras={regrasDaEtapa(etapa, cliente.onboarding?.tipoCabelo)} />
 
-        <div className="cuid-foto"><VideoLoop nome={video} rotulo={FOTOS[foto].alt} foco={etapa === 'R' ? '50% 22%' : etapa === 'H' ? '50% 30%' : '50% 50%'} /></div>
+        {/* hidratação: foto parada (o vídeo antigo tinha uma mão na posição errada) */}
+        <div className="cuid-foto">{etapa === 'H' ? <Foto chave={foto} /> : <VideoLoop nome={video} rotulo={FOTOS[foto].alt} foco={etapa === 'R' ? '50% 22%' : '50% 50%'} />}</div>
 
         <section className="cuid-produtos">
           <span className="cuid-sobre">Para ter em casa</span>

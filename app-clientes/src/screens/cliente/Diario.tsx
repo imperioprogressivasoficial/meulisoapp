@@ -81,12 +81,15 @@ export function Diario({ cliente }: { cliente: Cliente }) {
           <Botao disabled={!completo} icone={Check} onClick={salvar}>{deHoje ? 'Atualizar o dia de hoje' : 'Salvar o dia de hoje'}</Botao>
         </Cartao>
 
-        <Cartao>
-          <div className="linha">
-            <strong>Últimos 14 dias</strong>
-          </div>
-          <Grafico registros={registros} hoje={hoje} />
-        </Cartao>
+        {/* o gráfico só aparece depois do primeiro registro: antes disso ele seria só um quadro vazio */}
+        {registros.length > 0 && (
+          <Cartao>
+            <div className="linha">
+              <strong>Últimos 14 dias</strong>
+            </div>
+            <Grafico registros={registros} hoje={hoje} />
+          </Cartao>
+        )}
 
         <Cartao className="dia-insight">
           <div className="linha" style={{ justifyContent: 'flex-start', gap: 12 }}>
