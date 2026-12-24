@@ -56,12 +56,17 @@ function FotosRevezando() {
     return () => clearInterval(t)
   }, [reduzido])
   return (
-    <AnimatePresence initial={false}>
-      <motion.div key={FOTOS_BOAS_VINDAS[i]} className="imp-boas__camada" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-        transition={{ opacity: { duration: 1.4, ease: 'easeInOut' }, scale: { duration: 5.6, ease: 'easeOut' } }}>
-        <Foto chave={FOTOS_BOAS_VINDAS[i]!} prioridade />
-      </motion.div>
-    </AnimatePresence>
+    <>
+      <AnimatePresence initial={false}>
+        <motion.div key={FOTOS_BOAS_VINDAS[i]} className="imp-boas__camada"
+          initial={{ opacity: 0, scale: 1.14, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.98, filter: 'blur(4px)' }}
+          transition={{ opacity: { duration: 1.3, ease: 'easeInOut' }, filter: { duration: 1.3, ease: 'easeOut' }, scale: { duration: 6, ease: [0.2, 0.7, 0.2, 1] } }}>
+          <Foto chave={FOTOS_BOAS_VINDAS[i]!} prioridade />
+        </motion.div>
+      </AnimatePresence>
+      {/* um brilho dourado atravessa a foto a cada troca */}
+      {!reduzido && <motion.span key={`b${i}`} className="imp-boas__reflexo" aria-hidden initial={{ x: '-120%' }} animate={{ x: '120%' }} transition={{ duration: 1.5, ease: [0.4, 0, 0.2, 1], delay: i === 0 ? 0.6 : 0.15 }} />}
+    </>
   )
 }
 
