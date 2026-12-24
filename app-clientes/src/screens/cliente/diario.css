@@ -59,3 +59,5 @@
 .dia-entenda span { display: grid; gap: 4px; }
 .dia-entenda small { color: var(--texto-suave); line-height: 1.4; }
 [data-tema='escuro'] .dia-entenda { background: rgba(232, 217, 185, .08); color: inherit; }
+
+.dia-insight__efeito { margin: 0 0 6px; padding: 10px 12px; border-radius: 14px; background: var(--ml-dourado-veu, #F3EEE5); }

@@ -4,7 +4,9 @@ import { AbaAgenda, AbaClub, AbaCuidados, AbaInicio, AbaJornada, AbaPerfil } fro
 import { BarraAbas, MarcaMeuLiso, Script } from './ds/componentes'
 import { Carregando, Foto, Toaster, toast } from './ds/extras'
 import { CamadaConfete } from './ds/confete'
-import { avisarCronograma, enviarAgenda, renovarCicloSePreciso, useCronograma } from './data/cronograma'
+import { avisarCronograma, enviarAgenda, renovarCicloSePreciso, ultimoCicloCompleto, useCronograma } from './data/cronograma'
+import { limparRevelacao, marcarRevelacao, useRevelacaoPendente } from './data/revelacao'
+import { Revelacao } from './screens/cliente/revelacao/Revelacao'
 import { FASES } from './data/metodo'
 import { tocar } from './lib/sons'
 import { estaCarregando, useClienteLogada } from './data/store'
@@ -99,8 +101,10 @@ export default function App() {
       verificarEventos(cliente.id)
       // ciclo de 4 semanas terminou: o método fecha, decide a fase e abre o próximo sozinho
       const novo = renovarCicloSePreciso(cliente)
-      if (novo) tocar('aviso')
-      if (novo) toast(novo.mudou ? `Novo ciclo: fase ${FASES[novo.fase].nome}. ${novo.texto}` : `Seu novo ciclo de 4 semanas começou. ${novo.texto}`)
+      // o ciclo que acabou de fechar vira a revelação do resultado (tela cheia, uma vez)
+      const fechado = novo && ultimoCicloCompleto(cliente.id)
+      if (fechado) marcarRevelacao(cliente.id, fechado.inicio)
+      else if (novo) { tocar('aviso'); toast(novo.mudou ? `Novo ciclo: fase ${FASES[novo.fase].nome}. ${novo.texto}` : `Seu novo ciclo de 4 semanas começou. ${novo.texto}`) }
       void avisarCronograma(cliente)
     }
     // roda ao entrar e ao trocar de tela principal
@@ -109,6 +113,7 @@ export default function App() {
 
   // lembretes com o app fechado: agenda atualizada no servidor e inscrição do aparelho renovada
   const cronograma = useCronograma(cliente?.id ?? '')
+  const revelacaoPendente = useRevelacaoPendente(cliente?.id ?? '')
   useEffect(() => {
     if (cliente) void enviarAgenda(cliente)
   }, [cliente, cronograma])
@@ -202,6 +207,12 @@ export default function App() {
           <span>Ver assinatura</span>
         </button>
       )}
+      <AnimatePresence>
+        {revelacaoPendente && (() => {
+          const ciclo = ultimoCicloCompleto(cliente.id, revelacaoPendente)
+          return ciclo ? <Revelacao key="revelacao" cliente={cliente} ciclo={ciclo} onFechar={() => limparRevelacao(cliente.id)} /> : null
+        })()}
+      </AnimatePresence>
       <AnimatePresence mode="wait" initial={false} custom={direcaoAba}>
         <motion.main
           key={raiz + (sub ?? '') + (bloqueada ? ':bloqueio' : '')}

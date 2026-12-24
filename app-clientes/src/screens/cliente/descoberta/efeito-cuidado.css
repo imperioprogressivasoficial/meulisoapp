@@ -1,0 +1,11 @@
+.efc { position: relative; overflow: hidden; display: grid; gap: 10px; padding: 18px; border-radius: 24px; background: linear-gradient(150deg, #FFFDF8, #F3EEE5 60%, #E8D9B9); border: 1px solid rgba(198, 165, 106, .35); }
+.efc__sobre { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acento-texto, #8a6d3b); }
+.efc__texto { margin: 0; font-family: var(--fonte-marca); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; color: var(--texto); }
+.efc__barras { display: flex; align-items: flex-end; gap: 14px; }
+.efc__barra { display: grid; justify-items: center; gap: 4px; }
+.efc__trilho { width: 34px; height: 76px; border-radius: 12px; background: rgba(117, 102, 83, .12); display: flex; align-items: flex-end; overflow: hidden; }
+.efc__trilho i { display: block; width: 100%; border-radius: 12px; background: #CFC3AF; }
+.efc__trilho i.ouro { background: linear-gradient(180deg, #E8D9B9, #C6A56A); }
+.efc__barra strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.efc__barra small { font-size: 11px; color: var(--texto-suave); font-weight: 600; }
+.efc__nota { margin-left: auto; align-self: center; font-size: 12px; color: var(--texto-fraco); max-width: 120px; text-align: right; }

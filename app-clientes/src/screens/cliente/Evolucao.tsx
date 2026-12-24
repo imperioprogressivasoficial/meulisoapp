@@ -3,7 +3,7 @@
  * compara a primeira com a mais recente.
  */
 import { useState } from 'react'
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { ChevronRight, ImagePlus, Sparkles, Trash2 } from 'lucide-react'
 import type { Cliente } from '../../types'
 import { Cabecalho, Cartao, TituloSecao } from '../../ds/componentes'
 import { EntradaFoto, FotoSalva, Vazio, toast } from '../../ds/extras'
@@ -12,6 +12,8 @@ import { modoNuvem } from '../../data/nuvem'
 import { apagarImagem } from '../../lib/imagem'
 import { formatarData, hojeISO } from '../../lib/regras'
 import { Sino } from './Inicio'
+import { ultimoCicloCompleto, useCronograma } from '../../data/cronograma'
+import { marcarRevelacao } from '../../data/revelacao'
 
 export function Evolucao({ cliente }: { cliente: Cliente }) {
   const [comparar, setComparar] = useState(50)
@@ -20,11 +22,20 @@ export function Evolucao({ cliente }: { cliente: Cliente }) {
   const recente = fotos[0]
   const primeira = fotos[fotos.length - 1]
   const data = (d: string) => formatarData(d, { day: '2-digit', month: 'short' })
+  useCronograma(cliente.id)
+  const ciclo = ultimoCicloCompleto(cliente.id)
 
   return (
     <>
       <Cabecalho titulo="Evolução" direita={<Sino cliente={cliente} />} />
       <div className="tela">
+        {ciclo && (
+          <button className="evo-revelacao" onClick={() => marcarRevelacao(cliente.id, ciclo.inicio)}>
+            <Sparkles size={20} />
+            <span><strong>O resultado do seu último ciclo</strong><small>{data(ciclo.inicio)} a {data(ciclo.fim)}</small></span>
+            <ChevronRight size={18} />
+          </button>
+        )}
         {fotos.length >= 2 && (
           <Cartao>
             <TituloSecao>Sua evolução</TituloSecao>

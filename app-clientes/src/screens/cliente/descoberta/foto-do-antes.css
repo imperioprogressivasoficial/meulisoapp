@@ -1,0 +1,15 @@
+.fda { display: flex; flex-direction: column; gap: 12px; text-align: center; padding-bottom: 4px; }
+.fda h2 { margin: 4px 0 0; font-family: var(--fonte-marca); font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.fda p { margin: 0; color: var(--texto-suave); line-height: 1.5; }
+.fda__cena { position: relative; height: 170px; display: flex; justify-content: center; align-items: center; gap: 0; margin-top: 4px; }
+.fda__quadro { position: relative; width: 112px; height: 146px; border-radius: 18px; background: var(--ml-nude); border: 6px solid var(--branco, #fff); box-shadow: 0 14px 30px rgba(46, 38, 30, .14); overflow: hidden; display: grid; place-items: center; }
+.fda__quadro small { position: absolute; left: 0; right: 0; bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--texto); }
+.fda__quadro--antes { margin-right: -2px; z-index: 1; background: linear-gradient(160deg, #E8D9B9, #C6A56A); }
+.fda__quadro--depois { margin-left: -2px; background: var(--ml-nude); }
+.fda__quadro--depois b { font-family: var(--fonte-marca); font-size: 44px; color: var(--ml-dourado); }
+.fda__flash { position: absolute; inset: 0; background: #fff; animation: fda-flash 3.2s ease-out 1s infinite; opacity: 0; }
+@keyframes fda-flash { 0% { opacity: 0; } 4% { opacity: .9; } 18% { opacity: 0; } 100% { opacity: 0; } }
+.fda__dicas { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.fda__dicas li { padding: 6px 11px; border-radius: 999px; background: var(--ml-nude); font-size: 13px; font-weight: 600; }
+.fda__privado { color: var(--texto-fraco); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .fda__flash { animation: none; } }

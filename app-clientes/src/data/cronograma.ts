@@ -248,6 +248,12 @@ export function fecharCiclo(c: Cliente, motivo: CicloFeito['motivo'], hoje = hoj
   return { fase: proxima, mudou: proxima !== fase, texto, inicio }
 }
 
+/** O ciclo completo mais recente (ou o que começou em `inicio`), para a revelação do resultado. */
+export function ultimoCicloCompleto(id: string, inicio?: string) {
+  const ciclos = (ler(id).perfil?.ciclos ?? []).filter((c) => c.motivo === 'completo')
+  return (inicio ? ciclos.find((c) => c.inicio === inicio) : undefined) ?? ciclos[ciclos.length - 1]
+}
+
 /** Ao abrir o app: se o ciclo acabou, fecha e abre o próximo sozinho (uma vez). */
 export function renovarCicloSePreciso(c: Cliente, hoje = hojeISO()) {
   const p = ler(c.id).perfil

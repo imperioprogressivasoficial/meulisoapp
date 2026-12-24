@@ -13,6 +13,8 @@ import { METRICAS, insightDiario, registrarDia, ultimosDias, useDiario, type Met
 import { navegar } from '../../lib/rotas'
 import { formatarData, hojeISO } from '../../lib/regras'
 import { Sino } from './Inicio'
+import { resumoHoje, useCronograma } from '../../data/cronograma'
+import { efeitoDoCuidado } from '../../data/efeito'
 import './diario.css'
 
 /** O que cada nota quer dizer, por métrica: a cliente toca na palavra, não no número. */
@@ -48,6 +50,9 @@ export function Diario({ cliente }: { cliente: Cliente }) {
   )
   const completo = METRICAS.every((m) => notas[m.id])
   const insight = insightDiario(registros, hoje)
+  useCronograma(cliente.id)
+  const plano = resumoHoje(cliente)?.plano
+  const efeito = plano ? efeitoDoCuidado(registros, plano, hoje) : undefined
   const totalDias = new Set(registros.map((r) => r.data)).size
 
   const salvar = () => {
@@ -96,6 +101,7 @@ export function Diario({ cliente }: { cliente: Cliente }) {
             <CheckCircle2 size={20} className="ouro" aria-hidden />
             <strong>O que o diário mostra</strong>
           </div>
+          {efeito && <p className="dia-insight__efeito"><strong>{efeito.texto}</strong></p>}
           <p>{insight.texto}</p>
           {insight.rota && <Botao variante="texto" bloco={false} onClick={() => navegar(insight.rota!)}>{insight.acao}</Botao>}
         </Cartao>

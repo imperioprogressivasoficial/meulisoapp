@@ -20,6 +20,8 @@ import { JornadaDestaque, PainelFio, ResumoPerfil } from './PainelFio'
 import { Historias } from './descoberta/Historias'
 import { PrimeirosPassos } from './descoberta/PrimeirosPassos'
 import { VoltarSalao } from './descoberta/VoltarSalao'
+import { FotoDoAntes } from './descoberta/FotoDoAntes'
+import { EfeitoCuidado } from './descoberta/EfeitoCuidado'
 import './inicio.css'
 
 export function Sino({ cliente }: { cliente: Cliente }) {
@@ -213,6 +215,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
           <TituloSecao>Para você</TituloSecao>
           <Historias cliente={cliente} />
         </div>
+        <EfeitoCuidado cliente={cliente} />
         <PrimeirosPassos cliente={cliente} />
         <VoltarSalao cliente={cliente} />
         <div className="inicio__dia">
@@ -249,6 +252,7 @@ export function Inicio({ cliente }: { cliente: Cliente }) {
 
         <InstalarApp />
       </div>
+      <FotoDoAntes cliente={cliente} />
     </div>
   )
 }
