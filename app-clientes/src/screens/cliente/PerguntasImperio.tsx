@@ -2,11 +2,12 @@
  * Clientes da Império Progressivas (link ou QR Code da unidade): boas-vindas com os 60 dias e as perguntas
  * do pós-atendimento, uma por tela, no mesmo jeito das perguntas do perfil de cabelo.
  */
-import { useState } from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Camera, Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
+import { urlLocal, type ChaveFoto } from '../../data/fotos'
 import {
   CASA, DIAS_IMPERIO, KITS, LOJA, PROCEDIMENTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
   aplicarProgressiva, dataDaProgressiva, linkComprar, type IdImperio, type KitImperio,
@@ -43,11 +44,32 @@ function BotaoComecar({ onComecar }: { onComecar: () => void }) {
   )
 }
 
+/** As fotos da boas-vindas se revezam devagar, uma dissolvendo na outra. */
+const FOTOS_BOAS_VINDAS: ChaveFoto[] = ['splash', 'retrato', 'madura']
+function FotosRevezando() {
+  const reduzido = useReducedMotion()
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    FOTOS_BOAS_VINDAS.forEach((k) => { const im = new Image(); im.src = urlLocal(k) })
+    if (reduzido) return
+    const t = setInterval(() => setI((x) => (x + 1) % FOTOS_BOAS_VINDAS.length), 4200)
+    return () => clearInterval(t)
+  }, [reduzido])
+  return (
+    <AnimatePresence initial={false}>
+      <motion.div key={FOTOS_BOAS_VINDAS[i]} className="imp-boas__camada" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+        transition={{ opacity: { duration: 1.4, ease: 'easeInOut' }, scale: { duration: 5.6, ease: 'easeOut' } }}>
+        <Foto chave={FOTOS_BOAS_VINDAS[i]!} prioridade />
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
 export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
-        <Foto chave="splash" prioridade />
+        <FotosRevezando />
         <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
           <span>Você ganhou</span>
           <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
