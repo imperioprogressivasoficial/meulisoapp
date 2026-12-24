@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Camera, Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
+import { Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { urlLocal, type ChaveFoto } from '../../data/fotos'
@@ -97,7 +97,9 @@ export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
 export function KitTile({ k, selecionado, onClick }: { k: KitImperio; selecionado?: boolean; onClick?: () => void }) {
   return (
     <button type="button" className={`imp-kit${selecionado ? ' imp-kit--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}>
-      <span className="imp-kit__foto" aria-hidden><Camera size={22} strokeWidth={1.6} /></span>
+      <span className="imp-kit__foto" aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}img/kits/${k.id}-240.webp`} srcSet={`${import.meta.env.BASE_URL}img/kits/${k.id}-240.webp 240w, ${import.meta.env.BASE_URL}img/kits/${k.id}.webp 480w`} sizes="88px" alt="" loading="lazy" decoding="async" />
+      </span>
       <span className="imp-kit__texto">
         {k.indicadoPos && <small className="imp-kit__selo">Indicado após a progressiva</small>}
         <strong>{k.nome}</strong>

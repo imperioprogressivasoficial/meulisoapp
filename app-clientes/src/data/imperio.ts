@@ -75,7 +75,7 @@ export const CASA = [
 ] as const
 export type TipoCasa = (typeof CASA)[number]['id']
 
-/* ---------- Império Professional: kits e produtos avulsos (sem foto no app, só os nomes) ---------- */
+/* ---------- Império Professional: kits e produtos avulsos (fotos oficiais em public/img/kits/<id>.webp) ---------- */
 export interface KitImperio { id: string; nome: string; resumo: string; itens?: string[]; indicadoPos?: boolean }
 export const KITS: KitImperio[] = [
   { id: 'kit-equilibrio', nome: 'Kit Equilíbrio Imperial', indicadoPos: true, resumo: 'Manutenção pós-química: prolonga o resultado da progressiva.',

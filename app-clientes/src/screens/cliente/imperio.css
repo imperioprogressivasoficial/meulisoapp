@@ -43,9 +43,11 @@
 .imp-kit:active { transform: scale(.98); }
 .imp-kit--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); }
 .imp-kit__foto {
-  flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center;
-  background: var(--ml-nude-medio, #E7E2DA); color: var(--texto-fraco, #A8A29A);
+  flex: none; width: 88px; height: 88px; border-radius: 18px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1px rgba(46, 38, 30, .06);
 }
+.imp-kit__foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.imp-kit--sel .imp-kit__foto img { transform: scale(1.06); }
 .imp-kit__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .imp-kit__texto strong { font-size: 16px; line-height: 1.25; }
 .imp-kit__texto > span { font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
