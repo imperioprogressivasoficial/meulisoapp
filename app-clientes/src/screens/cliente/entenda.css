@@ -36,14 +36,14 @@
 .ent-abre__linha { display: block; width: 72px; height: 3px; margin-top: var(--e-5); border-radius: 999px; background: var(--ml-dourado); transform-origin: left; }
 
 /* ficha da etapa: o que repõe, onde age e como deixa o fio */
-.ent-ficha { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ent-ficha div { padding: 10px 10px 11px; border-radius: 16px; background: var(--ml-nude); display: flex; flex-direction: column; gap: 3px; }
-.ent-ficha dt { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--texto-suave); }
-.ent-ficha dd { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--texto); }
-.ent-pede { display: flex; flex-direction: column; gap: 8px; }
-.ent-pede > span { font-size: var(--t-sm); font-weight: 600; color: var(--texto-suave); }
-.ent-pede ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ent-pede li { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ml-nude-medio); font-size: 13px; color: var(--texto); }
+.ent-resumo { border-radius: 20px; background: var(--ml-nude); overflow: hidden; }
+.ent-resumo dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.ent-resumo dl div { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.ent-resumo dl div + div { border-left: 1px solid rgba(117, 102, 83, .14); }
+.ent-resumo dt { font-size: 11.5px; font-weight: 600; color: var(--texto-suave); }
+.ent-resumo dd { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--texto); }
+.ent-resumo p { margin: 0; padding: 11px 14px 12px; border-top: 1px solid rgba(117, 102, 83, .14); font-size: 13.5px; line-height: 1.45; color: var(--texto-suave); }
+.ent-resumo p strong { color: var(--texto); font-weight: 700; }
 
 /* passagem de capítulo: "Agora eu vou te explicar como funciona" */
 .ent-cap { position: fixed; inset: 0; z-index: 50; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-3); padding: 24px; border: 0; font: inherit; text-align: center; color: var(--texto); cursor: pointer;

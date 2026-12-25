@@ -16,7 +16,8 @@ import './entenda.css'
 const CALMO = [0.22, 0.7, 0.2, 1] as const
 
 /** `fontes`: referências do texto (não aparecem nesta tela; ficam registradas aqui e na Jornada do fio). */
-interface Ficha { repoe: string; onde: string; deixa: string }
+/** Resumo da etapa num cartão só: o que repõe e como deixa o fio (onde age já está no texto). */
+interface Ficha { repoe: string; deixa: string }
 interface Cartao { img?: string; sobre: string; titulo: string; texto: ReactNode; destaque?: ReactNode; ficha?: Ficha; pede?: string[]; fontes: string[] }
 
 const ETAPAS = [
@@ -59,22 +60,22 @@ const CARTOES: Cartao[] = [
   {
     img: 'hidratacao', sobre: '6 · Hidratação', titulo: 'Hidratação devolve a água do fio',
     texto: <>Lembra que o fio vai perdendo água? A hidratação coloca essa água de volta <strong>lá dentro, no córtex</strong>. É ela que deixa o cabelo macio, com movimento e fácil de pentear.</>,
-    ficha: { repoe: 'Água', onde: 'Por dentro, no córtex', deixa: 'Maciez e movimento' },
-    pede: ['Áspero ao toque', 'Sem movimento', 'Opaco', 'Embaraça fácil'],
+    ficha: { repoe: 'Água', deixa: 'Maciez e movimento' },
+    pede: ['áspero', 'opaco', 'embaraçando fácil'],
     fontes: ['gavazzoni2015', 'robbins2012'],
   },
   {
     img: 'nutricao', sobre: '7 · Nutrição', titulo: 'Nutrição devolve os óleos e sela o fio',
     texto: <>O fio tem uma camadinha natural de óleo que protege a cutícula, e a lavagem, a química e o calor vão tirando ela. A nutrição repõe esses óleos e <strong>fecha as escamas por fora</strong>, segurando a água lá dentro.</>,
-    ficha: { repoe: 'Óleos', onde: 'Por fora, na cutícula', deixa: 'Brilho e menos frizz' },
-    pede: ['Frizz', 'Pontas secas', 'Sem brilho', 'Aspecto de palha'],
+    ficha: { repoe: 'Óleos', deixa: 'Brilho e menos frizz' },
+    pede: ['com frizz', 'com pontas secas', 'sem brilho'],
     fontes: ['gavazzoni2015', 'keis2005'],
   },
   {
     img: 'reconstrucao', sobre: '8 · Reconstrução', titulo: 'Reconstrução devolve a força',
     texto: <>O fio é feito de uma proteína chamada <strong>queratina</strong>. A química e o calor quebram pedacinhos dela e deixam falhas no córtex. A reconstrução repõe proteína nessas falhas, e o fio volta a ficar forte.</>,
-    ficha: { repoe: 'Proteína', onde: 'Por dentro, nas falhas', deixa: 'Força e menos quebra' },
-    pede: ['Quebrando', 'Elástico quando molhado', 'Fino e frágil', 'Pontas se partindo'],
+    ficha: { repoe: 'Proteína', deixa: 'Força e menos quebra' },
+    pede: ['quebrando', 'elástico quando molhado', 'fino e frágil'],
     fontes: ['robbins2012', 'malinauskyte2021'],
   },
   {
@@ -194,16 +195,12 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
           <motion.h1 {...vem(c.img ? 2 : 4)}>{c.titulo}</motion.h1>
           <motion.p className="ent-texto" {...vem(c.img ? 3 : 5)}>{c.texto}</motion.p>
           {c.ficha && (
-            <motion.dl className="ent-ficha" {...vem(4)}>
-              <div><dt>Repõe</dt><dd>{c.ficha.repoe}</dd></div>
-              <div><dt>Onde age</dt><dd>{c.ficha.onde}</dd></div>
-              <div><dt>Deixa o fio</dt><dd>{c.ficha.deixa}</dd></div>
-            </motion.dl>
-          )}
-          {c.pede && (
-            <motion.div className="ent-pede" {...vem(5)}>
-              <span>Seu cabelo pede quando está:</span>
-              <ul>{c.pede.map((t) => <li key={t}>{t}</li>)}</ul>
+            <motion.div className="ent-resumo" {...vem(4)}>
+              <dl>
+                <div><dt>Repõe</dt><dd>{c.ficha.repoe}</dd></div>
+                <div><dt>Deixa o fio</dt><dd>{c.ficha.deixa}</dd></div>
+              </dl>
+              {c.pede && <p><strong>Quando usar:</strong> quando o fio estiver {c.pede.slice(0, -1).join(', ')} ou {c.pede[c.pede.length - 1]}.</p>}
             </motion.div>
           )}
           {c.destaque && <motion.p className="ent-destaque" {...vem(c.ficha ? 6 : 4)}>{c.destaque}</motion.p>}
