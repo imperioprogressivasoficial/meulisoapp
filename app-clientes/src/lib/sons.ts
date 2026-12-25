@@ -29,39 +29,78 @@ export function ligarSons(ligado: boolean) {
   if (ligado) { tocar('alternar'); void iniciarMusica() } else pararMusica()
 }
 
-/* ---------- Música de fundo: leve, bem baixinha (15%), em loop ---------- */
+/* ---------- Música de fundo: leve, bem baixinha (15%), em loop ----------
+ * Duas faixas da mesma música: a principal e a do capítulo do tratamento (dois tons acima e mais
+ * brilhante), para a música acompanhar o que o app está ensinando. A troca é um cruzamento suave. */
 const CHAVE_MUSICA = 'ml-musica'
 const VOLUME_MUSICA = 0.15
-let musica: { fonte: AudioBufferSourceNode; ganho: GainNode } | undefined
-let bufferMusica: Promise<AudioBuffer | undefined> | undefined
+export type Faixa = 'principal' | 'tratamento'
+const ARQUIVO: Record<Faixa, string> = { principal: 'musica.mp3', tratamento: 'musica-tratamento.mp3' }
+let musica: { fonte: AudioBufferSourceNode; ganho: GainNode; faixa: Faixa } | undefined
+let faixaAtual: Faixa = 'principal'
+const bufferMusica = new Map<Faixa, Promise<AudioBuffer | undefined>>()
 export const musicaLigada = () => { try { return localStorage.getItem(CHAVE_MUSICA) !== 'desligada' } catch { return true } }
 export function ligarMusica(ligada: boolean) {
   try { localStorage.setItem(CHAVE_MUSICA, ligada ? 'ligada' : 'desligada') } catch { /* sem armazenamento */ }
   if (ligada) void iniciarMusica(); else pararMusica()
 }
-async function iniciarMusica() {
+function carregarFaixa(c: AudioContext, f: Faixa) {
+  if (!bufferMusica.has(f)) bufferMusica.set(f, fetch(`${import.meta.env.BASE_URL}sons/${ARQUIVO[f]}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).catch(() => undefined))
+  return bufferMusica.get(f)!
+}
+async function iniciarMusica(entrada = 4) {
   if (musica || !musicaLigada() || !sonsLigados()) return
   const c = contexto()
   if (!c) return
   if (c.state === 'suspended') void c.resume()
-  bufferMusica ??= fetch(`${import.meta.env.BASE_URL}sons/musica.mp3`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).catch(() => undefined)
-  const b = await bufferMusica
-  if (!b || musica || !musicaLigada() || !sonsLigados()) return
+  const f = faixaAtual
+  const b = await carregarFaixa(c, f)
+  if (!b || musica || f !== faixaAtual || !musicaLigada() || !sonsLigados()) return
   const fonte = c.createBufferSource(); const ganho = c.createGain()
   fonte.buffer = b; fonte.loop = true
   ganho.gain.setValueAtTime(0, c.currentTime)
-  ganho.gain.linearRampToValueAtTime(VOLUME_MUSICA, c.currentTime + 4) // entra devagar
+  ganho.gain.linearRampToValueAtTime(VOLUME_MUSICA, c.currentTime + entrada) // entra devagar
   fonte.connect(ganho).connect(c.destination); fonte.start()
-  musica = { fonte, ganho }
+  musica = { fonte, ganho, faixa: f }
 }
-function pararMusica() {
+function pararMusica(saida = 0.8) {
   const m = musica; const c = ctx
   musica = undefined
   if (!m || !c) return
   m.ganho.gain.cancelScheduledValues(c.currentTime)
   m.ganho.gain.setValueAtTime(m.ganho.gain.value, c.currentTime)
-  m.ganho.gain.linearRampToValueAtTime(0, c.currentTime + 0.8)
-  m.fonte.stop(c.currentTime + 0.85)
+  m.ganho.gain.linearRampToValueAtTime(0, c.currentTime + saida)
+  m.fonte.stop(c.currentTime + saida + 0.05)
+}
+/** Troca a faixa da música com um cruzamento de ~3 s (a outra entra enquanto esta sai). */
+export function trocarMusica(f: Faixa) {
+  if (f === faixaAtual) return
+  faixaAtual = f
+  const c = ctx
+  if (c) void carregarFaixa(c, f)
+  if (!musica) return
+  pararMusica(3)
+  void iniciarMusica(3)
+}
+/** Passagem de capítulo: um brilho que sobe, feito na hora (notas de sino suaves), bem baixinho. */
+export function tocarPassagem() {
+  if (!sonsLigados()) return
+  const c = contexto()
+  if (!c) return
+  if (c.state === 'suspended') void c.resume()
+  const t0 = c.currentTime + 0.05
+  const saida = c.createGain(); saida.gain.value = 0.11 * VOLUME_GERAL / 0.45
+  const eco = c.createDelay(); eco.delayTime.value = 0.28
+  const volta = c.createGain(); volta.gain.value = 0.35
+  saida.connect(c.destination); saida.connect(eco); eco.connect(volta).connect(eco); volta.connect(c.destination)
+  // Ré maior subindo: ré, fá#, lá, ré
+  ;[587.33, 739.99, 880, 1174.66].forEach((hz, k) => {
+    const o = c.createOscillator(); const g = c.createGain()
+    o.type = 'sine'; o.frequency.value = hz
+    const t = t0 + k * 0.22
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8)
+    o.connect(g).connect(saida); o.start(t); o.stop(t + 1.9)
+  })
 }
 
 function contexto() {

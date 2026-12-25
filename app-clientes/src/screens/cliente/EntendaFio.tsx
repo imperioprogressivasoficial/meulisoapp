@@ -1,5 +1,5 @@
 /**
- * "Entenda o seu fio": seis cartões no começo do primeiro acesso, antes das perguntas.
+ * "Entenda o seu fio": nove cartões (com a passagem de capítulo antes do tratamento) no começo do primeiro acesso, antes das perguntas.
  * Explica em linguagem simples como o cabelo nasce, o ciclo de vida do fio, as camadas,
  * o que desgasta, por que tratar antes e depois da química e por que existe o cronograma capilar.
  * Abre com "Antes de tudo, deixa eu te explicar uma coisa." e cada bloco do cartão entra em sequência.
@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft } from 'lucide-react'
 import { Botao, SimboloMeuLiso } from '../../ds/componentes'
 import { IlEtapaH, IlEtapaN, IlEtapaR } from '../../ds/iconesEtapa'
+import { tocarPassagem, trocarMusica } from '../../lib/sons'
 import './entenda.css'
 
 const CALMO = [0.22, 0.7, 0.2, 1] as const
@@ -107,6 +108,37 @@ function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
   )
 }
 
+/** Primeiro cartão do capítulo do tratamento (Hidratação, Nutrição, Reconstrução e o cronograma). */
+const INICIO_TRATAMENTO = 5
+
+/**
+ * Passagem de capítulo: "Agora, o tratamento". A tela muda de luz, as três etapas entram
+ * uma a uma num fio dourado e a música troca para a faixa do tratamento. Dura ~6 s; tocar pula.
+ */
+function Capitulo({ aoTerminar }: { aoTerminar: () => void }) {
+  useEffect(() => { tocarPassagem(); const t = setTimeout(aoTerminar, 6200); return () => clearTimeout(t) }, [aoTerminar])
+  return (
+    <motion.button type="button" className="ent-cap" onClick={aoTerminar} aria-label="Continuar"
+      initial={{ clipPath: 'inset(50% 0% 50% 0%)' }} animate={{ clipPath: 'inset(0% 0% 0% 0%)' }} exit={{ opacity: 0, filter: 'blur(8px)' }}
+      transition={{ duration: 1.3, ease: CALMO }}>
+      <motion.span className="ent-cap__brilho" aria-hidden initial={{ x: '-120%' }} animate={{ x: '260%' }} transition={{ delay: 0.5, duration: 2.6, ease: 'easeInOut' }} />
+      <motion.span className="ent-abre__antes" {...vem(5)}>Capítulo 2 · O tratamento</motion.span>
+      <motion.strong className="ent-abre__titulo" {...vem(8)}>Agora eu vou te explicar como funciona.</motion.strong>
+      <div className="ent-cap__etapas">
+        <motion.span className="ent-cap__fio" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.6, duration: 3, ease: CALMO }} />
+        {ETAPAS.map(({ Il, nome }, k) => (
+          <motion.span key={nome} className="ent-cap__etapa" initial={{ opacity: 0, y: 18, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 2 + k * 0.9, duration: 0.9, ease: CALMO }}>
+            <span className="ent-cap__il"><Il size={40} /></span>
+            <small>{nome}</small>
+          </motion.span>
+        ))}
+      </div>
+      <motion.span className="ent-cap__sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 4.8, duration: 1 }}>Uma por uma, e por que cada uma existe.</motion.span>
+    </motion.button>
+  )
+}
+
 export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; aoVoltar: () => void }) {
   const [abrindo, setAbrindo] = useState(true)
   const [i, setI] = useState(0)
@@ -114,9 +146,14 @@ export function EntendaFio({ aoTerminar, aoVoltar }: { aoTerminar: () => void; a
   const c = CARTOES[i]!
   const ultimo = i === CARTOES.length - 1
   const ir = (n: number) => { setDir(n > i ? 1 : -1); setI(n); window.scrollTo({ top: 0 }) }
-  const proximo = () => (ultimo ? aoTerminar() : ir(i + 1))
+  const [capitulo, setCapitulo] = useState(false)
+  const proximo = () => (ultimo ? aoTerminar() : i + 1 === INICIO_TRATAMENTO ? setCapitulo(true) : ir(i + 1))
+  // a música acompanha o capítulo: tratamento do cartão 6 em diante; ao sair desta parte, volta a principal
+  useEffect(() => { trocarMusica(capitulo || i >= INICIO_TRATAMENTO ? 'tratamento' : 'principal') }, [capitulo, i])
+  useEffect(() => () => trocarMusica('principal'), [])
 
   if (abrindo) return <AnimatePresence><Abertura aoTerminar={() => setAbrindo(false)} /></AnimatePresence>
+  if (capitulo) return <AnimatePresence><Capitulo aoTerminar={() => { setCapitulo(false); ir(INICIO_TRATAMENTO) }} /></AnimatePresence>
 
   return (
     <div className="ent">
