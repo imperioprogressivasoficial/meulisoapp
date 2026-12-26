@@ -18,6 +18,7 @@
 .fase__anel { fill: none; stroke: url(#fase-ouro); stroke-width: 3; stroke-linecap: round; }
 .fase__orbita { position: absolute; inset: 0; }
 .fase__orbita i { position: absolute; left: 50%; top: 4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #FFF6E2; box-shadow: 0 0 0 2px #C6A56A, 0 0 14px 4px rgba(198, 165, 106, .55); }
+.fase__simbolo { position: relative; display: grid; place-items: center; }
 .fase__numero { position: relative; font-family: var(--fonte-marca); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.03em;
   background: linear-gradient(160deg, #C6A56A, #8F7444); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fase__visual { display: flex; justify-content: center; width: 100%; }
@@ -27,19 +28,7 @@
 .fase__titulo span { display: inline-block; white-space: pre; }
 .fase__texto { margin: 0; max-width: 300px; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.5; text-wrap: pretty; }
 
-/* o trilho com as partes */
-.fase__trilho { position: relative; width: min(330px, 88%); height: 52px; margin: 18px 0 22px; }
-.fase__linha { position: absolute; left: 0; right: 0; top: 9px; height: 2px; border-radius: 2px; background: rgba(198, 165, 106, .22); }
-.fase__linha i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, #E8D9B9, #C6A56A); }
-.fase__no { position: absolute; top: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
-.fase__bola { position: relative; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #FFFDF8; border: 2px solid rgba(198, 165, 106, .4); color: #FFFDF8; }
-.fase__no--feita .fase__bola { background: #C6A56A; border-color: #C6A56A; }
-.fase__no--agora .fase__bola { border-color: #C6A56A; }
-.fase__bola-luz { position: absolute; inset: 3px; border-radius: 50%; background: #C6A56A; }
-.fase__onda { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #C6A56A; }
-.fase__no small { font-size: 11px; font-weight: 600; color: var(--texto-suave); white-space: nowrap; }
-.fase__no--agora small { color: var(--texto); font-weight: 800; }
-.fase__tempo { position: relative; width: 64px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(198, 165, 106, .2); }
+.fase__tempo { position: relative; margin-top: 18px; width: 64px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(198, 165, 106, .2); }
 .fase__tempo i { position: absolute; inset: 0; background: #C6A56A; transform-origin: left; }
 .fase__toque { margin-top: 10px; font-size: 12px; color: var(--texto-suave); }
 

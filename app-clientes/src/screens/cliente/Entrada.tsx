@@ -272,25 +272,25 @@ export function Entrada() {
   else if (etapa === 'presente')
     tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} imperio={!!convite} avancar={() => irPara('fase-conta')} />
   else if (etapa === 'fase-conta')
-    tela = <AberturaFase fases={fases} atual="conta" titulo="Falta só guardar tudo isso" texto="Crie a sua conta para não perder o seu plano. Leva menos de 1 minuto."
+    tela = <AberturaFase titulo="Falta só guardar tudo isso" texto="Crie a sua conta para não perder o seu plano. Leva menos de 1 minuto."
       aoTerminar={() => {
         const prox: Etapa = modoNuvem() ? 'cadastro' : 'conta'
         if (prox === 'cadastro') preencherCadastro(r)
         setDirecao(1); setHistorico((h) => (h[h.length - 1] === 'fase-conta' ? [...h, prox] : h)); window.scrollTo({ top: 0 })
       }} />
   else if (etapa === 'fase-experiencia')
-    tela = <AberturaFase fases={fases} atual="experiencia" titulo={`${primeiroNomeDe(r.apelido ?? '') || 'Agora'}, conta pra gente como foi hoje`}
+    tela = <AberturaFase titulo={`${primeiroNomeDe(r.apelido ?? '') || 'Agora'}, conta pra gente como foi hoje`}
       texto="Perguntas rápidas sobre a sua progressiva. As respostas vão para a equipe da sua unidade." aoTerminar={() => avancarDe('fase-experiencia')} />
   else if (etapa === 'fase-cabelo')
-    tela = <AberturaFase fases={fases} atual="cabelo" titulo="Agora vamos planejar o seu cuidado"
+    tela = <AberturaFase titulo="Agora vamos planejar o seu cuidado"
       texto="Me conta como o seu cabelo é. Com isso, o app monta o seu cronograma." aoTerminar={() => avancarDe('fase-cabelo')} />
   else if (etapa === 'fase-plano')
-    tela = <AberturaFase fases={fases} atual="plano" titulo={r.apelido?.trim() ? `Pronto, ${primeiroNomeDe(r.apelido)}. Hora do seu plano` : 'Pronto. Hora do seu plano'}
+    tela = <AberturaFase titulo={r.apelido?.trim() ? `Pronto, ${primeiroNomeDe(r.apelido)}. Hora do seu plano` : 'Pronto. Hora do seu plano'}
       texto="Juntamos tudo o que você contou para montar o seu cuidado." aoTerminar={() => avancarDe('fase-plano')} />
   else if (etapa === 'privacidade')
     tela = <Privacidade aoAceitar={() => { setAceite(true); avancarDe('privacidade') }} />
   else if (etapa === 'fio')
-    tela = <AberturaFase fases={fases} atual="entenda" visual={<FioDesenhado />} titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, cada fio conta uma história` : 'Cada fio conta uma história'}
+    tela = <AberturaFase visual={<FioDesenhado />} titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, cada fio conta uma história` : 'Cada fio conta uma história'}
       texto="Em poucos minutos, você vai entender o seu cabelo como nunca te explicaram." aoTerminar={() => avancarDe('fio')} />
   else if (etapa === 'entenda')
     tela = <EntendaFio aoTerminar={() => avancarDe('entenda')} aoVoltar={voltar} />
