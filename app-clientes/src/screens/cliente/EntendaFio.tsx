@@ -103,7 +103,10 @@ function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
         <SimboloMeuLiso altura={44} />
       </motion.span>
       <motion.span className="ent-abre__antes" {...vem(9)}>Antes de tudo,</motion.span>
-      <motion.strong className="ent-abre__titulo" {...vem(12)}>deixa eu te explicar uma coisa.</motion.strong>
+      <strong className="ent-abre__titulo ent-abre__titulo--duas">
+        <motion.span {...vem(12)}>deixa eu te explicar</motion.span>
+        <motion.span {...vem(15)}>uma coisa.</motion.span>
+      </strong>
       <motion.span className="ent-abre__linha" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 2.6, ease: CALMO }} />
     </motion.button>
   )

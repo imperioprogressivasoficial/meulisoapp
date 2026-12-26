@@ -1,0 +1,53 @@
+/* Passagem de parte: tela cheia, clara, com um halo dourado que respira devagar */
+.fase {
+  position: fixed; inset: 0; z-index: 50; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 24px calc(28px + env(safe-area-inset-bottom)); border: 0; font: inherit; text-align: center; color: var(--texto); cursor: pointer;
+  background: radial-gradient(120% 70% at 50% 38%, #FFFDF8 0%, #F8F2E7 62%, #F1E8D8 100%);
+}
+.fase__halo {
+  position: absolute; left: 50%; top: 36%; width: 150vmax; height: 150vmax; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(232, 217, 185, .65) 0%, rgba(232, 217, 185, .18) 22%, transparent 42%);
+  animation: fase-respira 6s ease-in-out infinite;
+}
+@keyframes fase-respira { 0%, 100% { scale: .92; opacity: .8; } 50% { scale: 1.06; opacity: 1; } }
+.fase__brilho { position: absolute; inset: -20% auto -20% 0; width: 55%; background: linear-gradient(100deg, transparent, rgba(255, 253, 248, .8), transparent); transform: skewX(-12deg); pointer-events: none; }
+.fase__corpo { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; max-width: 360px; }
+.fase__marco { position: relative; width: 112px; height: 112px; margin-bottom: 10px; display: grid; place-items: center; }
+.fase__marco svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.fase__anel-base { fill: rgba(255, 253, 248, .7); stroke: rgba(198, 165, 106, .22); stroke-width: 2; }
+.fase__anel { fill: none; stroke: url(#fase-ouro); stroke-width: 3; stroke-linecap: round; }
+.fase__orbita { position: absolute; inset: 0; }
+.fase__orbita i { position: absolute; left: 50%; top: 4px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #FFF6E2; box-shadow: 0 0 0 2px #C6A56A, 0 0 14px 4px rgba(198, 165, 106, .55); }
+.fase__numero { position: relative; font-family: var(--fonte-marca); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.03em;
+  background: linear-gradient(160deg, #C6A56A, #8F7444); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fase__visual { display: flex; justify-content: center; width: 100%; }
+.fase__visual .mom-fio { margin-bottom: 4px; }
+.fase__sobre { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--acento-texto); }
+.fase__titulo { margin: 0; font-family: var(--fonte-marca); font-size: clamp(28px, 8vw, 34px); font-weight: 700; line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
+.fase__titulo span { display: inline-block; white-space: pre; }
+.fase__texto { margin: 0; max-width: 300px; color: var(--texto-suave); font-size: var(--t-md); line-height: 1.5; text-wrap: pretty; }
+
+/* o trilho com as partes */
+.fase__trilho { position: relative; width: min(330px, 88%); height: 52px; margin: 18px 0 22px; }
+.fase__linha { position: absolute; left: 0; right: 0; top: 9px; height: 2px; border-radius: 2px; background: rgba(198, 165, 106, .22); }
+.fase__linha i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, #E8D9B9, #C6A56A); }
+.fase__no { position: absolute; top: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.fase__bola { position: relative; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #FFFDF8; border: 2px solid rgba(198, 165, 106, .4); color: #FFFDF8; }
+.fase__no--feita .fase__bola { background: #C6A56A; border-color: #C6A56A; }
+.fase__no--agora .fase__bola { border-color: #C6A56A; }
+.fase__bola-luz { position: absolute; inset: 3px; border-radius: 50%; background: #C6A56A; }
+.fase__onda { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #C6A56A; }
+.fase__no small { font-size: 11px; font-weight: 600; color: var(--texto-suave); white-space: nowrap; }
+.fase__no--agora small { color: var(--texto); font-weight: 800; }
+.fase__tempo { position: relative; width: 64px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(198, 165, 106, .2); }
+.fase__tempo i { position: absolute; inset: 0; background: #C6A56A; transform-origin: left; }
+.fase__toque { margin-top: 10px; font-size: 12px; color: var(--texto-suave); }
+
+/* topo das perguntas: um trecho por parte */
+.fase-barra { flex: 1; margin: 0 var(--e-3); display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.fase-barra__trechos { display: flex; gap: 5px; width: 100%; }
+.fase-barra__trechos span { position: relative; flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: var(--ml-nude-medio, #E5D9C4); }
+.fase-barra__trechos i { position: absolute; inset: 0; border-radius: 4px; background: var(--ml-dourado, #C6A56A); transform-origin: left; }
+.fase-barra__nome { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+
+@media (prefers-reduced-motion: reduce) { .fase__halo { animation: none; } }

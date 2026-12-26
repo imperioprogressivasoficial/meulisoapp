@@ -33,34 +33,40 @@
 .imp-link { display: block; margin: var(--e-4) auto 0; background: none; border: 0; color: var(--acento-texto); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .imp-nota { margin: var(--e-4) 0 0; padding: 14px 16px; border-radius: 16px; background: var(--ml-nude); color: var(--texto); line-height: 1.5; }
 
-/* kits e produtos (sem foto: ícone de câmera no lugar) */
-.imp-kits { display: flex; flex-direction: column; gap: var(--e-3); }
+/* kits e produtos: blocos em grade de dois, foto em cima */
+.imp-kits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .imp-kit {
-  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px 12px 12px; text-align: left; cursor: pointer;
-  border-radius: 20px; background: var(--ml-nude); border: 2px solid transparent; font: inherit; color: var(--texto);
-  transition: background .3s ease, border-color .3s ease, transform .15s ease;
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 14px; text-align: left; cursor: pointer;
+  border-radius: 22px; background: var(--ml-nude); border: 2px solid transparent; font: inherit; color: var(--texto);
+  transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
 }
-.imp-kit:active { transform: scale(.98); }
-.imp-kit--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); }
-.imp-kit__foto {
-  flex: none; width: 88px; height: 88px; border-radius: 18px; overflow: hidden; background: #fff;
-  box-shadow: 0 0 0 1px rgba(46, 38, 30, .06);
-}
-.imp-kit__foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.imp-kit:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+.imp-kit--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); box-shadow: 0 10px 24px rgba(198, 165, 106, .22); }
+.imp-kit__foto { position: relative; display: block; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(46, 38, 30, .06); }
+.imp-kit__foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .imp-kit--sel .imp-kit__foto img { transform: scale(1.06); }
-.imp-kit__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.imp-kit__texto strong { font-size: 16px; line-height: 1.25; }
-.imp-kit__texto > span { font-size: 13px; line-height: 1.4; color: var(--texto-suave); }
-.imp-kit__texto .imp-kit__itens { font-size: 12px; color: var(--texto-fraco, #8C7F6E); }
+.imp-kit__nome { padding: 0 4px; font-size: 14px; line-height: 1.25; font-weight: 700; text-wrap: balance; }
 .imp-kit__selo {
-  align-self: flex-start; margin-bottom: 2px; padding: 3px 8px; border-radius: 999px; background: var(--fundo, #FFFDF8);
-  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--acento-texto);
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 253, 248, .94);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--acento-texto);
 }
 .imp-kit__marca {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-  border: 1.5px solid var(--ml-nude-medio, #D9CBB0); color: var(--ml-sobre-dourado);
+  position: absolute; top: 16px; right: 16px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 253, 248, .92); border: 1.5px solid var(--ml-nude-medio, #D9CBB0); color: var(--ml-sobre-dourado);
 }
 .imp-kit--sel .imp-kit__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
+
+/* "Esperava mais": o que não agradou */
+.imp-esperava { display: flex; flex-wrap: wrap; gap: 10px; }
+.imp-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 999px; cursor: pointer;
+  background: var(--ml-nude); border: 2px solid transparent; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--texto);
+  transition: background .25s ease, border-color .25s ease;
+}
+.imp-chip--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); }
+.imp-chip__marca { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ml-nude-medio, #D9CBB0); color: var(--ml-sobre-dourado); }
+.imp-chip--sel .imp-chip__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
+.imp-esperava + .imp-comentario { margin-top: var(--e-4); }
 
 /* produtos em casa */
 .imp-casa .ob-tile { min-height: 112px; }

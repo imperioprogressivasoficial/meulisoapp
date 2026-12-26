@@ -40,15 +40,6 @@ export const PROCEDIMENTOS = [
   { id: 'nao-sei', rotulo: 'Não sei o nome', detalhe: 'Tudo bem, o plano funciona do mesmo jeito' },
 ] as const
 
-export const QUANDO = [
-  { id: 'hoje', rotulo: 'Hoje', dias: 0 },
-  { id: 'ontem', rotulo: 'Ontem', dias: 1 },
-  { id: 'semana', rotulo: 'Nesta semana', dias: 4 },
-  { id: '2-semanas', rotulo: 'Há 1 ou 2 semanas', dias: 10 },
-  { id: 'mes', rotulo: 'Há 3 ou 4 semanas', dias: 25 },
-  { id: 'mais', rotulo: 'Faz mais de um mês', dias: 45 },
-] as const
-
 export const TRATAMENTO = [
   { id: 'sim', rotulo: 'Sim, fiz um tratamento junto' },
   { id: 'nao', rotulo: 'Não, só a progressiva' },
@@ -59,6 +50,16 @@ export const RESULTADO = [
   { id: 'amei', rotulo: 'Amei', detalhe: 'Ficou do jeito que eu queria', emoji: '😍' },
   { id: 'gostei', rotulo: 'Gostei', detalhe: 'Ficou bom', emoji: '🙂' },
   { id: 'esperava-mais', rotulo: 'Esperava mais', detalhe: 'Alguma coisa não ficou como eu queria', emoji: '😕' },
+] as const
+
+/** Quem marcou "Esperava mais": o que não agradou (vai para o relatório da unidade, junto do comentário). */
+export const ESPERAVA = [
+  { id: 'mais-liso', rotulo: 'Esperava mais liso' },
+  { id: 'frizz', rotulo: 'Ficou com frizz ou volume' },
+  { id: 'brilho', rotulo: 'Faltou brilho' },
+  { id: 'desigual', rotulo: 'Raiz e pontas ficaram diferentes' },
+  { id: 'sem-movimento', rotulo: 'Ficou sem movimento' },
+  { id: 'outro', rotulo: 'Outra coisa' },
 ] as const
 
 /* ---------- produtos que ela tem em casa (tipos, sem marca) ---------- */
@@ -98,9 +99,7 @@ export const linkComprar = (ids: string[], nome?: string) => {
 }
 
 /* ---------- respostas → dados do plano ---------- */
-const somaDias = (dia: string, n: number) => new Date(Date.parse(dia + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86_400_000)
-export const dataDaProgressiva = (quando: string, hoje: string) => somaDias(hoje, -(QUANDO.find((q) => q.id === quando)?.dias ?? 0))
 
 /** Preenche o perfil de cabelo com o que a progressiva já diz (alisamento e quando foi). */
 export function aplicarProgressiva(r: RespostasOnboarding, data: string, hoje: string): Partial<RespostasOnboarding> {
@@ -110,8 +109,12 @@ export function aplicarProgressiva(r: RespostasOnboarding, data: string, hoje: s
 }
 
 /* ---------- perguntas do link da Império (telas em screens/cliente/PerguntasImperio.tsx) ---------- */
-export type IdImperio = 'imp-unidade' | 'imp-quando' | 'imp-procedimento' | 'imp-tratamento' | 'imp-atendimento' | 'imp-resultado' | 'imp-comprou' | 'imp-outra' | 'imp-kit' | 'imp-indicacao' | 'imp-casa'
-export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-quando', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-comprou', 'imp-outra', 'imp-kit', 'imp-casa', 'imp-indicacao']
+/**
+ * O link/QR Code só chega a quem fez a progressiva hoje na unidade: o app já conta a data como hoje (não pergunta).
+ * Depois de "Esperava mais", uma tela pergunta o que não agradou.
+ */
+export type IdImperio = 'imp-unidade' | 'imp-procedimento' | 'imp-tratamento' | 'imp-atendimento' | 'imp-resultado' | 'imp-esperava' | 'imp-comprou' | 'imp-outra' | 'imp-kit' | 'imp-indicacao' | 'imp-casa'
+export const ORDEM_IMPERIO: IdImperio[] = ['imp-unidade', 'imp-procedimento', 'imp-tratamento', 'imp-atendimento', 'imp-resultado', 'imp-esperava', 'imp-comprou', 'imp-outra', 'imp-kit', 'imp-casa', 'imp-indicacao']
 export const ehImperio = (e: string): e is IdImperio => (ORDEM_IMPERIO as string[]).includes(e)
 
 /**
@@ -121,6 +124,7 @@ export const ehImperio = (e: string): e is IdImperio => (ORDEM_IMPERIO as string
 export function pularImperio(id: IdImperio, r: RespostasOnboarding, unidadeDoLink?: string) {
   const i = r.imperio
   if (id === 'imp-unidade') return !!unidadeDoLink
+  if (id === 'imp-esperava') return i?.resultado !== 'esperava-mais'
   if (id === 'imp-outra') return !(i?.comprou === true && i.marca === 'outra')
   if (id === 'imp-kit') return !(i?.comprou === true && i.marca === 'imperio')
   if (id === 'imp-casa' || id === 'imp-indicacao') return i?.comprou === true && i.marca === 'imperio'

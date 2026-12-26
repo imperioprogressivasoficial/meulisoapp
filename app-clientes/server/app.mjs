@@ -21,6 +21,9 @@ import { rodarPosProgressiva } from './posprogressiva.mjs'
 import { ESQUEMA_KIWIFY, acessoDe, aplicarEvento, assinaturaValida, lerEvento } from './kiwify.mjs'
 import { HORA_PADRAO, chavesVapid, criarEnvioPush, guardarInscricao, guardarLembretes, rodarLembretes, validarAgenda, validarInscricao } from './lembretes.mjs'
 
+/** Rótulos de "Esperava mais" (os mesmos de ESPERAVA em src/data/imperio.ts). */
+const ESPERAVA = { 'mais-liso': 'esperava mais liso', frizz: 'frizz ou volume', brilho: 'faltou brilho', desigual: 'raiz e pontas diferentes', 'sem-movimento': 'sem movimento', outro: 'outra coisa' }
+
 const scrypt = promisify(crypto.scrypt)
 const COOKIE = 'ml_sessao'
 const DIAS_SESSAO = 60
@@ -833,7 +836,10 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
         }
         if (i.comprou === false) g.naoComprou++
         if (i.querComprar === true) g.querComprar++
-        const texto = typeof i.comentario === 'string' ? i.comentario.trim().slice(0, 400) : ''
+        // "Esperava mais": o que não agradou entra no começo do comentário
+        const motivos = Array.isArray(i.esperava) ? i.esperava.map((m) => ESPERAVA[m]).filter(Boolean) : []
+        const partes = [motivos.length ? `Esperava mais: ${motivos.join(', ')}.` : '', typeof i.esperavaTexto === 'string' ? i.esperavaTexto.trim() : '', typeof i.comentario === 'string' ? i.comentario.trim() : '']
+        const texto = partes.filter(Boolean).join(' ').slice(0, 600)
         if ((texto || i.resultado === 'esperava-mais') && imperio.comentarios.length < 15)
           imperio.comentarios.push({ unidade: un, nota: i.atendimento ?? null, resultado: i.resultado ?? null, texto, dia: c.criado_em.slice(0, 10) })
       }

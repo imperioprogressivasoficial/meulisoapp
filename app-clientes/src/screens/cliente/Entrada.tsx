@@ -12,7 +12,9 @@ import { Intro } from './Intro'
 import { MontandoCronograma } from './MontandoCronograma'
 import { segurarEntrada } from '../../lib/segurarEntrada'
 import { faseDoEstado } from '../../data/metodo'
-import { Alinhar, CriandoConta, FichaDoFio, FioNome, Presente, Privacidade, SuaFase } from './Momentos'
+import { Alinhar, CriandoConta, FichaDoFio, FioDesenhado, Presente, Privacidade, SuaFase } from './Momentos'
+import { AberturaFase, BarraFases } from './Fases'
+import { FASES_GERAL, FASES_IMPERIO, type IdFase } from '../../data/fases'
 import { EntendaFio } from './EntendaFio'
 import { VoceSabia, type IdSaiba } from './VoceSabia'
 import { festejar } from '../../ds/confete'
@@ -23,24 +25,29 @@ import { urlLocal, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
 import { BoasVindasImperio, CorpoImperio } from './PerguntasImperio'
-import { DIAS_IMPERIO, ORDEM_IMPERIO, ehImperio, esquecerConvite, lerConvite, pularImperio, type IdImperio } from '../../data/imperio'
+import { DIAS_IMPERIO, ORDEM_IMPERIO, aplicarProgressiva, ehImperio, esquecerConvite, lerConvite, pularImperio, type IdImperio } from '../../data/imperio'
 import './entrada.css'
 
 /* ---------- etapas: boas-vindas, perguntas (uma por tela), plano e conta ---------- */
 type Passagem = 'privacidade' | 'fio' | 'entenda' | 'ficha' | 'alinhar' | 'fase' | 'presente'
-type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro' | 'cadastro-whats' | 'cadastro-senha' | 'cadastro-niver' | 'criando'
+/** Telas que abrem cada parte do primeiro acesso (Fases.tsx). */
+type AberturaParte = 'fase-experiencia' | 'fase-cabelo' | 'fase-plano' | 'fase-conta'
+type Etapa = 'boas-vindas' | IdPergunta | IdImperio | IdSaiba | Passagem | AberturaParte | 'montando' | 'plano' | 'conta' | 'entrar' | 'esqueci' | 'telefone' | 'codigo' | 'cadastro' | 'cadastro-whats' | 'cadastro-senha' | 'cadastro-niver' | 'criando'
 /**
- * Questionário: privacidade primeiro, uma pergunta por tela e, entre elas, telas de passagem sobre o fio
- * (o fio com o nome dela, "Você sabia?", a ficha do fio e deslizar para alinhar).
+ * O primeiro acesso em partes, cada uma aberta por uma tela de passagem:
+ * início (privacidade e nome) → [Império: como foi hoje] → Entenda o seu fio → O seu cabelo (perguntas, com
+ * "Você sabia?" e deslizar para alinhar no meio) → O seu plano (ficha, plano e presente) → A sua conta.
  */
-const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = {
-  nome: ['fio', 'entenda'], cabelo: ['saber-formato'], estado: ['saber-dano'], incomodos: ['alinhar'], lembretes: ['ficha'],
-}
-const QUIZ: Etapa[] = (['privacidade'] as Etapa[]).concat(ORDEM_ONBOARDING.flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])]), 'plano')
-/** Clientes da Império (link/QR Code): logo depois da privacidade, as perguntas do atendimento e do pós-progressiva. */
-const QUIZ_IMPERIO: Etapa[] = ['privacidade', ...ORDEM_IMPERIO, ...QUIZ.slice(1)]
+const DEPOIS: Partial<Record<IdPergunta, Etapa[]>> = { cabelo: ['saber-formato'], estado: ['saber-dano'], incomodos: ['alinhar'] }
+const CABELO: Etapa[] = ORDEM_ONBOARDING.filter((id) => id !== 'nome').flatMap((id): Etapa[] => [id, ...(DEPOIS[id] ?? [])])
+const ENTENDA_ATE_PLANO: Etapa[] = ['fio', 'entenda', 'fase-cabelo', ...CABELO, 'fase-plano', 'ficha', 'plano']
+const QUIZ: Etapa[] = ['privacidade', 'nome', ...ENTENDA_ATE_PLANO]
+/** Clientes da Império (link/QR Code): depois do nome, como foi o atendimento de hoje. */
+const QUIZ_IMPERIO: Etapa[] = ['privacidade', 'nome', 'fase-experiencia', ...ORDEM_IMPERIO, ...ENTENDA_ATE_PLANO]
+/** Onde começa cada parte (a conta começa no cadastro). */
+const INICIO_PARTE: Record<Exclude<IdFase, 'conta'>, Etapa> = { experiencia: 'fase-experiencia', entenda: 'fio', cabelo: 'fase-cabelo', plano: 'fase-plano' }
 /** Telas que só passam (sem botão de voltar para elas). */
-const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar', 'criando']
+const SO_PASSA: Etapa[] = ['montando', 'fio', 'alinhar', 'criando', 'fase-experiencia', 'fase-cabelo', 'fase-plano', 'fase-conta']
 /** Cadastro (com servidor) em etapas curtas: nome e e-mail, WhatsApp, senha, aniversário. */
 const CADASTRO: Etapa[] = ['cadastro', 'cadastro-whats', 'cadastro-senha', 'cadastro-niver']
 const ehSaiba = (e: Etapa): e is IdSaiba => e === 'saber-formato' || e === 'saber-dano'
@@ -106,7 +113,7 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
         ...(['faseResgate', 'faseFortalecimento', 'faseEquilibrio'] as ChaveFoto[]).map(urlLocal),
         ...(['tipoLiso', 'tipoOndulado', 'tipoCacheado', 'tipoCrespo', 'incFrizz', 'incVolume', 'incDefinicao', 'incPontas', 'incQuebra', 'incOleosidade', 'incBrilho', 'incQueda',
           'comprimentoCurto', 'comprimentoMedio', 'comprimentoLongo', 'comprimentoMuitoLongo', 'fioSaudavel', 'fioRessecado', 'fioDanificado', 'calorNunca', 'calorAsVezes', 'calorSempre', 'mechaAntes'] as ChaveFoto[]).map(urlMenor),
-        ...Array.from({ length: 39 }, (_, i) => `${base}img/mecha/q${String(i + 1).padStart(2, '0')}.webp`),
+        `${base}img/mecha/q01.webp`, `${base}img/mecha/q39.webp`,
         ...['raiz', 'ciclo', 'anatomia', 'dano'].map((n) => `${base}img/jornada/${n}-640.webp`),
       ]
       urls.forEach((u) => { const img = new Image(); img.decoding = 'async'; img.src = u })
@@ -160,9 +167,15 @@ export function Entrada() {
   // veio pelo link/QR Code da Império?
   const [convite] = useState(lerConvite)
   const quiz = convite ? QUIZ_IMPERIO : QUIZ
+  const fases = convite ? FASES_IMPERIO : FASES_GERAL
 
-  // respostas do perfil de cabelo (e, para a Império, do atendimento)
-  const [r, setR] = useState<RespostasOnboarding>(() => (convite?.unidade ? { ...vazio(), imperio: { unidade: convite.unidade } } : vazio()))
+  // respostas do perfil de cabelo (e, para a Império, do atendimento). O QR Code é entregue no dia da progressiva:
+  // a data já conta como hoje (não perguntamos).
+  const [r, setR] = useState<RespostasOnboarding>(() => {
+    if (!convite) return vazio()
+    const hoje = hojeISO()
+    return { ...vazio(), ...aplicarProgressiva(vazio(), hoje, hoje), pos: { dataProgressiva: hoje }, imperio: convite.unidade ? { unidade: convite.unidade } : {} }
+  })
   const mudar = (p: Partial<RespostasOnboarding>) => setR((x) => ({ ...x, ...p }))
   // a escolha avança depois de um instante: lê as respostas já atualizadas
   const rAtual = useRef(r)
@@ -215,7 +228,7 @@ export function Entrada() {
     }
     let i = quiz.indexOf(de) + 1
     const pula = (e: Etapa) => (ehPergunta(e) && (pularPergunta(e, r) || (e === 'ultima' && !!r.pos?.dataProgressiva)))
-      || (ehImperio(e) && pularImperio(e, r, convite?.unidade)) || (e === 'fio' && !r.apelido?.trim())
+      || (ehImperio(e) && pularImperio(e, r, convite?.unidade))
     while (i < quiz.length && pula(quiz[i]!)) i++
     const proxima: Etapa = (quiz[i] ?? 'plano') === 'plano' ? 'montando' : quiz[i]!
     setDirecao(1)
@@ -257,11 +270,28 @@ export function Entrada() {
   else if (ehSaiba(etapa))
     tela = <VoceSabia id={etapa} r={r} avancar={() => avancarDe(etapa)} />
   else if (etapa === 'presente')
-    tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} imperio={!!convite} avancar={() => irPara(modoNuvem() ? 'cadastro' : 'conta')} />
+    tela = <Presente nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} imperio={!!convite} avancar={() => irPara('fase-conta')} />
+  else if (etapa === 'fase-conta')
+    tela = <AberturaFase fases={fases} atual="conta" titulo="Falta só guardar tudo isso" texto="Crie a sua conta para não perder o seu plano. Leva menos de 1 minuto."
+      aoTerminar={() => {
+        const prox: Etapa = modoNuvem() ? 'cadastro' : 'conta'
+        if (prox === 'cadastro') preencherCadastro(r)
+        setDirecao(1); setHistorico((h) => (h[h.length - 1] === 'fase-conta' ? [...h, prox] : h)); window.scrollTo({ top: 0 })
+      }} />
+  else if (etapa === 'fase-experiencia')
+    tela = <AberturaFase fases={fases} atual="experiencia" titulo={`${primeiroNomeDe(r.apelido ?? '') || 'Agora'}, conta pra gente como foi hoje`}
+      texto="Perguntas rápidas sobre a sua progressiva. As respostas vão para a equipe da sua unidade." aoTerminar={() => avancarDe('fase-experiencia')} />
+  else if (etapa === 'fase-cabelo')
+    tela = <AberturaFase fases={fases} atual="cabelo" titulo="Agora vamos planejar o seu cuidado"
+      texto="Me conta como o seu cabelo é. Com isso, o app monta o seu cronograma." aoTerminar={() => avancarDe('fase-cabelo')} />
+  else if (etapa === 'fase-plano')
+    tela = <AberturaFase fases={fases} atual="plano" titulo={r.apelido?.trim() ? `Pronto, ${primeiroNomeDe(r.apelido)}. Hora do seu plano` : 'Pronto. Hora do seu plano'}
+      texto="Juntamos tudo o que você contou para montar o seu cuidado." aoTerminar={() => avancarDe('fase-plano')} />
   else if (etapa === 'privacidade')
     tela = <Privacidade aoAceitar={() => { setAceite(true); avancarDe('privacidade') }} />
   else if (etapa === 'fio')
-    tela = <FioNome nome={primeiroNomeDe(r.apelido ?? '')} aoTerminar={() => avancarDe('fio')} />
+    tela = <AberturaFase fases={fases} atual="entenda" visual={<FioDesenhado />} titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, cada fio conta uma história` : 'Cada fio conta uma história'}
+      texto="Em poucos minutos, você vai entender o seu cabelo como nunca te explicaram." aoTerminar={() => avancarDe('fio')} />
   else if (etapa === 'entenda')
     tela = <EntendaFio aoTerminar={() => avancarDe('entenda')} aoVoltar={voltar} />
   else if (etapa === 'ficha')
@@ -514,23 +544,27 @@ export function Entrada() {
     )
   }
 
-  const passo = quiz.indexOf(etapa)
-  const podePular = ehPergunta(etapa) && OPCIONAL[etapa]
-  const passoCad = CADASTRO.indexOf(etapa)
+  /** Em que parte ela está e quanto dessa parte já foi (para o topo). */
+  const parteDe = (e: Etapa): { id: IdFase | null; fracao: number } | null => {
+    const c = CADASTRO.indexOf(e)
+    if (c >= 0) return modoNuvem() ? { id: 'conta', fracao: (c + 1) / CADASTRO.length } : null
+    if (e === 'presente') return { id: 'plano', fracao: 1 }
+    const i = quiz.indexOf(e)
+    if (i < 0) return null
+    let id: IdFase | null = null, ini = 0, fim = quiz.length
+    const comInicio = fases.filter((f) => f.id !== 'conta').map((f) => ({ id: f.id, s: quiz.indexOf(INICIO_PARTE[f.id as Exclude<IdFase, 'conta'>]) })).filter((x) => x.s >= 0)
+    comInicio.forEach((x, k) => { if (x.s <= i) { id = x.id; ini = x.s; fim = comInicio[k + 1]?.s ?? quiz.length } })
+    return { id, fracao: id ? (i - ini + 1) / Math.max(1, fim - ini) : 0 }
+  }
+  const parte = parteDe(etapa)
+  // o nome abre o caminho e aparece nas perguntas seguintes: não dá para pular
+  const podePular = ehPergunta(etapa) && etapa !== 'nome' && OPCIONAL[etapa]
   return (
     <div className="ob">
-      {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda', 'fase', 'criando'].includes(etapa) && (
+      {!['boas-vindas', 'montando', 'fio', 'alinhar', 'entenda', 'fase', 'criando', ...SO_PASSA].includes(etapa) && (
         <header className="ob-topo">
           <button className="ob-voltar" onClick={voltar} aria-label="Voltar"><ChevronLeft size={22} /></button>
-          {passo >= 0 && (ehPergunta(etapa) || ehImperio(etapa)) ? (
-            <div className="ob-barra" role="progressbar" aria-label={`Passo ${passo + 1} de ${quiz.length}`} aria-valuemin={0} aria-valuemax={quiz.length} aria-valuenow={passo + 1}>
-              <motion.span initial={false} animate={{ width: `${((passo + 1) / quiz.length) * 100}%` }} transition={TRANSICAO} />
-            </div>
-          ) : passoCad >= 0 && modoNuvem() ? (
-            <div className="ob-cad-passos" role="progressbar" aria-label={`Cadastro: etapa ${passoCad + 1} de ${CADASTRO.length}`} aria-valuemin={1} aria-valuemax={CADASTRO.length} aria-valuenow={passoCad + 1}>
-              {CADASTRO.map((c, i) => <span key={c} className={i < passoCad ? 'feito' : i === passoCad ? 'agora' : ''}><motion.i initial={false} animate={{ scaleX: i <= passoCad ? 1 : 0 }} transition={TRANSICAO} /></span>)}
-            </div>
-          ) : <span />}
+          {parte ? <BarraFases fases={fases} atual={parte.id} fracao={parte.fracao} /> : <span />}
           {podePular ? <button className="ob-pular" onClick={() => avancarDe(etapa)}>Pular</button> : <span className="ob-topo__espaco" />}
         </header>
       )}

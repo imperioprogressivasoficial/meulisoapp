@@ -33,6 +33,8 @@
 .ent-abre__simbolo { margin-bottom: var(--e-4); }
 .ent-abre__antes { color: var(--acento-texto); font-weight: 600; font-size: var(--t-md); letter-spacing: .01em; }
 .ent-abre__titulo { font-family: var(--fonte-marca); font-weight: 700; font-size: clamp(28px, 8vw, 34px); line-height: 1.12; letter-spacing: -.02em; max-width: 12ch; text-wrap: balance; }
+.ent-abre__titulo--duas { max-width: none; display: flex; flex-direction: column; align-items: center; }
+.ent-abre__titulo--duas span { display: block; white-space: nowrap; }
 .ent-abre__linha { display: block; width: 72px; height: 3px; margin-top: var(--e-5); border-radius: 999px; background: var(--ml-dourado); transform-origin: left; }
 
 /* ficha da etapa: o que repõe, onde age e como deixa o fio */

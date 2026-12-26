@@ -9,10 +9,10 @@ import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { urlLocal, type ChaveFoto } from '../../data/fotos'
 import {
-  CASA, DIAS_IMPERIO, KITS, LOJA, PROCEDIMENTOS, QUANDO, RESULTADO, TRATAMENTO, UNIDADES,
-  aplicarProgressiva, dataDaProgressiva, linkComprar, type IdImperio, type KitImperio,
+  CASA, DIAS_IMPERIO, ESPERAVA, KITS, LOJA, PROCEDIMENTOS, RESULTADO, TRATAMENTO, UNIDADES,
+  linkComprar, type IdImperio, type KitImperio,
 } from '../../data/imperio'
-import { hojeISO } from '../../lib/regras'
+import { primeiroNomeDe } from '../../data/perfilCabelo'
 import type { RespostasOnboarding } from '../../types'
 import { Escolha, Pergunta } from './PerguntasCabelo'
 import './imperio.css'
@@ -93,21 +93,20 @@ export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
   )
 }
 
-/* ---------- kit ou produto (sem foto: ícone de câmera no lugar) ---------- */
-export function KitTile({ k, selecionado, onClick }: { k: KitImperio; selecionado?: boolean; onClick?: () => void }) {
+/* ---------- kit ou produto: bloco com a foto em cima, em grade de dois ---------- */
+export function KitTile({ k, selecionado, onClick, ordem = 0 }: { k: KitImperio; selecionado?: boolean; onClick?: () => void; ordem?: number }) {
+  const base = import.meta.env.BASE_URL
   return (
-    <button type="button" className={`imp-kit${selecionado ? ' imp-kit--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}>
+    <motion.button type="button" className={`imp-kit${selecionado ? ' imp-kit--sel' : ''}`} aria-pressed={selecionado} onClick={onClick}
+      initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.08 + ordem * 0.07, duration: 0.5, ease: [0.22, 0.7, 0.2, 1] }}
+      whileTap={{ scale: 0.97 }}>
       <span className="imp-kit__foto" aria-hidden>
-        <img src={`${import.meta.env.BASE_URL}img/kits/${k.id}-240.webp`} srcSet={`${import.meta.env.BASE_URL}img/kits/${k.id}-240.webp 240w, ${import.meta.env.BASE_URL}img/kits/${k.id}.webp 480w`} sizes="88px" alt="" loading="lazy" decoding="async" />
+        <img src={`${base}img/kits/${k.id}-240.webp`} srcSet={`${base}img/kits/${k.id}-240.webp 240w, ${base}img/kits/${k.id}.webp 480w`} sizes="(max-width: 600px) 45vw, 220px" alt="" loading="lazy" decoding="async" />
+        {k.indicadoPos && <small className="imp-kit__selo">Pós-progressiva</small>}
       </span>
-      <span className="imp-kit__texto">
-        {k.indicadoPos && <small className="imp-kit__selo">Indicado após a progressiva</small>}
-        <strong>{k.nome}</strong>
-        <span>{k.resumo}</span>
-        {k.itens && <span className="imp-kit__itens">{k.itens.join(' · ')}</span>}
-      </span>
+      <strong className="imp-kit__nome">{k.nome}</strong>
       <span className="imp-kit__marca" aria-hidden>{selecionado && <Check size={14} strokeWidth={3} />}</span>
-    </button>
+    </motion.button>
   )
 }
 
@@ -135,25 +134,10 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
           </div>
         </>
       )
-    case 'imp-quando':
-      return (
-        <>
-          <Pergunta titulo="Quando você fez a sua progressiva?" texto="É a partir desse dia que o app conta as fases do seu pós-progressiva." />
-          <div className="ob-lista" role="radiogroup" aria-label="Quando foi a progressiva">
-            {QUANDO.map((q) => {
-              const data = dataDaProgressiva(q.id, hojeISO())
-              return (
-                <Escolha key={q.id} rotulo={q.rotulo} selecionada={pos.dataProgressiva === data}
-                  onClick={() => { mudar({ pos: { ...pos, dataProgressiva: data }, ...aplicarProgressiva(r, data, hojeISO()) }); setTimeout(avancar, 260) }} />
-              )
-            })}
-          </div>
-        </>
-      )
     case 'imp-procedimento':
       return (
         <>
-          <Pergunta titulo="Qual procedimento você fez?" />
+          <Pergunta titulo={r.apelido?.trim() ? `${primeiroNomeDe(r.apelido)}, qual progressiva você fez hoje?` : 'Qual progressiva você fez hoje?'} />
           <div className="ob-lista" role="radiogroup" aria-label="Procedimento">
             {PROCEDIMENTOS.map((p) => <Escolha key={p.id} rotulo={p.rotulo} detalhe={p.detalhe} selecionada={i.procedimento === p.id} onClick={() => escolherI({ procedimento: p.id })} />)}
           </div>
@@ -171,8 +155,8 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
     case 'imp-atendimento':
       return (
         <>
-          <Pergunta titulo="Como foi o seu atendimento?" texto="Toque nas estrelas. Sua resposta vai direto para a equipe." />
-          <div className="imp-estrelas" role="radiogroup" aria-label="Nota do atendimento">
+          <Pergunta titulo="Como foi a sua experiência?" texto="Toque nas estrelas. Sua resposta vai direto para a equipe." />
+          <div className="imp-estrelas" role="radiogroup" aria-label="Nota da experiência">
             {[1, 2, 3, 4, 5].map((n) => (
               <motion.button key={n} type="button" role="radio" aria-checked={i.atendimento === n} aria-label={`${n} de 5`} whileTap={{ scale: 0.86 }}
                 className={`imp-estrela${(i.atendimento ?? 0) >= n ? ' imp-estrela--on' : ''}`} onClick={() => mudarI({ atendimento: n })}>
@@ -184,7 +168,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
             <p className="imp-estrelas__rotulo">{['', 'Poxa, sentimos muito', 'Dá para melhorar', 'Foi bom', 'Muito bom', 'Perfeito!'][i.atendimento]}</p>
           )}
           {comentando ? (
-            <textarea className="imp-comentario" rows={3} maxLength={400} placeholder="Quer contar mais? (opcional)" value={i.comentario ?? ''} onChange={(e) => mudarI({ comentario: e.target.value })} aria-label="Comentário sobre o atendimento" />
+            <textarea className="imp-comentario" rows={3} maxLength={400} placeholder="Quer contar mais? (opcional)" value={i.comentario ?? ''} onChange={(e) => mudarI({ comentario: e.target.value })} aria-label="Comentário sobre a experiência" />
           ) : i.atendimento !== undefined && (
             <button type="button" className="imp-link" onClick={() => setComentando(true)}>Quero deixar um comentário</button>
           )}
@@ -198,17 +182,34 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
           <div className="ob-lista" role="radiogroup" aria-label="Resultado">
             {RESULTADO.map((o) => (
               <Escolha key={o.id} emoji={o.emoji} rotulo={o.rotulo} detalhe={o.detalhe} selecionada={i.resultado === o.id}
-                onClick={() => (o.id === 'esperava-mais' ? mudarI({ resultado: o.id }) : escolherI({ resultado: o.id }))} />
+                onClick={() => escolherI(o.id === 'esperava-mais' ? { resultado: o.id } : { resultado: o.id, esperava: undefined, esperavaTexto: undefined })} />
             ))}
           </div>
-          {i.resultado === 'esperava-mais' && (
-            <>
-              <p className="imp-nota">Obrigada por contar. A sua unidade vai receber o seu retorno. Se quiser, fale com a equipe da unidade: eles podem avaliar o seu cabelo e te orientar.</p>
-              <div className="ob-rodape"><Botao onClick={avancar}>Continuar</Botao></div>
-            </>
-          )}
         </>
       )
+    case 'imp-esperava': {
+      const marcados = i.esperava ?? []
+      return (
+        <>
+          <Pergunta titulo="O que você esperava?" texto="Conta pra gente o que não te agradou. Vai direto para a equipe da sua unidade, para cuidar de você." />
+          <div className="imp-esperava" role="group" aria-label="O que não agradou">
+            {ESPERAVA.map((o, k) => {
+              const sel = marcados.includes(o.id)
+              return (
+                <motion.button key={o.id} type="button" aria-pressed={sel} className={`imp-chip${sel ? ' imp-chip--sel' : ''}`} onClick={() => mudarI({ esperava: alternar(marcados, o.id) })}
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 + k * 0.05, duration: 0.4 }} whileTap={{ scale: 0.96 }}>
+                  <span className="imp-chip__marca" aria-hidden>{sel && <Check size={12} strokeWidth={3} />}</span>
+                  {o.rotulo}
+                </motion.button>
+              )
+            })}
+          </div>
+          <textarea className="imp-comentario" rows={3} maxLength={400} placeholder="Quer contar mais? (opcional)" value={i.esperavaTexto ?? ''} onChange={(e) => mudarI({ esperavaTexto: e.target.value })} aria-label="O que você esperava" />
+          <p className="imp-nota">Se quiser, a equipe da sua unidade pode avaliar o seu cabelo e te orientar.</p>
+          <div className="ob-rodape"><Botao onClick={avancar} disabled={!marcados.length && !i.esperavaTexto?.trim()}>Continuar</Botao></div>
+        </>
+      )
+    }
     case 'imp-comprou':
       return (
         <>
@@ -239,7 +240,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
         <>
           <Pergunta titulo="Qual kit a profissional te recomendou?" texto="Marque o que você levou. Pode ser mais de um." />
           <div className="imp-kits">
-            {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={(pos.produtos ?? []).includes(k.id)} onClick={() => mudar({ pos: { ...pos, produtos: alternar(pos.produtos, k.id) } })} />)}
+            {KITS.map((k, n) => <KitTile key={k.id} k={k} ordem={n} selecionado={(pos.produtos ?? []).includes(k.id)} onClick={() => mudar({ pos: { ...pos, produtos: alternar(pos.produtos, k.id) } })} />)}
           </div>
           <div className="ob-rodape"><Botao onClick={avancar}>{pos.produtos?.length ? 'Continuar' : 'Não lembro, continuar'}</Botao></div>
         </>
@@ -250,7 +251,7 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
         <>
           <Pergunta titulo="Para o seu liso durar mais" texto="Os produtos certos em casa fazem a progressiva durar mais. Marque os que te interessam e fale com a Império." />
           <div className="imp-kits">
-            {KITS.map((k) => <KitTile key={k.id} k={k} selecionado={marcados.includes(k.id)} onClick={() => mudarI({ interesse: alternar(marcados, k.id) })} />)}
+            {KITS.map((k, n) => <KitTile key={k.id} k={k} ordem={n} selecionado={marcados.includes(k.id)} onClick={() => mudarI({ interesse: alternar(marcados, k.id) })} />)}
           </div>
           <BotaoLink className="imp-indica__comprar" href={linkComprar(marcados, r.apelido?.trim() || undefined)} target="_blank" rel="noreferrer"
             onClick={() => { mudarI({ querComprar: true, interesse: marcados }); setTimeout(avancar, 400) }}>

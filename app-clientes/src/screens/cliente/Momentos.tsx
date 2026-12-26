@@ -60,7 +60,7 @@ export function Privacidade({ aoAceitar }: { aoAceitar: () => void }) {
 /* ---------- 2. Cada fio conta uma história ---------- */
 /** Um fio dourado se desenha devagar, ondulado no começo e alinhado no fim; depois um reflexo de luz corre por ele. */
 const CAMINHO_FIO = 'M6 52 C 30 12, 52 12, 70 40 S 108 70, 128 42 S 168 26, 196 38 S 226 40, 234 40'
-function FioDesenhado({ atraso = 0 }: { atraso?: number }) {
+export function FioDesenhado({ atraso = 0 }: { atraso?: number }) {
   return (
     <svg className="mom-fio" viewBox="0 0 240 80" aria-hidden>
       <defs>
@@ -182,40 +182,26 @@ export function FichaDoFio({ r, confirmar, editar }: { r: RespostasOnboarding; c
 
 /* ---------- 4. Deslize para alinhar os fios ---------- */
 /**
- * A mecha de verdade (Google Flow): 39 quadros do vídeo "mecha alisando". O dedo escolhe o quadro,
- * então a mecha se alinha de cima para baixo enquanto ela desliza. Desenha num canvas para trocar de
- * quadro sem piscar; até os quadros chegarem, aparece a foto da mecha antes.
+ * A mecha de verdade (Google Flow): o primeiro e o último quadro do vídeo "mecha alisando", na mesma posição.
+ * Uma prancha dourada desce da presilha até as pontas acompanhando o dedo: o que ela já passou fica liso,
+ * com a fumacinha do calor subindo. No fim a prancha some e um brilho corre pela mecha inteira.
  */
-const QUADROS_MECHA = 39
-const urlQuadro = (i: number) => `${import.meta.env.BASE_URL}img/mecha/q${String(i + 1).padStart(2, '0')}.webp`
+const urlMecha = (n: number) => `${import.meta.env.BASE_URL}img/mecha/q${String(n).padStart(2, '0')}.webp`
 function MechaReal({ p, pronto }: { p: number; pronto: boolean }) {
-  const tela = useRef<HTMLCanvasElement>(null)
-  const quadros = useRef<HTMLImageElement[]>([])
-  const [carregou, setCarregou] = useState(false)
-  useEffect(() => {
-    let vivos = true, prontos = 0
-    quadros.current = Array.from({ length: QUADROS_MECHA }, (_, i) => {
-      const im = new Image()
-      im.decoding = 'async'
-      im.onload = () => { prontos += 1; if (prontos === QUADROS_MECHA && vivos) setCarregou(true) }
-      im.src = urlQuadro(i)
-      return im
-    })
-    return () => { vivos = false }
-  }, [])
-  useEffect(() => {
-    const c = tela.current, im = quadros.current[Math.round(p * (QUADROS_MECHA - 1))]
-    if (!c || !carregou || !im) return
-    const ctx = c.getContext('2d'); if (!ctx) return
-    // mesmo enquadramento de object-fit: cover, no centro
-    const esc = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight)
-    const w = im.naturalWidth * esc, h = im.naturalHeight * esc
-    ctx.drawImage(im, (c.width - w) / 2, (c.height - h) * 0.15, w, h) // perto do alto: a presilha aparece
-  }, [p, carregou])
+  // a prancha anda do alto da mecha (logo abaixo da presilha) até a ponta
+  const y = 9 + p * 88
+  const mascara = pronto ? 'none' : `linear-gradient(to bottom, #000 0%, #000 ${y - 2.5}%, transparent ${y + 1.5}%)`
+  const passando = p > 0.01 && !pronto
   return (
     <motion.div className={`mom-mecha-real${pronto ? ' mom-mecha-real--pronta' : ''}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: CALMO }}>
-      <Foto chave="mechaAntes" prioridade sizes="(max-width: 600px) 70vw, 360px" />
-      <canvas ref={tela} width={540} height={800} aria-hidden style={{ opacity: carregou ? 1 : 0 }} />
+      <img src={urlMecha(1)} alt="" decoding="async" />
+      <img className="mom-mecha-real__liso" src={urlMecha(39)} alt={pronto ? 'A mesma mecha lisa, alinhada e com brilho' : ''} decoding="async"
+        style={{ WebkitMaskImage: mascara, maskImage: mascara }} />
+      <span className={`mom-prancha${passando ? ' mom-prancha--quente' : ''}`} style={{ top: `${y}%`, opacity: pronto ? 0 : 1 }} aria-hidden>
+        <i className="mom-prancha__placa" />
+        <i className="mom-prancha__calor" />
+        <i className="mom-prancha__vapor" /><i className="mom-prancha__vapor" /><i className="mom-prancha__vapor" />
+      </span>
       <span className="mom-mecha-real__reflexo" aria-hidden />
     </motion.div>
   )

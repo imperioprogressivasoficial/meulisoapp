@@ -145,6 +145,9 @@ export interface RespostasImperio {
   atendimento?: number
   comentario?: string
   resultado?: 'amei' | 'gostei' | 'esperava-mais'
+  /** "Esperava mais": o que não agradou (ids de ESPERAVA em src/data/imperio.ts) e o que ela escreveu. */
+  esperava?: string[]
+  esperavaTexto?: string
   /** Comprou algum produto (de qualquer marca)? */
   comprou?: boolean
   /** De quem era o produto que ela comprou. */
