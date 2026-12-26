@@ -1,7 +1,6 @@
 /**
  * O primeiro acesso dividido em partes: cada parte nova abre com uma tela de passagem
- * (o símbolo num anel dourado, título e texto) e o topo das perguntas mostra
- * em que parte ela está. Cada passagem dura ~6 s; tocar pula.
+ * (o símbolo num anel dourado, título e texto); o topo das perguntas tem uma barra de progresso. Cada passagem dura ~6 s; tocar pula.
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
@@ -67,20 +66,13 @@ export function AberturaFase({ titulo, texto, visual, aoTerminar }: {
   )
 }
 
-/** Topo das perguntas: um trecho por parte, o de agora enchendo conforme ela avança, e o nome da parte embaixo. */
+/** Topo das perguntas: uma barra só, que enche conforme ela avança (sem dividir em partes nem mostrar nomes). */
 export function BarraFases({ fases, atual, fracao }: { fases: Fase[]; atual: IdFase | null; fracao: number }) {
   const n = atual ? fases.findIndex((f) => f.id === atual) : -1
+  const total = n < 0 ? 0.02 : (n + Math.min(1, fracao)) / fases.length
   return (
-    <div className="fase-barra" role="progressbar" aria-label={n >= 0 ? `Parte ${n + 1} de ${fases.length}: ${fases[n]!.nome}` : 'Antes de começar'}
-      aria-valuemin={0} aria-valuemax={fases.length} aria-valuenow={n + Math.min(1, fracao)}>
-      <div className="fase-barra__trechos">
-        {fases.map((f, k) => (
-          <span key={f.id} className={k === n ? 'agora' : ''}>
-            <motion.i initial={false} animate={{ scaleX: k < n ? 1 : k === n ? Math.max(0.06, Math.min(1, fracao)) : 0 }} transition={{ duration: 0.5, ease: CALMO }} />
-          </span>
-        ))}
-      </div>
-      <small className="fase-barra__nome">{n >= 0 ? fases[n]!.nome : 'Antes de começar'}</small>
+    <div className="fase-barra" role="progressbar" aria-label="Progresso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(total * 100)}>
+      <motion.i initial={false} animate={{ scaleX: Math.max(0.02, total) }} transition={{ duration: 0.5, ease: CALMO }} />
     </div>
   )
 }

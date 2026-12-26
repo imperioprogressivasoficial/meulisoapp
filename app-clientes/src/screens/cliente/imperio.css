@@ -56,16 +56,7 @@
 }
 .imp-kit--sel .imp-kit__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
 
-/* "Esperava mais": o que não agradou */
-.imp-esperava { display: flex; flex-wrap: wrap; gap: 10px; }
-.imp-chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 999px; cursor: pointer;
-  background: var(--ml-nude); border: 2px solid transparent; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--texto);
-  transition: background .25s ease, border-color .25s ease;
-}
-.imp-chip--sel { background: var(--ml-dourado-nevoa, #F6EEDD); border-color: var(--ml-dourado); }
-.imp-chip__marca { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--ml-nude-medio, #D9CBB0); color: var(--ml-sobre-dourado); }
-.imp-chip--sel .imp-chip__marca { background: var(--ml-dourado); border-color: var(--ml-dourado); }
+/* "Esperava mais": o que não agradou (mesmos blocos de "produtos em casa") */
 .imp-esperava + .imp-comentario { margin-top: var(--e-4); }
 
 /* produtos em casa */

@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Check, CircleOff, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
+import { AlignJustify, ArrowUpDown, Check, CircleOff, MessageCircle, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
 import { Foto } from '../../ds/extras'
 import { urlLocal, type ChaveFoto } from '../../data/fotos'
@@ -115,6 +115,10 @@ const ICONE_CASA: Record<string, LucideIcon> = {
   'mascara-reconstrucao': Layers, 'leave-in': Wind, protetor: ShieldCheck, oleo: Sparkles, nada: CircleOff,
 }
 
+const ICONE_ESPERAVA: Record<string, LucideIcon> = {
+  'mais-liso': AlignJustify, frizz: Wind, brilho: Sparkles, desigual: ArrowUpDown, 'sem-movimento': Waves, outro: MessageCircle,
+}
+
 const alternar = (lista: string[] | undefined, v: string) => ((lista ?? []).includes(v) ? (lista ?? []).filter((x) => x !== v) : [...(lista ?? []), v])
 
 export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: RespostasOnboarding; mudar: (p: Partial<RespostasOnboarding>) => void; avancar: () => void }) {
@@ -192,15 +196,16 @@ export function CorpoImperio({ id, r, mudar, avancar }: { id: IdImperio; r: Resp
       return (
         <>
           <Pergunta titulo="O que você esperava?" texto="Conta pra gente o que não te agradou. Vai direto para a equipe da sua unidade, para cuidar de você." />
-          <div className="imp-esperava" role="group" aria-label="O que não agradou">
-            {ESPERAVA.map((o, k) => {
+          <div className="ob-tiles imp-casa imp-esperava" role="group" aria-label="O que não agradou">
+            {ESPERAVA.map((o) => {
               const sel = marcados.includes(o.id)
+              const I = ICONE_ESPERAVA[o.id] ?? MessageCircle
               return (
-                <motion.button key={o.id} type="button" aria-pressed={sel} className={`imp-chip${sel ? ' imp-chip--sel' : ''}`} onClick={() => mudarI({ esperava: alternar(marcados, o.id) })}
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 + k * 0.05, duration: 0.4 }} whileTap={{ scale: 0.96 }}>
-                  <span className="imp-chip__marca" aria-hidden>{sel && <Check size={12} strokeWidth={3} />}</span>
-                  {o.rotulo}
-                </motion.button>
+                <button key={o.id} type="button" aria-pressed={sel} className={`ob-tile${sel ? ' ob-tile--sel' : ''}`} onClick={() => mudarI({ esperava: alternar(marcados, o.id) })}>
+                  <span className="imp-casa__icone" aria-hidden><I size={22} strokeWidth={1.6} /></span>
+                  <span>{o.rotulo}</span>
+                  <span className="ob-tile__marca" aria-hidden>{sel && <Check size={14} strokeWidth={3} />}</span>
+                </button>
               )
             })}
           </div>

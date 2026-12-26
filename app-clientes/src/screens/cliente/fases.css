@@ -32,11 +32,8 @@
 .fase__tempo i { position: absolute; inset: 0; background: #C6A56A; transform-origin: left; }
 .fase__toque { margin-top: 10px; font-size: 12px; color: var(--texto-suave); }
 
-/* topo das perguntas: um trecho por parte */
-.fase-barra { flex: 1; margin: 0 var(--e-3); display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.fase-barra__trechos { display: flex; gap: 5px; width: 100%; }
-.fase-barra__trechos span { position: relative; flex: 1; height: 4px; border-radius: 4px; overflow: hidden; background: var(--ml-nude-medio, #E5D9C4); }
-.fase-barra__trechos i { position: absolute; inset: 0; border-radius: 4px; background: var(--ml-dourado, #C6A56A); transform-origin: left; }
-.fase-barra__nome { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+/* topo das perguntas: uma barra só */
+.fase-barra { position: relative; flex: 1; height: 4px; margin: 0 var(--e-3); border-radius: 4px; overflow: hidden; background: var(--ml-nude-medio, #E5D9C4); }
+.fase-barra i { position: absolute; inset: 0; border-radius: 4px; background: var(--ml-dourado, #C6A56A); transform-origin: left; }
 
 @media (prefers-reduced-motion: reduce) { .fase__halo { animation: none; } }
