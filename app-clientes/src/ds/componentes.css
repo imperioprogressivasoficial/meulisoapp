@@ -328,3 +328,12 @@ a { color: inherit; }
 .ds-botao--ouro:disabled::after { animation: none; opacity: 0; }
 @keyframes ds-brilho { 0% { transform: skewX(-18deg) translateX(0); } 38%, 100% { transform: skewX(-18deg) translateX(560%); } }
 @media (prefers-reduced-motion: reduce) { .ds-botao--ouro::after { animation: none; opacity: 0; } }
+
+/* ---------- iPad deitado (tela de toque): a entrada fica igual à do celular, sem a foto da marca ao lado ---------- */
+@media (min-width: 1024px) and (pointer: coarse) {
+  body.app-cliente #root { display: block; }
+  body.app-cliente .lateral-marca { display: none; }
+  body.app-cliente #root > .ob { max-width: 600px; justify-content: center; }
+  body.app-cliente .ob-tela { flex: 0 1 auto; min-height: min(calc(100dvh - 80px), 920px); padding-left: var(--e-5); padding-right: var(--e-5); }
+  body.app-cliente .ob-topo { padding-left: var(--e-4); padding-right: var(--e-4); padding-top: var(--e-3); }
+}
