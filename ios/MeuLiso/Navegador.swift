@@ -94,7 +94,8 @@ final class Navegador: UIViewController {
     /// Termos e privacidade abertos em nova janela pela página: por cima, com botão de fechar.
     private func abrePorCima(_ url: URL) {
         var c = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        c?.queryItems = (c?.queryItems ?? []).filter { $0.name != "app" } + [URLQueryItem(name: "app", value: "ios")]
+        let itens = (c?.queryItems ?? []).filter { $0.name != "app" } + [URLQueryItem(name: "app", value: "ios")]
+        c?.queryItems = itens
         let s = SFSafariViewController(url: c?.url ?? url)
         s.preferredControlTintColor = UIColor(red: 0.459, green: 0.4, blue: 0.325, alpha: 1)
         (presentedViewController ?? self).present(s, animated: true)
@@ -171,7 +172,7 @@ extension Navegador: WKUIDelegate {
         return nil
     }
     // câmera da página (foto da Evolução, teste da mecha): o iPhone pergunta uma vez
-    func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
+    func webView(_ w: WKWebView, decideMediaCapturePermissionsFor o: WKSecurityOrigin, initiatedBy f: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
         o.host == Endereco.base.host && type == .camera ? .prompt : .deny
     }
     private func pergunta(_ texto: String, cancela: Bool, _ fim: @escaping (Bool) -> Void) {
