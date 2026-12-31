@@ -7,6 +7,12 @@ import WebKit
 final class Navegador: UIViewController {
     static weak var atual: Navegador?
     static var telaAoAbrir = ""
+    #if DEBUG
+    static var entrouNoTeste = false
+    private func n_entrar(_ js: String, _ args: [String: Any]) {
+        web.callAsyncJavaScript(js, arguments: args, in: nil, in: .page) { r in NSLog("MEULISO entrar: %@", String(describing: r)) }
+    }
+    #endif
 
     private(set) var web: WKWebView!
     private let abertura = UIImageView(image: UIImage(named: "Logo"))
@@ -60,13 +66,6 @@ final class Navegador: UIViewController {
         // telas para a loja e testes no simulador: abre direto numa tela pedida
         let amb = ProcessInfo.processInfo.environment
         if rota == nil, let t = amb["MEULISO_TELA"], let r = Navegador.rotaValida(t) { destino = Endereco.tela(r) }
-        // conta descartável do teste: entra com a sessão pronta (nunca na compilação da loja)
-        if let s = amb["MEULISO_SESSAO"], let p = s.firstIndex(of: "="),
-           let ck = HTTPCookie(properties: [.name: String(s[..<p]), .value: String(s[s.index(after: p)...]), .domain: Endereco.base.host ?? "", .path: "/"]) {
-            let pedido = URLRequest(url: destino, timeoutInterval: 20)
-            web.configuration.websiteDataStore.httpCookieStore.setCookie(ck) { self.web.load(pedido) }
-            return
-        }
         #endif
         web.load(URLRequest(url: destino, timeoutInterval: 20))
     }
@@ -151,6 +150,13 @@ extension Navegador: WKNavigationDelegate {
         tiraSemInternet()
         UIView.animate(withDuration: 0.35) { self.web.alpha = 1; self.abertura.alpha = 0 }
         #if DEBUG
+        // conta descartável do teste: entra pela própria página e recarrega (nunca na compilação da loja)
+        if !Navegador.entrouNoTeste, let l = ProcessInfo.processInfo.environment["MEULISO_LOGIN"], let p = l.firstIndex(of: ":") {
+            Navegador.entrouNoTeste = true
+            let js = "const r = await fetch('/api/entrar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, senha})}); location.reload(); return r.status"
+            n_entrar(js, ["email": String(l[..<p]), "senha": String(l[l.index(after: p)...])])
+            return
+        }
         // conferência no simulador: roda um passo na página sozinho
         if let js = ProcessInfo.processInfo.environment["MEULISO_JS"] {
             DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.web.evaluateJavaScript(js) { _, e in if let e { NSLog("MEULISO js: %@", e.localizedDescription) } } }

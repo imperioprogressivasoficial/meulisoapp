@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 50
     env:
-      SERVIDOR: http://localhost:4174
+      SERVIDOR: http://127.0.0.1:4174
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +25,7 @@ jobs:
       - name: Servidor de demonstração (cobrança ligada, para provar que ninguém fica bloqueado no app)
         run: |
           cd app-clientes && npm ci --no-audit --no-fund && VITE_API_URL=/api npm run build
-          liga() { (PORT=4174 DATA_DIR="$RUNNER_TEMP/dados" KIWIFY_TOKEN=demo nohup node server/index.mjs >> "$RUNNER_TEMP/servidor.log" 2>&1 & echo $! > "$RUNNER_TEMP/pid"); for i in $(seq 60); do curl -fs localhost:4174/api/empresa >/dev/null && break; sleep 1; done; }
+          liga() { (cd "$GITHUB_WORKSPACE/app-clientes"; PORT=4174 DATA_DIR="$RUNNER_TEMP/dados" KIWIFY_TOKEN=demo nohup node server/index.mjs >> "$RUNNER_TEMP/servidor.log" 2>&1 & echo $! > "$RUNNER_TEMP/pid"); for i in $(seq 60); do curl -fs localhost:4174/api/empresa >/dev/null && break; sleep 1; done; }
           declare -f liga > "$RUNNER_TEMP/liga.sh"; liga
           cd .. && MEULISO_URL=$SERVIDOR node ios/telas/conta.mjs criar > "$RUNNER_TEMP/sessao"
       - name: Teste no simulador (criar, questionário, diário, foto, avisos, sem internet, excluir)
@@ -45,8 +45,8 @@ jobs:
           tira 01-abertura / 25
           tira 02-qr-unidade-norte /imperio/norte 14
           # conta descartável criada pelo questionário do QR Code (ios/telas/conta.mjs)
-          export SIMCTL_CHILD_MEULISO_SESSAO="$(cat "$RUNNER_TEMP/sessao")"
-          tira 03-inicio /inicio 16
+          export SIMCTL_CHILD_MEULISO_LOGIN="teste-iphone@exemplo.com:SenhaBoa#2026"
+          tira 03-inicio /inicio 20
           confere "conta aberta no app do iPhone fica liberada (motivo loja)" '[[ "$(node ios/telas/conta.mjs eu "$(cat $RUNNER_TEMP/sessao)")" == *"\"motivo\":\"loja\""* ]]'
           tira 04-cronograma /cuidados
           tira 05-assinatura-bloqueada /assinatura
