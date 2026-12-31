@@ -12,7 +12,8 @@ import { IlAgendar, IlCabelo, IlCronograma, IlDiagnostico, IlHidratacao, IlNutri
 import {
   CALOR, COMPRIMENTOS, ESTADOS, INCOMODOS, LAVAGENS, OBJETIVOS, QUIMICAS_ATUAIS, TIPOS, ULTIMA, primeiroNomeDe, progressivaRecente, temQuimica,
 } from '../../data/perfilCabelo'
-import { pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
+import { avisosNegados, pedirPermissao, suportaNotificacoes } from '../../lib/notificar'
+import { temApp } from '../../lib/nativo'
 import { ehIOS, rodandoComoApp } from '../../lib/instalar'
 import { focoFoto, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { QuimicaAtual, RespostasOnboarding } from '../../types'
@@ -304,11 +305,12 @@ export function CorpoPergunta({ id, r, mudar, avancar, rotuloAvancar = 'Continua
               setPedindo(true)
               // o navegador mostra a pergunta dele; se demorar ou não houver suporte, segue com os lembretes do app
               // no iPhone, o Safari só deixa um site avisar depois de ele ir para a Tela de Início
-              if (ehIOS() && !rodandoComoApp()) { setPedindo(false); mudar({ lembretes: true }); setLembreteOk('ios'); return }
-              const ok = suportaNotificacoes() ? await Promise.race([pedirPermissao().catch(() => false), new Promise<boolean>((res) => setTimeout(() => res(false), 4000))]) : false
+              if (ehIOS() && !rodandoComoApp() && !temApp()) { setPedindo(false); mudar({ lembretes: true }); setLembreteOk('ios'); return }
+              // no app do iPhone a pergunta é do próprio iPhone e espera a resposta dela, sem limite de tempo
+              const ok = temApp() ? await pedirPermissao() : suportaNotificacoes() ? await Promise.race([pedirPermissao().catch(() => false), new Promise<boolean>((res) => setTimeout(() => res(false), 4000))]) : false
               setPedindo(false)
               mudar({ lembretes: true })
-              setLembreteOk(ok ? 'celular' : suportaNotificacoes() && Notification.permission === 'denied' ? 'bloqueado' : 'app')
+              setLembreteOk(ok ? 'celular' : (await avisosNegados()) ? 'bloqueado' : 'app')
             }}>Ativar lembretes</Botao>
             <Botao variante="texto" onClick={() => { mudar({ lembretes: false }); avancar() }}>Agora não</Botao>
           </div>}

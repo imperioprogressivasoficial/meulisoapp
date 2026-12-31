@@ -25,6 +25,7 @@ import { urlLocal, urlMenor, type ChaveFoto } from '../../data/fotos'
 import type { RespostasOnboarding } from '../../types'
 import { CorpoPergunta, OPCIONAL, ORDEM_ONBOARDING, Pergunta, limparRespostas, pularPergunta, vazio, type IdPergunta } from './PerguntasCabelo'
 import { BoasVindasImperio, CorpoImperio } from './PerguntasImperio'
+import { ehAppDaLoja } from '../../lib/assinatura'
 import { DIAS_IMPERIO, ORDEM_IMPERIO, aplicarProgressiva, ehImperio, esquecerConvite, lerConvite, pularImperio, type IdImperio } from '../../data/imperio'
 import './entrada.css'
 
@@ -123,7 +124,8 @@ function BotoesProvedores({ extra }: { extra: Omit<DadosProvedor, 'provedor' | '
   useEffect(() => { let vivo = true; idsProvedores().then((v) => vivo && setIds(v)); return () => { vivo = false } }, [])
   useEffect(() => { if (ids?.google) void prepararGoogle() }, [ids?.google])
 
-  if (!ids || (!ids.google && !ids.apple)) return null
+  // no app das lojas só e-mail e senha (o Google não deixa entrar por dentro de um app, e a Apple pede as duas opções juntas)
+  if (!ids || (!ids.google && !ids.apple) || ehAppDaLoja()) return null
   return (
     <div className="ob-provedores" aria-busy={ocupado}>
       {ids.google && (
@@ -257,7 +259,7 @@ export function Entrada() {
         onTenhoConta={() => irPara(modoNuvem() ? 'entrar' : 'conta')}
         rodape={
           <div className="ob-links">
-            <button onClick={() => navegar('/conheca')}>Conheça o Meu Liso</button>
+            {!ehAppDaLoja() && <button onClick={() => navegar('/conheca')}>Conheça o Meu Liso</button>}
             {!modoNuvem() && <button onClick={() => { entrar('demo'); navegar('/inicio') }}>Cliente demo</button>}
           </div>
         }
@@ -331,12 +333,13 @@ export function Entrada() {
           })}
         </div>
         {plano.aviso && <Alerta tom="aviso">{plano.aviso}</Alerta>}
-        <div className="ob-rodape"><Botao onClick={() => irPara('presente')}>Continuar</Botao></div>
+        {/* no app das lojas não há período grátis para apresentar: segue direto para a conta */}
+        <div className="ob-rodape"><Botao onClick={() => irPara(ehAppDaLoja() ? 'fase-conta' : 'presente')}>Continuar</Botao></div>
       </>
     )
   }
   else if (etapa === 'criando')
-    tela = <CriandoConta nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} />
+    tela = <CriandoConta nome={r.apelido?.trim() ? primeiroNomeDe(r.apelido) : undefined} dias={convite ? DIAS_IMPERIO : undefined} loja={ehAppDaLoja()} />
   else if (etapa === 'conta')
     tela = (
       <>

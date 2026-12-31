@@ -3,6 +3,7 @@
  * do diário e a marca. Feita no aparelho (canvas); nada é enviado para fora.
  */
 import type { Revelacao } from '../data/revelacao'
+import { compartilharArquivoApp, temApp } from './nativo'
 import { lerImagem } from './imagem'
 import { formatarData } from './regras'
 
@@ -88,6 +89,11 @@ export async function gerarCartao(rev: Revelacao, nome: string): Promise<Blob> {
 /** Abre o compartilhar do celular (Stories, WhatsApp...) ou baixa a imagem. */
 export async function compartilharCartao(blob: Blob) {
   const arquivo = new File([blob], 'meu-liso-resultado.png', { type: 'image/png' })
+  // app do iPhone: a folha de compartilhar do próprio iPhone (Stories, WhatsApp, Salvar imagem)
+  if (temApp()) {
+    const base64 = await new Promise<string>((ok) => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(',')[1] ?? ''); l.readAsDataURL(blob) })
+    if (await compartilharArquivoApp(arquivo.name, base64, 'image/png', true)) return 'compartilhado' as const
+  }
   if (navigator.canShare?.({ files: [arquivo] })) {
     try { await navigator.share({ files: [arquivo], title: 'Meu resultado no Meu Liso' }); return 'compartilhado' as const } catch (e) { if ((e as Error).name === 'AbortError') return 'cancelado' as const }
   }

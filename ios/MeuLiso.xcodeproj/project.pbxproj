@@ -1,0 +1,24 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		8B53F00B47537E672BA698C2 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeuLiso.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2C7A21A61721BD6C6647B720 = {isa = PBXFileSystemSynchronizedRootGroup; path = MeuLiso; sourceTree = "<group>"; };
+		71CCE9843944CE1D4986B8F2 = {isa = PBXGroup; children = (2C7A21A61721BD6C6647B720, C4CDE00D03C8C056C0705D1E); sourceTree = "<group>"; };
+		C4CDE00D03C8C056C0705D1E = {isa = PBXGroup; children = (8B53F00B47537E672BA698C2); name = Products; sourceTree = "<group>"; };
+		AC035DC242E8FDA4F6F91462 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4F17A87C3FBE5AE9796E3A25 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		9C24CB1A7DDF7C82DFD49C64 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		2EBDAEE0A555E1A98D5BE309 = {isa = PBXNativeTarget; buildConfigurationList = BBAE7E8861BA11B3425E202D; buildPhases = (AC035DC242E8FDA4F6F91462, 4F17A87C3FBE5AE9796E3A25, 9C24CB1A7DDF7C82DFD49C64); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (2C7A21A61721BD6C6647B720); name = MeuLiso; packageProductDependencies = (); productName = MeuLiso; productReference = 8B53F00B47537E672BA698C2; productType = "com.apple.product-type.application"; };
+		81FE41F1B36A20F6103B54C2 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; }; buildConfigurationList = 50CBB22490B5C1460081D058; developmentRegion = "pt-BR"; hasScannedForEncodings = 0; knownRegions = ("pt-BR", Base); mainGroup = 71CCE9843944CE1D4986B8F2; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = C4CDE00D03C8C056C0705D1E; projectDirPath = ""; projectRoot = ""; targets = (2EBDAEE0A555E1A98D5BE309); };
+		03E1B3AE77ADE30B99ABF5F1 = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_WARN_UNUSED_VARIABLE = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		97E17CA0ED2137E1E0693A9B = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_WARN_UNUSED_VARIABLE = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+		26F1A3821901C7D902900C6A = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; INFOPLIST_FILE = Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = br.com.imperioprogressivas.meuliso; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = NO; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO; SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		47107D6A296F8F84FD1EC003 = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; INFOPLIST_FILE = Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = br.com.imperioprogressivas.meuliso; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = NO; SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO; SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		50CBB22490B5C1460081D058 = {isa = XCConfigurationList; buildConfigurations = (03E1B3AE77ADE30B99ABF5F1, 97E17CA0ED2137E1E0693A9B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		BBAE7E8861BA11B3425E202D = {isa = XCConfigurationList; buildConfigurations = (26F1A3821901C7D902900C6A, 47107D6A296F8F84FD1EC003); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 81FE41F1B36A20F6103B54C2;
+}

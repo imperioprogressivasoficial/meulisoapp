@@ -3,12 +3,14 @@ import { Download, MoreVertical, Share, SquarePlus, X } from 'lucide-react'
 import { Botao, Folha, SimboloMeuLiso } from '../../ds/componentes'
 import { toast } from '../../ds/extras'
 import { esconder, instalarAgora, useInstalacao } from '../../lib/instalar'
+import { ehAppDaLoja } from '../../lib/assinatura'
 
 /** Cartão "Instale o Meu Liso" (some quando já está instalado ou a usuária fechou). */
 export function InstalarApp({ fixo }: { fixo?: boolean }) {
   const { modo, escondido } = useInstalacao()
   const [passos, setPassos] = useState(false)
-  if (modo === 'instalado' || (escondido && !fixo)) return null
+  // no app das lojas ele já está instalado: nada de passo a passo do Safari ou do Chrome
+  if (ehAppDaLoja() || modo === 'instalado' || (escondido && !fixo)) return null
 
   const instalar = async () => {
     if (modo === 'nativo') {

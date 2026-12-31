@@ -4,9 +4,11 @@
  * No iPhone só funciona com o app instalado na tela de início (iOS 16.4 ou mais novo).
  */
 import { cancelarPush, chavePush, inscreverPush, modoNuvem, type InscricaoPush } from '../data/nuvem'
+import { temApp } from './nativo'
 
+/** No app do iPhone os avisos são agendados no aparelho (lib/avisosApp.ts), não por Web Push. */
 export const suportaPush = () =>
-  modoNuvem() && typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined'
+  !temApp() && modoNuvem() && typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined'
 
 const deBase64Url = (s: string) => {
   const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4))

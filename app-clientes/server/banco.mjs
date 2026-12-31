@@ -213,6 +213,8 @@ export function abrirBanco(dataDir) {
   const colunas = db.prepare('PRAGMA table_info(usuarios)').all().map((c) => c.name)
   if (!colunas.includes('origem')) db.exec('ALTER TABLE usuarios ADD COLUMN origem TEXT')
   if (!colunas.includes('unidade')) db.exec('ALTER TABLE usuarios ADD COLUMN unidade TEXT')
+  // conta aberta pelo app da Google Play ou da App Store ('android' | 'ios'): lá o app é grátis, sem bloqueio nem aviso de venda
+  if (!colunas.includes('loja')) db.exec('ALTER TABLE usuarios ADD COLUMN loja TEXT')
   return db
 }
 

@@ -81,7 +81,7 @@ export interface Assinatura {
 /** Acesso às telas do app. */
 export interface Acesso {
   liberado: boolean
-  motivo: 'aberto' | 'equipe' | 'demo' | 'assinatura' | 'gratis' | 'bloqueado'
+  motivo: 'aberto' | 'equipe' | 'demo' | 'assinatura' | 'loja' | 'gratis' | 'bloqueado'
   cobranca: boolean
   assinatura: Assinatura
   /** Último dia grátis (AAAA-MM-DD). */

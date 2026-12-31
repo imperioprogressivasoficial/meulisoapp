@@ -26,6 +26,7 @@ import { Notificacoes } from './screens/cliente/Notificacoes'
 import { Perfil } from './screens/cliente/Perfil'
 import { PerfilCabelo } from './screens/cliente/PerfilCabelo'
 import { Configuracoes } from './screens/cliente/Configuracoes'
+import { useDiario } from './data/diario'
 import { Avisos } from './screens/cliente/Avisos'
 import { Ajuda } from './screens/cliente/Ajuda'
 import { Numeros } from './screens/cliente/Numeros'
@@ -37,6 +38,10 @@ import { Pesquisa } from './screens/cliente/Pesquisa'
 import { Assistente } from './screens/cliente/Assistente'
 import { Jornada } from './screens/cliente/Jornada'
 import { guardarConvite } from './data/imperio'
+import { ehAppDaLoja, qualLoja } from './lib/assinatura'
+import { temApp } from './lib/nativo'
+import { trazerDiarioDoApp } from './data/diario'
+import { avisarAppDaLoja } from './data/nuvem'
 import { capituloPorId } from './conhecimento/jornada'
 import { Vendas } from './screens/publico/Vendas'
 import { Baixar } from './screens/publico/Baixar'
@@ -71,6 +76,8 @@ const ROTAS_CLIENTE: Record<string, boolean> = {
 const ETAPAS_VALIDAS = ['H', 'N', 'R']
 /** Telas que continuam abertas depois do período grátis (conta, dados, ajuda). */
 const TELAS_LIVRES = ['perfil', 'configuracoes', 'assinatura', 'avisos', 'notificacoes', 'opiniao', 'numeros']
+/** No app das lojas não existe venda: estas telas voltam para o começo. */
+const FORA_DO_APP_DA_LOJA = ['conheca', 'baixar', 'assinatura']
 
 
 export default function App() {
@@ -80,6 +87,7 @@ export default function App() {
   const entradaSegura = useEntradaSegura()
   const raiz = partes[0] ?? ''
   const sub = partes[1]
+  const loja = ehAppDaLoja()
   useEffect(() => { if (cliente) registrarVisita(raiz) }, [raiz, cliente])
 
   // Demonstração: só entra como cliente de exemplo quando pedida (#/demo ou o botão "Cliente demo").
@@ -114,16 +122,32 @@ export default function App() {
   // lembretes com o app fechado: agenda atualizada no servidor e inscrição do aparelho renovada
   const cronograma = useCronograma(cliente?.id ?? '')
   const revelacaoPendente = useRevelacaoPendente(cliente?.id ?? '')
+  const diarioDoDia = useDiario(cliente?.id ?? '') // o aviso do diário de hoje sai da lista quando ela registra
   useEffect(() => {
     if (cliente) void enviarAgenda(cliente)
-  }, [cliente, cronograma])
+  }, [cliente, cronograma, diarioDoDia])
   useEffect(() => {
     if (cliente && modoNuvem()) void import('./lib/push').then((m) => m.inscreverAparelho())
+  }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // app do iPhone: o diário feito na tela sem internet entra na conta quando a página abre
+  useEffect(() => {
+    if (cliente && temApp()) void trazerDiarioDoApp(cliente.id)
   }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.classList.add('app-cliente')
   }, [])
+
+  // app das lojas: o servidor deixa de mandar avisos de período grátis e de pagamento para esta conta
+  useEffect(() => {
+    const qual = qualLoja()
+    if (cliente && qual && modoNuvem()) void avisarAppDaLoja(qual)
+  }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // app das lojas: venda, assinatura e página de baixar não existem lá dentro
+  useLayoutEffect(() => {
+    if (loja && FORA_DO_APP_DA_LOJA.includes(raiz)) substituir(cliente ? '/inicio' : '/')
+  }, [loja, raiz, cliente])
 
   // Link/QR Code da Império (#/imperio/<unidade>): guarda o convite neste aparelho e segue para a entrada
   // (quem já tem conta vai para o Início).
@@ -135,10 +159,10 @@ export default function App() {
 
   // Endereço que não existe: leva para a tela inicial em vez de mostrar um beco sem saída.
   const ehDemo = raiz === 'demo'
-  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'privacidade', 'termos', 'redefinir-senha', 'excluir-conta']
+  const PUBLICAS = ['conheca', 'baixar', 'ajuda', 'suporte', 'privacidade', 'termos', 'redefinir-senha', 'excluir-conta']
   const conhecida = !raiz || raiz === 'imperio' || PUBLICAS.includes(raiz) || (raiz in ROTAS_CLIENTE && (!sub || (ROTAS_CLIENTE[raiz] && ETAPAS_VALIDAS.includes(sub)) || (raiz === 'pesquisa' && (sub === '1' || sub === '3')) || (raiz === 'jornada' && !!capituloPorId(sub))))
   useLayoutEffect(() => { if (!conhecida && !ehDemo) substituir(cliente ? '/inicio' : '/') }, [conhecida, ehDemo, cliente])
-  if ((!conhecida && !ehDemo) || raiz === 'imperio') return null
+  if ((!conhecida && !ehDemo) || raiz === 'imperio' || (loja && FORA_DO_APP_DA_LOJA.includes(raiz))) return null
 
   if (estaCarregando() || (raiz === 'demo' && modoNuvem()))
     return <div className="carregando-tela"><MarcaMeuLiso tamanho="md" /><Carregando /></div>
@@ -148,7 +172,7 @@ export default function App() {
       <Foto chave="retrato" />
       <MarcaMeuLiso tamanho="sm" horizontal />
       <Script>Seu cabelo, do seu jeito</Script>
-      <p>Cronograma capilar, diário e evolução para todo tipo de cabelo. Instale no celular para a melhor experiência.</p>
+      <p>Cronograma capilar, diário e evolução para todo tipo de cabelo.{loja ? '' : ' Instale no celular para a melhor experiência.'}</p>
     </aside>
   )
   const publica = (conteudo: ReactNode) => <>{lateral}<div className="app">{conteudo}<Toaster /></div></>
@@ -157,6 +181,8 @@ export default function App() {
   if (raiz === 'conheca') return <><Vendas /><Toaster /></>
   if (raiz === 'baixar') return <><Baixar /><Toaster /></>
   if (raiz === 'ajuda') return publica(<Ajuda cliente={cliente} />)
+  // página de suporte (link da ficha nas lojas): abre sem login, com o contato no topo
+  if (raiz === 'suporte') return publica(<Ajuda cliente={cliente} suporte />)
   if (raiz === 'privacidade') return publica(<Privacidade />)
   if (raiz === 'termos') return publica(<Termos />)
   if (raiz === 'redefinir-senha') return publica(<RedefinirSenha />)
@@ -177,7 +203,7 @@ export default function App() {
     case 'perfil': tela = <Perfil cliente={cliente} />; break
     case 'perfil-cabelo': tela = <PerfilCabelo cliente={cliente} />; break
     case 'configuracoes': tela = <Configuracoes cliente={cliente} />; break
-    case 'avisos': tela = <Avisos />; break
+    case 'avisos': tela = <Avisos cliente={cliente} />; break
     case 'numeros': tela = <Numeros cliente={cliente} />; break
     case 'calendario': tela = <Calendario cliente={cliente} />; break
     case 'fase': tela = <Fase cliente={cliente} />; break
@@ -189,7 +215,8 @@ export default function App() {
     default: tela = <Inicio cliente={cliente} />
   }
   // período grátis acabou e sem assinatura: as telas de uso mostram a assinatura; conta, ajuda e avisos seguem abertos
-  const bloqueada = cliente.acesso?.liberado === false && !TELAS_LIVRES.includes(raiz)
+  // no app das lojas ninguém fica bloqueado: lá o app é grátis
+  const bloqueada = !loja && cliente.acesso?.liberado === false && !TELAS_LIVRES.includes(raiz)
   if (bloqueada) tela = <Assinatura cliente={cliente} bloqueio />
   const aba = ABA_DA_ROTA[raiz] ?? (ABAS.some((a) => a.id === raiz) ? raiz : 'inicio')
   /* a tela entra pelo lado para onde a aba está: Cronograma→Diário vem da direita, o contrário vem da esquerda */
@@ -201,7 +228,7 @@ export default function App() {
     <div className="layout-app">
     <div className="app">
       {!modoNuvem() && raiz === 'inicio' && <p className="faixa-demo">Demonstração: dados de exemplo guardados neste aparelho.</p>}
-      {raiz === 'inicio' && cliente.acesso?.motivo === 'gratis' && (cliente.acesso.diasRestantes ?? 9) <= 3 && (
+      {!loja && raiz === 'inicio' && cliente.acesso?.motivo === 'gratis' && (cliente.acesso.diasRestantes ?? 9) <= 3 && (
         <button className="faixa-gratis" onClick={() => navegar('/assinatura')}>
           {cliente.acesso.diasRestantes === 1 ? 'Hoje é o último dia do seu período grátis' : `Faltam ${cliente.acesso.diasRestantes} dias do seu período grátis`}
           <span>Ver assinatura</span>

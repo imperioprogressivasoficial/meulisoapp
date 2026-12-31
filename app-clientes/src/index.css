@@ -222,6 +222,8 @@
 .semana .semana__dia.hoje { background: none; padding: 0; border-radius: 0; gap: 6px; }
 .semana__dia.hoje span { background: var(--ml-dourado); color: var(--ml-sobre-dourado); box-shadow: var(--sombra-ouro); }
 .semana__dia.marcado span { border: 1.5px dashed var(--ml-dourado-icone); color: var(--acento-texto); }
+/* hoje e dia de cuidado ao mesmo tempo: o número continua escuro sobre o dourado (antes ficava dourado sobre dourado) */
+.semana__dia.hoje.marcado span { color: var(--ml-sobre-dourado); border-color: rgba(46, 38, 30, .45); }
 .hoje__centro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--e-2); padding: var(--e-4) 0 0; }
 .hoje__linha { font-size: var(--t-lg); font-weight: 600; }
 .hoje__grande { font-family: var(--fonte-marca); font-size: var(--t-4xl); font-weight: 500; line-height: 1; letter-spacing: -.03em; }
@@ -351,7 +353,8 @@
 .cuid-bola--R { background: var(--etapa-r-fundo); color: var(--etapa-r-tinta); }
 .cuid-bola--X { background: var(--ml-nude); color: var(--texto-fraco); }
 .cuid-bola.feita { background: var(--ml-sucesso-forte); color: var(--branco); box-shadow: none; }
-.cuid-bola.hoje { box-shadow: 0 0 0 2px var(--branco), 0 0 0 3.5px var(--ml-dourado); }
+/* "cuid-bola--hoje", e não "hoje": .hoje é o topo do Início e deixava a bolinha de hoje como um quadrado branco */
+.cuid-bola--hoje { box-shadow: 0 0 0 2px var(--branco), 0 0 0 3.5px var(--ml-dourado); }
 .cuid-bola.perdida { opacity: .45; }
 .cuid-bola:disabled { cursor: default; }
 .cuid-legenda { display: flex; gap: var(--e-4); flex-wrap: wrap; font-size: var(--t-xs); color: var(--texto-suave); }

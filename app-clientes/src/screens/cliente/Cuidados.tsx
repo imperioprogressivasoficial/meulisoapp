@@ -236,7 +236,7 @@ function Bolinha({ s, hoje, id }: { s: Sessao; hoje: string; id: string }) {
   const titulo = `${formatarData(s.data, { weekday: 'short', day: '2-digit' })}: ${ETAPA[s.etapa].nome}${s.feita ? ' (feito)' : ''}`
   return (
     <button
-      className={`cuid-bola cuid-bola--${s.etapa} ${s.feita ? 'feita' : ''} ${s.data === hoje ? 'hoje' : ''} ${passado && !s.feita ? 'perdida' : ''}`}
+      className={`cuid-bola cuid-bola--${s.etapa} ${s.feita ? 'feita' : ''} ${s.data === hoje ? 'cuid-bola--hoje' : ''} ${passado && !s.feita ? 'perdida' : ''}`}
       title={titulo}
       aria-label={titulo}
       disabled={s.data > hoje}

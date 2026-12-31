@@ -11,6 +11,7 @@
  * então as telas funcionam igual nos dois modos.
  */
 import type { Banco, Cliente, Diagnostico, Foto, RespostasOnboarding } from '../types'
+import { ehAppDaLoja } from '../lib/assinatura'
 
 const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
 
@@ -61,6 +62,8 @@ export interface DadosCadastro {
 export const cadastrarNuvem = (d: DadosCadastro) => chamar<{ id: string }>('POST', '/cadastro', { ...d, aceite: true })
 export const entrarNuvem = (email: string, senha: string) => chamar<{ id: string }>('POST', '/entrar', { email, senha })
 /** Quais formas de entrar estão ligadas no servidor (IDs públicos do Google e da Apple, ou null). */
+/** Razão social e CNPJ da empresa (null enquanto não preenchidos na VPS). Rota pública. */
+export const empresaNuvem = () => chamar<{ razaoSocial: string | null; cnpj: string | null }>('GET', '/empresa')
 export const provedoresNuvem = () => chamar<{ google: string | null; apple: string | null }>('GET', '/provedores')
 export interface DadosProvedor {
   provedor: 'google' | 'apple'; token?: string; acesso?: string; nome?: string; telefone?: string; aniversario?: string; marketing?: boolean; onboarding?: RespostasOnboarding
@@ -70,7 +73,14 @@ export interface DadosProvedor {
 export const entrarProvedorNuvem = (d: DadosProvedor) => chamar<{ id: string; nova: boolean }>('POST', '/entrar/provedor', { ...d, aceite: true })
 /** Abre uma conta de demonstração nova, já preenchida (some em 24 h). */
 export const entrarDemoNuvem = () => chamar<{ id: string }>('POST', '/demo')
-export const sairNuvem = async () => { await chamar('POST', '/sair').catch(() => undefined) }
+export const sairNuvem = async () => { esquecerContaGuardada(); await chamar('POST', '/sair').catch(() => undefined) }
+/** Conta aberta pelo app da Google Play ou da App Store (uma vez por abertura): o servidor não manda avisos de venda para ela. */
+let lojaAvisada = ''
+export async function avisarAppDaLoja(loja: 'android' | 'ios') {
+  if (lojaAvisada === loja) return
+  lojaAvisada = loja
+  await chamar('POST', '/app-loja', { loja }).catch(() => { lojaAvisada = '' })
+}
 /** Pede o link de nova senha por e-mail. A resposta é igual exista ou não a conta. */
 export const pedirNovaSenha = (email: string) => chamar<{ ok: true }>('POST', '/senha/esqueci', { email })
 /** Usa o link do e-mail: grava a nova senha e já abre a sessão neste aparelho. */
@@ -79,12 +89,36 @@ export const confirmarExclusaoNuvem = (token: string) => chamar<{ ok: true }>('P
 export const redefinirSenhaNuvem = (token: string, senha: string) => chamar<{ id: string }>('POST', '/senha/redefinir', { token, senha })
 
 /* ---------- leitura: servidor → formato do app ---------- */
+/**
+ * Última conta aberta neste aparelho, para o app abrir sem internet (cronograma e diário já ficam no aparelho).
+ * Sai do aparelho ao sair da conta, ao excluir a conta ou quando o servidor diz que a sessão acabou.
+ */
+const CONTA_GUARDADA = 'meuliso:conta-guardada'
+function guardarConta(c: Cliente) {
+  try { localStorage.setItem(CONTA_GUARDADA, JSON.stringify(c)) } catch { /* sem espaço: abre só com internet */ }
+}
+export function esquecerContaGuardada() {
+  try { localStorage.removeItem(CONTA_GUARDADA) } catch { /* nada a apagar */ }
+}
+function contaGuardada(): Cliente | null {
+  try { const c = JSON.parse(localStorage.getItem(CONTA_GUARDADA) ?? 'null') as Cliente | null; return c?.id ? c : null } catch { return null }
+}
+/** Sem internet (ou servidor reiniciando), o app abriu com a conta guardada no aparelho. */
+let semInternet = false
+export const abertoSemInternet = () => semInternet
+
 export async function carregarBanco(): Promise<Banco> {
   try {
     const c = await chamar<Cliente>('GET', '/eu')
+    // app das lojas: sem avisos antigos de período grátis ou de pagamento no sininho
+    if (ehAppDaLoja()) c.notificacoes = (c.notificacoes ?? []).filter((n) => !n.rota?.startsWith('/assinatura'))
+    semInternet = false
+    guardarConta(c)
     return { versao: 0, clientes: [c], sessao: { clienteId: c.id } }
   } catch (e) {
-    if (e instanceof ErroApi && e.status === 401) return { versao: 0, clientes: [], sessao: {} } // sem sessão
+    if (e instanceof ErroApi && e.status === 401) { esquecerContaGuardada(); return { versao: 0, clientes: [], sessao: {} } } // sem sessão
+    const guardada = !(e instanceof ErroApi) || e.status >= 502 ? contaGuardada() : null
+    if (guardada) { semInternet = true; return { versao: 0, clientes: [guardada], sessao: { clienteId: guardada.id } } }
     throw e
   }
 }

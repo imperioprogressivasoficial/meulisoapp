@@ -1,0 +1,49 @@
+# Assina o app do iPhone e manda o arquivo para o App Store Connect. SÓ roda à mão (Actions → Enviar o app do
+# iPhone → Run workflow), e só depois do OK do Bruno. Enviar o arquivo não coloca nada na loja: a revisão é pedida
+# depois, no App Store Connect. Segredos do repositório (o dono cria, nunca no código): APPLE_KEY_ID,
+# APPLE_ISSUER_ID, APPLE_KEY_P8, APPLE_TEAM_ID.
+name: Enviar o app do iPhone para a Apple
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Digite ENVIAR para confirmar que o Bruno autorizou o envio'
+        required: true
+permissions:
+  contents: read
+concurrency: enviar-iphone
+jobs:
+  envia:
+    if: github.event.inputs.confirmar == 'ENVIAR'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CHAVE_ID: ${{ secrets.APPLE_KEY_ID }}
+      EMISSOR: ${{ secrets.APPLE_ISSUER_ID }}
+      CHAVE_P8: ${{ secrets.APPLE_KEY_P8 }}
+      TIME: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir os segredos
+        run: test -n "$CHAVE_ID" -a -n "$EMISSOR" -a -n "$CHAVE_P8" -a -n "$TIME" || { echo "::error::Faltam os segredos da Apple neste repositório."; exit 1; }
+      - name: Montar, assinar e enviar
+        run: |
+          umask 077
+          printf '%s' "$CHAVE_P8" > "$RUNNER_TEMP/chave.p8"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/chave.p8" -authenticationKeyID "$CHAVE_ID" -authenticationKeyIssuerID "$EMISSOR")
+          xcodebuild -project ios/MeuLiso.xcodeproj -scheme MeuLiso -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" DEVELOPMENT_TEAM="$TIME" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES archive -quiet
+          cat > "$RUNNER_TEMP/exportar.plist" <<FIM
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TIME</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          FIM
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/exportar.plist" -exportPath "$RUNNER_TEMP/saida" "${AUTH[@]}"
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.p8"
