@@ -72,6 +72,9 @@ struct TelaSemInternet: View {
         ("maciez", "Maciez", ["Áspero", "Pouco", "Médio", "Macio", "Muito"]),
     ]
 
+    /// "sábado, 2 de jan." → "Sábado, 2 de jan." (só a primeira letra)
+    private static func maiuscula(_ t: String) -> String { t.prefix(1).uppercased() + t.dropFirst() }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -93,8 +96,8 @@ struct TelaSemInternet: View {
                         HStack(alignment: .top, spacing: 12) {
                             Circle().fill(Cor.ouro).frame(width: 10, height: 10).padding(.top, 6)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(l.data.map { Self.dia.string(from: $0).capitalized } ?? "").font(.caption.weight(.semibold)).foregroundStyle(Cor.suave)
-                                Text(l.titulo.replacingOccurrences(of: "Hoje é dia de ", with: "").capitalized).font(.headline).foregroundStyle(Cor.texto)
+                                Text(l.data.map { Self.maiuscula(Self.dia.string(from: $0)) } ?? "").font(.caption.weight(.semibold)).foregroundStyle(Cor.suave)
+                                Text(Self.maiuscula(l.titulo.replacingOccurrences(of: "Hoje é dia de ", with: ""))).font(.headline).foregroundStyle(Cor.texto)
                                 Text(l.texto.replacingOccurrences(of: " Toque para ver o passo a passo.", with: "")).font(.subheadline).foregroundStyle(Cor.suave)
                             }
                         }
