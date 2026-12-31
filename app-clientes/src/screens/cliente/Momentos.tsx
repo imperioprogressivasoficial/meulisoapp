@@ -336,8 +336,9 @@ export function Presente({ nome, avancar, dias = 30, imperio = false }: { nome?:
 
 
 /* ---------- 7. Criando a conta ---------- */
-export function CriandoConta({ nome, dias }: { nome?: string; dias?: number }) {
-  const passos = ['Guardando as suas respostas', 'Montando o seu cronograma de 4 semanas', 'Preparando os seus lembretes', dias ? `Liberando os seus ${dias} dias` : 'Liberando o seu período grátis']
+export function CriandoConta({ nome, dias, loja = false }: { nome?: string; dias?: number; loja?: boolean }) {
+  // app das lojas: sem período grátis (lá o app é grátis)
+  const passos = ['Guardando as suas respostas', 'Montando o seu cronograma de 4 semanas', 'Preparando os seus lembretes', loja ? 'Abrindo o seu Meu Liso' : dias ? `Liberando os seus ${dias} dias` : 'Liberando o seu período grátis']
   const [feitos, setFeitos] = useState(0)
   useEffect(() => {
     // cada passo leva cerca de um segundo: dá tempo de ler (a conta é criada ao mesmo tempo)

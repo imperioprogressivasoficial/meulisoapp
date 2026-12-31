@@ -19,7 +19,10 @@ const PUBLICAS = ['/ajuda', '/privacidade', '/termos', '/conheca']
 /** O e-mail de suporte só aparece depois de configurado em data/config.ts. */
 const emailConfigurado = /^[^\s@[\]]+@[^\s@]+\.[^\s@]+$/.test(EMAIL_SUPORTE)
 
-export function Ajuda({ cliente }: { cliente?: Cliente }) {
+/**
+ * `suporte` = página de suporte (/suporte, o link da ficha nas lojas): o contato vem primeiro e abre sem login.
+ */
+export function Ajuda({ cliente, suporte = false }: { cliente?: Cliente; suporte?: boolean }) {
   const { params } = useRota()
   const qUrl = params.get('q') ?? ''
   const [busca, setBusca] = useState(qUrl)
@@ -38,12 +41,21 @@ export function Ajuda({ cliente }: { cliente?: Cliente }) {
   // com um único resultado, a resposta já vem aberta
   const abertaEfetiva = aberta ?? (buscando && filtrados.length === 1 ? filtrados[0].id : null)
 
+  const contato = emailConfigurado && (
+    <Cartao className="ajd-contato">
+      <strong className="ajd-contato__titulo">Fale com a gente</strong>
+      <span className="suave">{suporte ? 'Dúvida sobre o app, a sua conta ou os seus dados? Mande um e-mail: respondemos em até 2 dias úteis.' : 'Não achou o que procurava? Mande um e-mail para o suporte do Meu Liso.'}</span>
+      <BotaoLink variante="contorno" icone={Mail} href={`mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent('Ajuda com o Meu Liso')}`}>Mandar e-mail</BotaoLink>
+      <span className="suave centro ajd-contato__email">{EMAIL_SUPORTE}</span>
+    </Cartao>
+  )
+
   return (
     <>
-      <Cabecalho oculto titulo="Ajuda" onVoltar={() => voltar(cliente ? '/perfil' : '/')} />
+      <Cabecalho oculto titulo={suporte ? 'Suporte' : 'Ajuda'} onVoltar={() => voltar(cliente ? '/perfil' : '/')} />
       <section className="ajd-topo">
-        <TituloDestaque linha={nome ? `${nome}, como podemos` : 'Como podemos'} destaque="ajudar?" tom="lavanda" />
-        <p className="suave centro">Respostas rápidas sobre o cronograma, o diário, a sua conta e a sua privacidade.</p>
+        <TituloDestaque linha={suporte ? 'Suporte do' : nome ? `${nome}, como podemos` : 'Como podemos'} destaque={suporte ? 'Meu Liso' : 'ajudar?'} tom="lavanda" />
+        <p className="suave centro">{suporte ? 'Fale com a equipe ou veja as respostas para as dúvidas mais comuns sobre o cronograma, o diário, a sua conta e a sua privacidade.' : 'Respostas rápidas sobre o cronograma, o diário, a sua conta e a sua privacidade.'}</p>
         <div className="ajd-busca" role="search">
           <Search size={18} className="ajd-busca__icone" aria-hidden />
           <input
@@ -61,6 +73,7 @@ export function Ajuda({ cliente }: { cliente?: Cliente }) {
       </section>
 
       <div className="tela">
+        {suporte && contato}
         <div ref={faqRef} className="ajd-ancora" />
         <div className="ajd-categorias" role="toolbar" aria-label="Filtrar por assunto">
           {[{ id: 'todas' as const, nome: 'Todas' }, ...CATEGORIAS_AJUDA].map((c) => (
@@ -92,14 +105,7 @@ export function Ajuda({ cliente }: { cliente?: Cliente }) {
           </Cartao>
         )}
 
-        {emailConfigurado && (
-          <Cartao className="ajd-contato">
-            <strong className="ajd-contato__titulo">Fale com a gente</strong>
-            <span className="suave">Não achou o que procurava? Mande um e-mail para o suporte do Meu Liso.</span>
-            <BotaoLink variante="contorno" icone={Mail} href={`mailto:${EMAIL_SUPORTE}?subject=${encodeURIComponent('Ajuda com o Meu Liso')}`}>Mandar e-mail</BotaoLink>
-            <span className="suave centro ajd-contato__email">{EMAIL_SUPORTE}</span>
-          </Cartao>
-        )}
+        {!suporte && contato}
 
         <p className="fraco centro ajd-rodape">
           O Meu Liso dá orientações gerais de cuidado em casa. Para queda forte, alergia ou feridas no couro cabeludo, procure um dermatologista.

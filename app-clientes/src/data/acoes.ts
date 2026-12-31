@@ -7,6 +7,7 @@ import type { Cliente, Diagnostico, Notificacao, RespostasOnboarding } from '../
 import { hojeISO, uid } from '../lib/regras'
 import { quimicaRecente } from './perfilCabelo'
 import { mostrarNotificacaoSistema } from '../lib/notificar'
+import { esquecerNoApp } from '../lib/nativo'
 import { chaveDiagnosticosPendentes, diagnosticosPendentes, enviarDiagnosticosPendentes, guardarDiagnosticoPendente } from './sincronia'
 
 /* ---------- modo conectado ---------- */
@@ -88,6 +89,7 @@ export function entrar(clienteId: string) {
 }
 export function sair() {
   limparCacheAssistente()
+  void esquecerNoApp()
   if (modoNuvem()) return void sairNuvem().then(sincronizar)
   try { sessionStorage.setItem('imperio-demo-saiu', '1') } catch { /* sem sessionStorage */ }
   mutar((b) => (b.sessao.clienteId = undefined))
@@ -172,20 +174,38 @@ export async function exportarDados(clienteId: string): Promise<unknown> {
   return { exportadoEm: new Date().toISOString(), cliente: c, noAparelho: local }
 }
 
-/** LGPD: apaga a conta, as fotos, o diário e o cronograma. */
-export function excluirConta(clienteId: string) {
-  for (const k of [`imperio-cronograma-${clienteId}`, `imperio-diario-${clienteId}`, `imperio-cronograma-aviso-${clienteId}`]) localStorage.removeItem(k)
+/**
+ * LGPD: apaga a conta, as fotos, o diário e o cronograma. Devolve true só depois que o servidor confirmou;
+ * se ele não responder, nada é apagado no aparelho e a cliente vê o motivo.
+ */
+export async function excluirConta(clienteId: string): Promise<boolean> {
   if (modoNuvem()) {
+    try {
+      await nuvem.excluirConta()
+    } catch (e) {
+      toast(mensagemErro(e))
+      return false
+    }
+    apagarNoAparelho(clienteId)
     diagnosticosPendentes(clienteId).forEach((d) => d.fotoId && apagarImagem(d.fotoId))
     localStorage.removeItem(chaveDiagnosticosPendentes(clienteId))
-    return void noServidor(async () => { await nuvem.excluirConta(); await sairNuvem() })
+    limparCacheAssistente()
+    await sairNuvem()
+    await sincronizar()
+    return true
   }
+  apagarNoAparelho(clienteId)
   const c = getBanco().clientes.find((x) => x.id === clienteId)
   c?.fotos.forEach((f) => apagarImagem(f.id))
   mutar((b) => {
     b.clientes = b.clientes.filter((x) => x.id !== clienteId)
     b.sessao.clienteId = undefined
   })
+  return true
+}
+function apagarNoAparelho(clienteId: string) {
+  for (const k of [`imperio-cronograma-${clienteId}`, `imperio-diario-${clienteId}`, `imperio-cronograma-aviso-${clienteId}`]) localStorage.removeItem(k)
+  void esquecerNoApp()
 }
 
 export function atualizarCliente(clienteId: string, parcial: Partial<Cliente>) {

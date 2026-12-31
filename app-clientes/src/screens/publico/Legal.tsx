@@ -1,19 +1,35 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Cabecalho } from '../../ds/componentes'
 import { EMAIL_SUPORTE } from '../../data/config'
-import { PLANOS } from '../../lib/assinatura'
+import { empresaNuvem, modoNuvem } from '../../data/nuvem'
+import { PLANOS, ehAppDaLoja } from '../../lib/assinatura'
 import { voltar } from '../../lib/rotas'
 
 /**
  * Política de Privacidade e Termos de Uso do Meu Liso.
- * Para completar: a razão social e o CNPJ (aparecem sozinhos quando preenchidos abaixo).
+ * A razão social e o CNPJ vêm do servidor (EMPRESA_RAZAO_SOCIAL e EMPRESA_CNPJ na VPS) e aparecem sozinhos
+ * quando preenchidos. No app das lojas os Termos dizem que o app é grátis (sem plano, preço nem pagamento).
  * Vale uma revisão de um advogado antes de lançar nas lojas.
  */
-const RAZAO_SOCIAL: string | null = null
-const CNPJ: string | null = null
-const EMPRESA = RAZAO_SOCIAL ? `Império Progressivas (${RAZAO_SOCIAL}${CNPJ ? `, CNPJ ${CNPJ}` : ''})` : 'Império Progressivas'
 const CONTATO = <a href={`mailto:${EMAIL_SUPORTE}`}>{EMAIL_SUPORTE}</a>
-const ATUALIZADO = '23 de dezembro de 2026'
+const ATUALIZADO = '31 de dezembro de 2026'
+
+let empresaGuardada: string | null = null
+/** "Império Progressivas (Razão Social, CNPJ 00.000.000/0000-00)" quando o servidor tem os dados. */
+function useEmpresa() {
+  const [empresa, setEmpresa] = useState(empresaGuardada ?? 'Império Progressivas')
+  useEffect(() => {
+    if (empresaGuardada || !modoNuvem()) return
+    let vivo = true
+    empresaNuvem().then(({ razaoSocial, cnpj }) => {
+      if (!razaoSocial) return
+      empresaGuardada = `Império Progressivas (${razaoSocial}${cnpj ? `, CNPJ ${cnpj}` : ''})`
+      if (vivo) setEmpresa(empresaGuardada)
+    }, () => undefined)
+    return () => { vivo = false }
+  }, [])
+  return empresa
+}
 const precos = PLANOS.map((p) => `${p.nome} ${p.preco} ${p.periodo}`).join(' ou ')
 
 function Documento({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -38,6 +54,8 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 export function Privacidade() {
+  const EMPRESA = useEmpresa()
+  const loja = ehAppDaLoja()
   return (
     <Documento titulo="Política de Privacidade">
       <p>O Meu Liso é um aplicativo de cuidado com o cabelo, by Império Progressivas. Esta política explica quais dados usamos, por quê e como você controla tudo isso, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
@@ -47,9 +65,8 @@ export function Privacidade() {
       <Secao titulo="2. Dados que coletamos">
         <ul>
           <li><strong>Conta:</strong> nome, e-mail e senha (guardada só em forma cifrada, ninguém da equipe consegue ler), telefone e data de aniversário (opcionais).</li>
-          <li><strong>Se você entrar com Google ou Apple:</strong> recebemos deles só o seu nome, o seu e-mail (na Apple, pode ser um e-mail escondido que encaminha para o seu) e um código que identifica a sua conta. Não recebemos a sua senha nem acesso a nada mais da sua conta Google ou Apple.</li>
+          {!loja && <li><strong>Se você entrar com Google ou Apple:</strong> recebemos deles só o seu nome, o seu e-mail (na Apple, pode ser um e-mail escondido que encaminha para o seu) e um código que identifica a sua conta. Não recebemos a sua senha nem acesso a nada mais da sua conta Google ou Apple.</li>}
           <li><strong>Perfil do cabelo:</strong> respostas do questionário inicial (tipo, comprimento, química, incômodos, rotina de lavagem e calor).</li>
-          <li><strong>Dados sensíveis de saúde capilar:</strong> alergias, reações e condições do couro cabeludo que você informar. Só tratamos esses dados com o seu consentimento expresso.</li>
           <li><strong>Uso do app:</strong> cronograma, diário do cabelo, fotos de evolução e testes da mecha que você registrar.</li>
           <li><strong>Pós-progressiva:</strong> a data da sua progressiva e os produtos que você tem em casa, para mandar as dicas certas.</li>
           <li><strong>Se você veio pela Império Progressivas:</strong> a unidade, o procedimento, a sua nota e o seu comentário sobre o atendimento e o resultado, e se você levou produtos. A equipe da Império vê essas respostas para melhorar o atendimento.</li>
@@ -67,10 +84,10 @@ export function Privacidade() {
         <p>Não vendemos seus dados, não usamos para anúncios de outras empresas e não publicamos nada nas suas redes.</p>
       </Secao>
       <Secao titulo="4. Bases legais">
-        <p>Execução do serviço que você contratou ao criar a conta; consentimento, que você dá na primeira tela do app, marcando cada opção, e pode retirar quando quiser (dados de saúde, fotos, lembretes e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
+        <p>Execução do serviço que você contratou ao criar a conta; consentimento, que você dá na primeira tela do app, marcando cada opção, e pode retirar quando quiser (fotos, lembretes, assistente e marketing); legítimo interesse para segurança e melhoria do app; cumprimento de obrigação legal.</p>
       </Secao>
       <Secao titulo="5. Com quem compartilhamos">
-        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger), o provedor de e-mail que envia o link para redefinir a senha; a Kiwify, plataforma de pagamento, quando você assina (ela recebe o seu nome, e-mail e os dados do pagamento; o número do cartão nunca passa por nós); e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é. Fotos ficam em armazenamento privado e só você acessa.</p>
+        <p>Somente com fornecedores que operam o app em nosso nome, sob contrato e com segurança: o servidor onde ficam o app, o banco de dados e as fotos (Hostinger), o provedor de e-mail que envia o link para redefinir a senha{loja ? '' : '; a Kiwify, plataforma de pagamento, quando você assina (ela recebe o seu nome, e-mail e os dados do pagamento; o número do cartão nunca passa por nós); e, se você escolher entrar com eles, o Google e a Apple, que confirmam quem você é'}. Fotos ficam em armazenamento privado e só você acessa.</p>
         <p>Se você ativar os lembretes no celular, o aviso passa pelo serviço de notificações do seu aparelho (Google, Apple ou o do seu navegador), cifrado: esse serviço entrega o aviso, mas não consegue ler o conteúdo.</p>
         <p>Quando você usa a assistente, a sua pergunta e um resumo do seu perfil de cabelo (tipo, estado do fio, química, calor e lavagens, sem nome, e-mail, telefone ou fotos) são enviados à Anthropic, empresa que fornece a inteligência artificial que escreve a resposta. Isso só acontece depois que você permite, na primeira vez que abre a assistente, e você pode retirar a permissão em <strong>Perfil → Configurações e privacidade</strong>. A Anthropic fica nos Estados Unidos: essa transferência internacional se apoia no seu consentimento específico (art. 33 da LGPD), e o provedor não usa esses dados para treinar modelos. Respostas da assistente podem ser denunciadas no próprio app.</p>
       </Secao>
@@ -81,7 +98,7 @@ export function Privacidade() {
         <p>Você pode confirmar, acessar, corrigir, exportar, anonimizar ou excluir seus dados e revogar consentimentos. Em <strong>Perfil → Configurações e privacidade</strong> você baixa uma cópia dos seus dados, escolhe os lembretes, retira a permissão da assistente e exclui a conta direto pelo app. Sem o app, a exclusão pode ser pedida em <a href="/#/excluir-conta">meuliso.n8nimperio.tech/excluir-conta</a>. Para outros pedidos: {CONTATO}. Respondemos em até 15 dias.</p>
       </Secao>
       <Secao titulo="8. Armazenamento no aparelho">
-        <p>Algumas preferências e registros (como o cronograma e o diário) ficam também na memória do seu celular para o app funcionar rápido e sem internet. Ao sair da conta ou limpar os dados do navegador, essas cópias são apagadas do aparelho.</p>
+        <p>Algumas preferências e registros (como o cronograma, o diário e os dados da sua conta) ficam também na memória do seu celular para o app funcionar rápido e sem internet. Ao sair da conta ou limpar os dados do navegador, essas cópias são apagadas do aparelho.</p>
       </Secao>
       <Secao titulo="9. Segurança">
         <p>Usamos conexão criptografada, senha guardada só de forma cifrada, controle de acesso por usuário no servidor e armazenamento privado para fotos. Nenhum sistema é 100% invulnerável; se houver incidente relevante, avisaremos você e a ANPD.</p>
@@ -97,12 +114,19 @@ export function Privacidade() {
 }
 
 export function Termos() {
+  const EMPRESA = useEmpresa()
+  const loja = ehAppDaLoja()
   return (
     <Documento titulo="Termos de Uso">
       <p>Ao usar o Meu Liso, você concorda com estes termos. Leia com atenção.</p>
       <Secao titulo="1. O que é o Meu Liso">
         <p>Um aplicativo de cuidado com o cabelo para todos os tipos de fio: questionário de perfil, cronograma capilar com lembretes, diário, evolução por fotos, teste da mecha, dicas e uma assistente para dúvidas rápidas. Oferecido por {EMPRESA}.</p>
       </Secao>
+      {loja ? (
+        <Secao titulo="2. Preço">
+          <p>O Meu Liso é <strong>grátis</strong> neste aplicativo. Não há compras dentro do app, nem plano, nem cobrança, e não pedimos cartão.</p>
+        </Secao>
+      ) : (
       <Secao titulo="2. Período grátis e assinatura">
         <ul>
           <li>Toda conta nova ganha <strong>30 dias grátis</strong> com tudo liberado, sem precisar de cartão.</li>
@@ -114,6 +138,7 @@ export function Termos() {
           <li>Se você não assinar, a conta e os seus registros continuam guardados, e você pode assinar depois ou excluir a conta.</li>
         </ul>
       </Secao>
+      )}
       <Secao titulo="3. Orientações, não tratamento">
         <p>As recomendações do app são orientações gerais de cuidado e não substituem avaliação de profissional habilitado ou de dermatologista. Em caso de queda intensa, feridas, coceira forte ou reação a produtos, procure um médico. Faça teste de mecha e de alergia antes de usar produtos novos.</p>
       </Secao>

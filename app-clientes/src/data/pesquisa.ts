@@ -5,6 +5,7 @@
 import type { Cliente } from '../types'
 import { diasEntre, hojeISO } from '../lib/regras'
 import { modoNuvem } from './nuvem'
+import { ehAppDaLoja } from '../lib/assinatura'
 
 export type SemanaPesquisa = 1 | 3
 export type Pagaria = 'nada' | 'ate-10' | '10-20' | '20-30' | 'mais-30'
@@ -19,7 +20,8 @@ export const FAIXAS: { id: Pagaria; rotulo: string }[] = [
 
 /** Qual questionário a cliente ainda tem para responder hoje (ou nenhum). */
 export function pesquisaPendente(c: Cliente, hoje = hojeISO()): SemanaPesquisa | undefined {
-  if (!modoNuvem() || !c.criadoEm) return undefined
+  // o questionário do teste fechado pergunta preço: fica fora do app das lojas
+  if (!modoNuvem() || !c.criadoEm || ehAppDaLoja()) return undefined
   const dias = diasEntre(c.criadoEm, hoje)
   const feitas = c.pesquisas ?? []
   if (dias >= 21 && !feitas.includes(3)) return 3

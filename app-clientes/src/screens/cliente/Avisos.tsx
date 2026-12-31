@@ -7,6 +7,9 @@ import { Alerta, Carregando, toast } from '../../ds/extras'
 import { avisoDeTeste, avisosNuvem, mensagemErro, modoNuvem, salvarAvisosNuvem, type PreferenciasAvisos } from '../../data/nuvem'
 import { avisosNesteAparelho, ativarAvisos, desativarAvisos, suportaPush } from '../../lib/push'
 import { voltar } from '../../lib/rotas'
+import { abrirAjustesApp, ativarAvisosApp, avisoDeTesteApp, estadoAvisosApp, temApp } from '../../lib/nativo'
+import { guardarPreferenciasApp, reagendarAvisosApp } from '../../lib/avisosApp'
+import type { Cliente } from '../../types'
 import './avisos.css'
 
 type Permissao = 'ativo' | 'pode-pedir' | 'bloqueado' | 'instalar' | 'sem-suporte'
@@ -15,6 +18,11 @@ const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
 const instalado = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
 async function lerPermissao(): Promise<Permissao> {
+  // app do iPhone: a permissão é do próprio iPhone
+  if (temApp()) {
+    const e = await estadoAvisosApp()
+    return e === 'ligado' ? 'ativo' : e === 'negado' ? 'bloqueado' : e === 'perguntar' ? 'pode-pedir' : 'sem-suporte'
+  }
   if (!suportaPush()) return ehIphone() && !instalado() ? 'instalar' : 'sem-suporte'
   if (Notification.permission === 'denied') return 'bloqueado'
   if (Notification.permission === 'granted') return (await avisosNesteAparelho()) ? 'ativo' : 'pode-pedir'
@@ -34,7 +42,7 @@ const TIPOS: Tipo[] = [
 ]
 
 /** Escolha dos lembretes, no modelo dos apps de rotina: cada tipo liga e desliga, com hora e prévia do aviso. */
-export function Avisos() {
+export function Avisos({ cliente }: { cliente?: Cliente }) {
   const [perm, setPerm] = useState<Permissao | null>(null)
   const [prefs, setPrefs] = useState<PreferenciasAvisos | null>(null)
   const [previa, setPrevia] = useState<Tipo>(TIPOS[0])
@@ -42,8 +50,10 @@ export function Avisos() {
 
   useEffect(() => {
     void lerPermissao().then(setPerm)
-    if (modoNuvem()) avisosNuvem().then((r) => setPrefs(r.preferencias)).catch((e) => toast(mensagemErro(e)))
+    if (modoNuvem()) avisosNuvem().then((r) => { setPrefs(r.preferencias); guardarPreferenciasApp(r.preferencias) }).catch((e) => toast(mensagemErro(e)))
   }, [])
+  // app do iPhone: cada mudança nas escolhas refaz os avisos agendados no aparelho
+  useEffect(() => { if (prefs && cliente && temApp()) { guardarPreferenciasApp(prefs); void reagendarAvisosApp(cliente) } }, [prefs, cliente])
 
   const mudar = async (m: Partial<PreferenciasAvisos>) => {
     if (!prefs) return
@@ -54,7 +64,8 @@ export function Avisos() {
 
   const ativar = async () => {
     setOcupado(true)
-    const ok = await ativarAvisos()
+    const ok = temApp() ? await ativarAvisosApp() : await ativarAvisos()
+    if (ok && cliente) void reagendarAvisosApp(cliente)
     setPerm(await lerPermissao())
     setOcupado(false)
     toast(ok ? 'Pronto: os lembretes vão chegar neste aparelho.' : 'Os avisos ficaram desligados. Dá para ligar nos ajustes do celular.')
@@ -62,6 +73,12 @@ export function Avisos() {
 
   const testar = async () => {
     setOcupado(true)
+    if (temApp()) {
+      const ok = await avisoDeTesteApp()
+      setOcupado(false)
+      toast(ok ? 'Aviso marcado: ele chega em 5 segundos. Pode bloquear a tela para ver.' : 'Os avisos estão desligados nos Ajustes do iPhone.')
+      return
+    }
     try {
       const { enviados } = await avisoDeTeste()
       toast(enviados ? 'Aviso enviado. Ele chega em alguns segundos.' : 'Nenhum aparelho com avisos ativos.')
@@ -87,7 +104,7 @@ export function Avisos() {
           </div>
         </section>
 
-        {perm === null ? <Carregando /> : <EstadoAparelho perm={perm} ocupado={ocupado} onAtivar={ativar} onDesligar={async () => { await desativarAvisos(); setPerm(await lerPermissao()); toast('Avisos desligados neste aparelho.') }} />}
+        {perm === null ? <Carregando /> : <EstadoAparelho perm={perm} ocupado={ocupado} onAtivar={ativar} onDesligar={async () => { if (temApp()) { await abrirAjustesApp(); return } await desativarAvisos(); setPerm(await lerPermissao()); toast('Avisos desligados neste aparelho.') }} />}
 
         <TituloSecao>O que você quer receber</TituloSecao>
         {!modoNuvem() ? <Alerta tom="info"><span>Os lembretes chegam com a conta conectada.</span></Alerta> : !prefs ? <Carregando /> : (
@@ -115,7 +132,7 @@ export function Avisos() {
           </div>
         )}
 
-        {perm === 'ativo' && modoNuvem() && <Botao variante="contorno" icone={Send} disabled={ocupado} onClick={testar}>Mandar um aviso de teste</Botao>}
+        {perm === 'ativo' && (modoNuvem() || temApp()) && <Botao variante="contorno" icone={Send} disabled={ocupado} onClick={testar}>Mandar um aviso de teste</Botao>}
         <p className="fraco avisos__rodape">Os avisos de dentro do app (o sininho) continuam aparecendo mesmo com os lembretes desligados.</p>
       </div>
     </>
@@ -126,8 +143,8 @@ function EstadoAparelho({ perm, ocupado, onAtivar, onDesligar }: { perm: Permiss
   if (perm === 'ativo') return (
     <Cartao className="avisos__estado ativo">
       <BellRing size={22} />
-      <span><strong>Lembretes ativos neste aparelho</strong><small className="suave">Chegam mesmo com o app fechado.</small></span>
-      <button className="ds-link" onClick={onDesligar}>Desligar</button>
+      <span><strong>Lembretes ativos neste aparelho</strong><small className="suave">{temApp() ? 'Chegam mesmo com o app fechado e sem internet.' : 'Chegam mesmo com o app fechado.'}</small></span>
+      <button className="ds-link" onClick={onDesligar}>{temApp() ? 'Ajustes' : 'Desligar'}</button>
     </Cartao>
   )
   if (perm === 'pode-pedir') return (
@@ -140,7 +157,8 @@ function EstadoAparelho({ perm, ocupado, onAtivar, onDesligar }: { perm: Permiss
   if (perm === 'bloqueado') return (
     <Cartao tom="creme" className="avisos__estado">
       <BellOff size={22} />
-      <span><strong>Os avisos estão bloqueados no celular</strong><small className="suave">Para receber: abra os ajustes do celular, procure Meu Liso (ou o navegador) e ative as notificações.</small></span>
+      <span><strong>Os avisos estão bloqueados no celular</strong><small className="suave">{temApp() ? 'Para receber: toque em Abrir Ajustes, entre em Notificações e ative Permitir Notificações.' : 'Para receber: abra os ajustes do celular, procure Meu Liso (ou o navegador) e ative as notificações.'}</small></span>
+      {temApp() && <Botao variante="escuro" bloco={false} onClick={() => void abrirAjustesApp()}>Abrir Ajustes</Botao>}
     </Cartao>
   )
   if (perm === 'instalar') return (

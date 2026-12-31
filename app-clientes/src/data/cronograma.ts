@@ -336,15 +336,21 @@ export async function avisarCronograma(c: Cliente) {
  * Modo conectado: manda ao servidor as próximas sessões ainda não feitas, para ele avisar no celular
  * com o app fechado (server/lembretes.mjs). Só envia quando a agenda muda.
  */
-let ultimaAgenda = ''
-export async function enviarAgenda(c: Cliente) {
-  if (!modoNuvem()) return
+/** Próximas sessões ainda não feitas (o ciclo atual e o próximo, previsto) e se os lembretes estão ligados. */
+export function agendaDosLembretes(c: Cliente) {
   const r = resumoHoje(c)
   const hoje = hojeISO()
   // o ciclo atual e o próximo (previsto), para os lembretes seguirem mesmo se ela demorar a abrir o app
   const proximo = r ? montarPlano({ ...r.perfil, inicio: somarDias(fimDoCiclo(r.perfil.inicio), 1) }, c, []) : []
   const agenda = r ? [...r.plano, ...proximo].filter((x) => x.data >= hoje && !x.feita).slice(0, 60).map((x) => ({ data: x.data, etapa: x.etapa })) : []
-  const ativo = !!r?.perfil.lembretes
+  return { ativo: !!r?.perfil.lembretes, agenda }
+}
+
+let ultimaAgenda = ''
+export async function enviarAgenda(c: Cliente) {
+  void import('../lib/avisosApp').then((m) => m.reagendarAvisosApp(c)) // app do iPhone: avisos agendados no aparelho
+  if (!modoNuvem()) return
+  const { ativo, agenda } = agendaDosLembretes(c)
   const chave = `${c.id}|${ativo}|${JSON.stringify(agenda)}`
   if (chave === ultimaAgenda) return
   ultimaAgenda = chave

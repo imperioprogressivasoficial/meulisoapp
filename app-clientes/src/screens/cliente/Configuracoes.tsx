@@ -10,6 +10,8 @@ import { notificacoesAtivas } from '../../lib/notificar'
 import { avisosNesteAparelho, suportaPush } from '../../lib/push'
 import { navegar, voltar } from '../../lib/rotas'
 import { formatarData } from '../../lib/regras'
+import { ehAppDaLoja } from '../../lib/assinatura'
+import { compartilharArquivoApp, temApp } from '../../lib/nativo'
 import { ligarMusica, ligarSons, musicaLigada, sonsLigados } from '../../lib/sons'
 import { definirTema, usePreferenciaTema } from '../../lib/tema'
 
@@ -22,6 +24,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
   useEffect(() => { if (suportaPush()) void avisosNesteAparelho().then(setPush) }, [])
   const [excluir, setExcluir] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
+  const [excluindo, setExcluindo] = useState(false)
   const [trocarSenha, setTrocarSenha] = useState(false)
   const [atual, setAtual] = useState('')
   const [nova, setNova] = useState('')
@@ -45,11 +48,16 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
 
   const exportar = async () => {
     const json = JSON.stringify(await exportarDados(cliente.id), null, 2)
+    const nome = `meus-dados-meu-liso-${new Date().toISOString().slice(0, 10)}.json`
+    // app do iPhone: a folha do iPhone deixa salvar em Arquivos, mandar por e-mail ou AirDrop
+    if (temApp()) {
+      if (await compartilharArquivoApp(nome, json, 'application/json')) return
+    }
     try {
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
       const a = document.createElement('a')
       a.href = url
-      a.download = `meus-dados-meu-liso-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = nome
       a.click()
       URL.revokeObjectURL(url)
       toast('Arquivo com seus dados baixado.')
@@ -86,7 +94,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
             <Cartao>
               <ItemLista icone={Mail} titulo="E-mail de acesso" subtitulo={cliente.email ?? ''} />
               <ItemLista icone={KeyRound} titulo="Alterar senha" onClick={() => setTrocarSenha(true)} seta />
-              {(cliente.acesso || cliente.assinatura) && <ItemLista icone={BadgeCheck} titulo="Assinatura" subtitulo={cliente.acesso?.motivo === 'gratis' ? `Mês grátis: faltam ${cliente.acesso.diasRestantes} ${cliente.acesso.diasRestantes === 1 ? 'dia' : 'dias'}` : textoAssinatura(cliente.acesso?.assinatura ?? cliente.assinatura!)} onClick={() => navegar('/assinatura')} seta />}
+              {!ehAppDaLoja() && (cliente.acesso || cliente.assinatura) && <ItemLista icone={BadgeCheck} titulo="Assinatura" subtitulo={cliente.acesso?.motivo === 'gratis' ? `Mês grátis: faltam ${cliente.acesso.diasRestantes} ${cliente.acesso.diasRestantes === 1 ? 'dia' : 'dias'}` : textoAssinatura(cliente.acesso?.assinatura ?? cliente.assinatura!)} onClick={() => navegar('/assinatura')} seta />}
             </Cartao>
           </>
         )}
@@ -139,7 +147,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           <strong>Com quem os dados são compartilhados</strong>
           <ul className="config-lista suave">
             <li>Anthropic: a pergunta da assistente, só se você permitir acima.</li>
-            <li>Google ou Apple: só se você entrar com essas contas.</li>
+            {!ehAppDaLoja() && <li>Google ou Apple: só se você entrar com essas contas.</li>}
             <li>Serviço de avisos do seu celular: o lembrete, sem dado pessoal.</li>
             <li>Ninguém mais. Nunca vendemos dados.</li>
           </ul>
@@ -173,7 +181,15 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
           <span className="ds-campo__rotulo">Digite EXCLUIR para confirmar</span>
           <span className="ds-campo__caixa"><input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value.toUpperCase())} /></span>
         </label>
-        <Botao variante="escuro" disabled={confirmacao !== 'EXCLUIR'} onClick={() => { excluirConta(cliente.id); navegar('/'); toast('Conta excluída.') }}>Excluir definitivamente</Botao>
+        <Botao variante="escuro" disabled={confirmacao !== 'EXCLUIR' || excluindo} onClick={async () => {
+          setExcluindo(true)
+          const ok = await excluirConta(cliente.id)
+          setExcluindo(false)
+          if (!ok) return // o motivo já apareceu num aviso; a conta continua como estava
+          setExcluir(false)
+          navegar('/')
+          toast('Conta excluída.')
+        }}>{excluindo ? 'Excluindo…' : 'Excluir definitivamente'}</Botao>
         <Botao variante="contorno" onClick={() => setExcluir(false)}>Manter minha conta</Botao>
       </Folha>
     </>

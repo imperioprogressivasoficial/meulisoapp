@@ -58,6 +58,8 @@ export function acessoDaConta(db, u, { cobrancaDesde, equipe = false, demo = fal
   if (equipe) return { ...base, liberado: true, motivo: 'equipe' }
   if (demo) return { ...base, liberado: true, motivo: 'demo' }
   if (assinatura.ativo) return { ...base, liberado: true, motivo: 'assinatura' }
+  // usada pelo app das lojas: lá o app é grátis e nenhuma conta fica bloqueada
+  if (u.loja) return { ...base, liberado: true, motivo: 'loja' }
   const diasGratis = diasGratisDe(u)
   const gratisAte = fimDoGratis(u.criado_em, cobrancaDesde, diasGratis)
   if (hoje <= gratisAte) return { ...base, liberado: true, motivo: 'gratis', gratisAte, diasGratis, diasRestantes: diasEntre(hoje, gratisAte) + 1 }
@@ -121,7 +123,7 @@ export async function rodarRotinaConta(db, enviar, { cobrancaDesde, ehEquipe, us
     return !d || (INTERVALO[tipo] !== Infinity && diasEntre(d, dia) >= INTERVALO[tipo])
   }
   let n = 0
-  const contas = db.prepare("SELECT id, email, criado_em, origem FROM usuarios WHERE email NOT LIKE '%@demo.meuliso.invalid' AND email <> 'demo@meuliso.app'").all()
+  const contas = db.prepare("SELECT id, email, criado_em, origem, loja FROM usuarios WHERE email NOT LIKE '%@demo.meuliso.invalid' AND email <> 'demo@meuliso.app'").all()
   for (const u of contas) {
     if (ehEquipe(u)) continue
     const devidos = []

@@ -450,6 +450,8 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     }
 
     if (rota === '/provedores' && m === 'GET') return resposta(res, 200, idsProvedor)
+    // razão social e CNPJ da empresa responsável, mostrados nos Termos e na Política (preenchidos na VPS)
+    if (rota === '/empresa' && m === 'GET') return resposta(res, 200, { razaoSocial: env.EMPRESA_RAZAO_SOCIAL?.trim() || null, cnpj: env.EMPRESA_CNPJ?.trim() || null })
 
     if (rota === '/entrar/provedor' && m === 'POST') {
       limiteLogin.bate(`ip:${ip(req)}`)
@@ -615,6 +617,14 @@ export function criarServidor({ dataDir, dist, env = process.env, enviar = envia
     if (demo && rota === '/assistente' && m === 'POST') throw new Erro(403, 'A assistente fica de fora da demonstração. Crie sua conta para conversar com ela.')
 
     if (rota === '/eu' && m === 'GET') return resposta(res, 200, { ...clienteDoApp(u), ...(ehAdmin(u) ? { admin: true } : {}) })
+    // aberta pelo app da Google Play ou da App Store: guarda de qual loja (uma vez), para nunca bloquear nem mandar aviso de venda
+    if (rota === '/app-loja' && m === 'POST') {
+      const b = await lerCorpo(req)
+      const loja = b.loja === 'ios' || b.loja === 'android' ? b.loja : null
+      if (!loja) throw ruim('Loja inválida.')
+      if (u.loja !== loja) q('UPDATE usuarios SET loja = ? WHERE id = ?').run(loja, u.id)
+      return resposta(res, 200, { ok: true })
+    }
     if (rota === '/opiniao' && m === 'POST') {
       limiteOpiniao.bate(u.id)
       const b = await lerCorpo(req)

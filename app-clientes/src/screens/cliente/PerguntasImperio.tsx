@@ -3,6 +3,7 @@
  * do pós-atendimento, uma por tela, no mesmo jeito das perguntas do perfil de cabelo.
  */
 import { useEffect, useState } from 'react'
+import { ehAppDaLoja } from '../../lib/assinatura'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AlignJustify, ArrowUpDown, Check, CircleOff, MessageCircle, Droplet, Droplets, ExternalLink, Layers, Leaf, ShieldCheck, Sparkles, Star, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { Botao, BotaoLink, Campo, SimboloMeuLiso } from '../../ds/componentes'
@@ -71,20 +72,24 @@ function FotosRevezando() {
 }
 
 export function BoasVindasImperio({ onComecar }: { onComecar: () => void }) {
+  const loja = ehAppDaLoja()
   return (
     <div className="imp-boas">
       <motion.div className="imp-boas__foto" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
         <FotosRevezando />
-        <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
-          <span>Você ganhou</span>
-          <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
-        </motion.div>
+        {/* no app das lojas o QR só identifica a unidade: lá o app é grátis, sem período de teste */}
+        {!loja && (
+          <motion.div className="imp-boas__selo" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
+            <span>Você ganhou</span>
+            <strong>{DIAS_IMPERIO} dias de teste <span aria-hidden>🎁</span></strong>
+          </motion.div>
+        )}
       </motion.div>
       <motion.div className="imp-boas__texto" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}>
         <SimboloMeuLiso altura={34} />
         <p className="imp-boas__sobre">Seja bem-vinda, cliente Império</p>
         <h1>Seu liso merece continuar<br />lindo em casa</h1>
-        <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular. {DIAS_IMPERIO} dias completos, sem cartão.</p>
+        <p>O Meu Liso cuida do seu cabelo depois da progressiva: cronograma, diário, dicas e lembretes no celular.{loja ? '' : ` ${DIAS_IMPERIO} dias completos, sem cartão.`}</p>
       </motion.div>
       <div className="ob-rodape">
         <BotaoComecar onComecar={onComecar} />
