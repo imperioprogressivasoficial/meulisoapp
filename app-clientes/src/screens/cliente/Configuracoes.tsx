@@ -175,7 +175,7 @@ export function Configuracoes({ cliente }: { cliente: Cliente }) {
 
       <Folha aberta={excluir} onFechar={() => setExcluir(false)}>
         <h2>Excluir a conta?</h2>
-        <p className="suave">Seu perfil de cabelo, {cliente.fotos.length ? `suas ${cliente.fotos.length} fotos` : 'suas fotos'}, o diário, o cronograma, as conversas com a assistente e os lembretes serão apagados na hora. Isso não pode ser desfeito.</p>
+        <p className="suave">Seu perfil de cabelo, {cliente.fotos.length === 1 ? 'sua foto' : cliente.fotos.length ? `suas ${cliente.fotos.length} fotos` : 'suas fotos'}, o diário, o cronograma, as conversas com a assistente e os lembretes serão apagados na hora. Isso não pode ser desfeito.</p>
         <Botao variante="contorno" icone={Download} onClick={exportar}>Antes, baixar uma cópia dos meus dados</Botao>
         <label className="ds-campo" style={{ width: '100%', textAlign: 'left' }}>
           <span className="ds-campo__rotulo">Digite EXCLUIR para confirmar</span>

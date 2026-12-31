@@ -57,5 +57,10 @@ export const compartilharArquivoApp = async (nome: string, conteudo: string, tip
 export const compartilharTextoApp = async (texto: string, url?: string) =>
   (await pedir<boolean>('compartilharTexto', { texto, url: url ?? '' })) === true
 
+/** Dias do diário registrados na tela sem internet do app (ios/MeuLiso/SemInternet.swift), ainda não enviados. */
+export interface DiaGuardadoNoApp { data: string; frizz: number; brilho: number; maciez: number }
+export const diarioGuardadoNoApp = async () => (await pedir<DiaGuardadoNoApp[]>('diarioOffline')) ?? []
+export const diarioRecebidoDoApp = () => pedir<boolean>('diarioEntregue')
+
 /** Ao sair ou excluir a conta: apaga os avisos agendados e o que o app guardou para abrir sem internet. */
 export const esquecerNoApp = () => pedir<boolean>('esquecer')

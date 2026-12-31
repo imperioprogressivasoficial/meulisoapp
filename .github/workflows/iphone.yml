@@ -1,0 +1,82 @@
+# App do iPhone: confere se compila num Mac da nuvem e testa no simulador com uma conta descartável,
+# num servidor de demonstração montado ali mesmo (nunca o de produção). Não assina nem envia nada à Apple.
+name: App do iPhone
+on:
+  push:
+    paths: ["ios/**", "!ios/*.md", "app-clientes/src/**", "app-clientes/server/**", ".github/workflows/iphone.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write # só para guardar as telas no ramo telas-iphone
+concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  testa:
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      SERVIDOR: http://localhost:4174
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app-clientes/package-lock.json }
+      - name: Compilar para iPhone, como vai para a loja (sem assinar)
+        run: xcodebuild -project ios/MeuLiso.xcodeproj -scheme MeuLiso -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Compilar para o simulador
+        run: xcodebuild -project ios/MeuLiso.xcodeproj -scheme MeuLiso -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- build -quiet
+      - name: Servidor de demonstração (cobrança ligada, para provar que ninguém fica bloqueado no app)
+        run: |
+          cd app-clientes && npm ci --no-audit --no-fund && VITE_API_URL=/api npm run build
+          liga() { (PORT=4174 DATA_DIR="$RUNNER_TEMP/dados" KIWIFY_TOKEN=demo nohup node server/index.mjs >> "$RUNNER_TEMP/servidor.log" 2>&1 & echo $! > "$RUNNER_TEMP/pid"); for i in $(seq 60); do curl -fs localhost:4174/api/empresa >/dev/null && break; sleep 1; done; }
+          declare -f liga > "$RUNNER_TEMP/liga.sh"; liga
+          cd .. && MEULISO_URL=$SERVIDOR node ios/telas/conta.mjs criar > "$RUNNER_TEMP/sessao"
+      - name: Teste no simulador (criar, questionário, diário, foto, avisos, sem internet, excluir)
+        run: |
+          set -e
+          mkdir -p telas
+          APARELHO=$(xcrun simctl list devices available -j | node -e 'const d=Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();const a=d.filter(x=>/^iPhone \d+ Pro Max$/.test(x.name)).pop()||d.filter(x=>/^iPhone.*Pro Max/.test(x.name)).pop()||d.find(x=>/^iPhone/.test(x.name));console.error(a.name);console.log(a.udid)')
+          xcrun simctl boot "$APARELHO"; xcrun simctl bootstatus "$APARELHO" -b
+          xcrun simctl status_bar "$APARELHO" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$APARELHO" "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/MeuLiso.app
+          B=br.com.imperioprogressivas.meuliso
+          export SIMCTL_CHILD_MEULISO_URL=$SERVIDOR
+          tira() { SIMCTL_CHILD_MEULISO_TELA="$2" xcrun simctl launch --terminate-running-process "$APARELHO" $B >/dev/null; sleep "${3:-12}"; xcrun simctl io "$APARELHO" screenshot "telas/$1.png" >/dev/null; echo "tela $1"; }
+          confere() { if eval "$2"; then echo "ok - $1"; else echo "::error::falhou - $1"; FALHOU=1; fi; }
+          FALHOU=0
+          # sem conta: o app abre, e o QR Code da unidade só identifica a unidade (sem dias grátis)
+          tira 01-abertura / 25
+          tira 02-qr-unidade-norte /imperio/norte 14
+          # conta descartável criada pelo questionário do QR Code (ios/telas/conta.mjs)
+          export SIMCTL_CHILD_MEULISO_SESSAO="$(cat "$RUNNER_TEMP/sessao")"
+          tira 03-inicio /inicio 16
+          confere "conta aberta no app do iPhone fica liberada (motivo loja)" '[[ "$(node ios/telas/conta.mjs eu "$(cat $RUNNER_TEMP/sessao)")" == *"\"motivo\":\"loja\""* ]]'
+          tira 04-cronograma /cuidados
+          tira 05-assinatura-bloqueada /assinatura
+          SIMCTL_CHILD_MEULISO_JS="$(cat ios/telas/diario.js)" tira 06-diario /diario 16
+          confere "diário de hoje salvo pela tela (2, 4, 4)" '[[ "$(node ios/telas/conta.mjs diario "$(cat $RUNNER_TEMP/sessao)")" == *"\"frizz\":2,\"brilho\":4,\"maciez\":4"* ]]'
+          tira 07-evolucao-foto /evolucao
+          SIMCTL_CHILD_MEULISO_JS="$(cat ios/telas/avisos.js)" tira 08-avisos-pergunta-do-iphone /avisos 14
+          tira 09-configuracoes /configuracoes
+          tira 10-termos /termos
+          tira 11-suporte /suporte
+          # modo avião: servidor desligado
+          kill "$(cat "$RUNNER_TEMP/pid")" || true; sleep 2
+          SIMCTL_CHILD_MEULISO_DIA_OFFLINE=1,5,5 tira 12-sem-internet /inicio 16
+          # internet de volta: o diário feito sem internet entra na conta
+          source "$RUNNER_TEMP/liga.sh"; liga
+          tira 13-diario-depois /diario 18
+          confere "diário feito sem internet chegou à conta (1, 5, 5)" '[[ "$(node ios/telas/conta.mjs diario "$(cat $RUNNER_TEMP/sessao)")" == *"\"frizz\":1,\"brilho\":5,\"maciez\":5"* ]]'
+          SIMCTL_CHILD_MEULISO_JS="$(cat ios/telas/excluir.js)" tira 14-excluir /configuracoes 22
+          confere "conta excluída: não entra mais" '[[ "$(node ios/telas/conta.mjs entrar)" == "401" ]]'
+          xcrun simctl spawn "$APARELHO" log show --last 15m --predicate 'process == "MeuLiso" AND eventMessage CONTAINS "MEULISO"' --style compact | tail -30
+          test "$FALHOU" = 0
+      - name: Guardar as telas no ramo telas-iphone
+        if: always()
+        run: |
+          [ -d telas ] || exit 0
+          cp -R telas "$RUNNER_TEMP/telas"
+          git switch -q --orphan telas-iphone
+          cp -R "$RUNNER_TEMP/telas" telas
+          git add telas && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Telas do app do iPhone (${GITHUB_SHA::8})"
+          git push -qf origin telas-iphone
+      - name: Registro do servidor, se algo falhar
+        if: failure()
+        run: tail -60 "$RUNNER_TEMP/servidor.log" || true

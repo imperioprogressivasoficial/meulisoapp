@@ -39,6 +39,8 @@ import { Assistente } from './screens/cliente/Assistente'
 import { Jornada } from './screens/cliente/Jornada'
 import { guardarConvite } from './data/imperio'
 import { ehAppDaLoja, qualLoja } from './lib/assinatura'
+import { temApp } from './lib/nativo'
+import { trazerDiarioDoApp } from './data/diario'
 import { avisarAppDaLoja } from './data/nuvem'
 import { capituloPorId } from './conhecimento/jornada'
 import { Vendas } from './screens/publico/Vendas'
@@ -126,6 +128,10 @@ export default function App() {
   }, [cliente, cronograma, diarioDoDia])
   useEffect(() => {
     if (cliente && modoNuvem()) void import('./lib/push').then((m) => m.inscreverAparelho())
+  }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // app do iPhone: o diário feito na tela sem internet entra na conta quando a página abre
+  useEffect(() => {
+    if (cliente && temApp()) void trazerDiarioDoApp(cliente.id)
   }, [cliente?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

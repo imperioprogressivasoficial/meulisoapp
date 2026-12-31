@@ -103,6 +103,14 @@ export async function sincronizarDiario(clienteId: string) {
 export function substituirDiario(clienteId: string, registros: RegistroDiario[]) {
   gravar(clienteId, { registros: [...registros].sort((a, b) => a.data.localeCompare(b.data)) })
 }
+/** App do iPhone: dias registrados na tela sem internet entram no diário (e vão para a nuvem como os outros). */
+export async function trazerDiarioDoApp(clienteId: string) {
+  const { diarioGuardadoNoApp, diarioRecebidoDoApp } = await import('../lib/nativo')
+  const nota = (n: unknown): n is Nota => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 5
+  const dias = (await diarioGuardadoNoApp()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.data) && nota(d.frizz) && nota(d.brilho) && nota(d.maciez))
+  for (const d of dias) registrarDia(clienteId, { data: d.data, frizz: d.frizz as Nota, brilho: d.brilho as Nota, maciez: d.maciez as Nota })
+  await diarioRecebidoDoApp()
+}
 export const registroDeHoje = (clienteId: string) => ler(clienteId).registros.find((r) => r.data === hojeISO())
 
 /** Os últimos N dias (do mais antigo para hoje), com o registro de cada um quando houver. */
